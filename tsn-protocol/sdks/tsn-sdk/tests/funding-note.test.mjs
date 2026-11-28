@@ -5,7 +5,7 @@ import { PublicKey } from "@solana/web3.js";
 import { createFundingNoteV1, assertFundingNoteV1, deriveFundingNoteCommitmentV1,
   deriveFundingNullifierV1, deriveFundedLeafV1, GPRU_FUNDING_FIELD_MODULUS } from "../dist/gpru/funding-note.js";
 import { createPaymentAuthorization, createCrossChainPaymentAuthorization, buildPaymentAuthorizationIntentRequest } from "../dist/payment-authorization.js";
-import { buildTcapGpruWalletDepositTransaction, buildTsnRegisterTcapCreditAuthorizationV3Instruction, GPRU_TCAP_PROGRAM_ID, GPRU_PROGRAM_ID } from "../dist/tcap-gpru-credit.js";
+import { buildTcapGpruWalletDepositTransaction, buildTsnTinCreditV1Instruction, GPRU_TCAP_PROGRAM_ID, GPRU_PROGRAM_ID } from "../dist/tcap-gpru-credit.js";
 import { parsePaymentIntentMessage, parseCrossChainPaymentIntentMessage } from "../dist/canonical-message.js";
 
 const h = value => BigInt(value).toString(16).padStart(64, "0");
@@ -56,7 +56,7 @@ test("wallet signs the exact commitment deposit; secret openings never appear in
   assert.equal(transaction.instructions.length, 1);
   const ix = transaction.instructions[0];
   assert.equal(ix.data.length, 48); assert.equal(ix.keys.length, 9);
-  assert.equal(ix.data.subarray(0, 8).toString("hex"), createHash("sha256").update("global:deposit_private_funding_v1").digest().subarray(0, 8).toString("hex"));
+  assert.equal(ix.data.subarray(0, 8).toString("hex"), createHash("sha256").update("global:tcap_fund_v1").digest().subarray(0, 8).toString("hex"));
   assert.equal(ix.data.readBigUInt64LE(8), 1000n); assert.equal(ix.data.subarray(16).toString("hex"), note.commitment);
   assert.equal(ix.keys[8].pubkey.toBase58(), fields.fundingRootAccount.toBase58()); assert.equal(ix.keys[8].isWritable, true);
   assert.equal(ix.data.includes(Buffer.from(note.secret, "hex")), false); assert.equal(ix.data.includes(Buffer.from(note.blinding, "hex")), false);
@@ -92,16 +92,16 @@ test("runtime credit uses private amount commitments and the global-root thirtee
     tokenId:7,amountCommitment:h(3),nullifier:h(2),proof:{publicInputs:Array(13).fill(h(1)),
       proofA:"01".repeat(64),proofB:"01".repeat(128),proofC:"01".repeat(64),actionKind:1,tokenId:7,
       amountCommitment:h(3),authorizationCommitment:h(1)}};
-  const ix=buildTsnRegisterTcapCreditAuthorizationV3Instruction(fields);
+  const ix=buildTsnTinCreditV1Instruction(fields);
   assert.equal(ix.data.length,905);assert.equal(ix.keys.length,16);
   assert.equal(ix.data.subarray(100,132).toString("hex"),h(3));
   assert.equal(ix.data.subarray(841,873).toString("hex"),h(3));
   assert.equal(ix.keys[7].isWritable,false);assert.equal(ix.keys[14].isWritable,true);
   assert.equal(ix.keys[12].pubkey.toBase58(),GPRU_PROGRAM_ID.toBase58());
   assert.equal(ix.keys[13].pubkey.toBase58(),fundingRoot.toBase58());
-  assert.throws(()=>buildTsnRegisterTcapCreditAuthorizationV3Instruction({...fields,proof:{...fields.proof,publicInputs:Array(12).fill(h(1))}}),/exactly 13/);
-  assert.throws(()=>buildTsnRegisterTcapCreditAuthorizationV3Instruction({...fields,amountCommitment:h(4)}),/PROOF_ACTION_MISMATCH/);
-  assert.throws(()=>buildTsnRegisterTcapCreditAuthorizationV3Instruction({...fields,fundingRootAccount:a.mint}),/FUNDING_ROOT_NOT_CANONICAL/);
+  assert.throws(()=>buildTsnTinCreditV1Instruction({...fields,proof:{...fields.proof,publicInputs:Array(12).fill(h(1))}}),/exactly 13/);
+  assert.throws(()=>buildTsnTinCreditV1Instruction({...fields,amountCommitment:h(4)}),/PROOF_ACTION_MISMATCH/);
+  assert.throws(()=>buildTsnTinCreditV1Instruction({...fields,fundingRootAccount:a.mint}),/FUNDING_ROOT_NOT_CANONICAL/);
 });
 
 test("specialized cross-chain intent retains signed destination fields and binds its funded source note", () => {

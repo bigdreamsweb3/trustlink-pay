@@ -47,7 +47,7 @@ A failed transaction cannot also persist a halt flag in the same rolled-back sta
 
 ## Debit and exit gate
 
-The proof-backed balance-debit and liquidity-exit handlers remain fail-closed until their complete proof, authorization, accounting and payout contracts are connected and verified. The circuit's debit/exit arithmetic does not enable those handlers. Retained `debit_tcap_exit_v1` and `payout_tcap_exit_v1` are separate one-time-TIP/permit entrypoints without that unconditional proof gate; their source includes public liability changes and vault payout. Their live reachability and protection properties require separate review, so the entire TCAP library must not be described as uniformly disabled.
+The proof-backed balance-debit and liquidity-exit handlers remain fail-closed until their complete proof, authorization, accounting and payout contracts are connected and verified. The circuit's debit/exit arithmetic does not enable those handlers. Retained `tcap_exit_prepare_v1` and `tcap_exit_v1` are separate one-time-TIP/permit entrypoints without that unconditional proof gate; their source includes public liability changes and vault payout. Their live reachability and protection properties require separate review, so the entire TCAP library must not be described as uniformly disabled.
 
 Generalizing the current credit batch to debits or transfers is a [proposed contract](laboratory/decisions/ADR-005-private-amount-and-adaptive-pools.md#proposed-mixed-action-accounting). An internal debit/credit pair must conserve total obligations, while withdrawals, fees and refunds require correct category deltas and payout binding. No mixed-action accounting capability follows from the existence of debit instruction names.
 

@@ -545,12 +545,12 @@ ic: [[u8; 64]; HIDDEN_HEAD_PUBLIC_INPUTS + 1]
 pub fn verify_dna_key_proof_v1( ctx: Context<VerifyDnaKeyProof>, dna: [u8; 32], ephemeral_public_key: [u8; 32], one_time_public_key: [u8; 32], proof: gpru_ix::DnaKeyProofV1, ) -> Result<()>
 ```
 
-### `verify_hidden_head_transition_v2`
+### `verify_tin_credit_v1`
 
 [Source: tsn-protocol/programs/gpru/src/lib.rs, line 130](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
-pub fn verify_hidden_head_transition_v2( ctx: Context<VerifyHiddenHeadTransitionV2>, args: HiddenHeadProofArgsV2, ) -> Result<()>
+pub fn verify_tin_credit_v1( ctx: Context<VerifyHiddenHeadTransitionV2>, args: HiddenHeadProofArgsV2, ) -> Result<()>
 ```
 
 ### `initialize_tin_debit_verifier_v1`
@@ -617,44 +617,44 @@ pub fn enable_tcap_epoch_verifier_v1(ctx: Context<ConfigureTcapEpochVerifierV1>)
 pub fn verify_tcap_credit_epoch_v1(ctx: Context<VerifyTcapCreditEpochV1>, args: TcapEpochProofV1) -> Result<()>
 ```
 
-### `initialize_hidden_head_verifier_v2`
+### `initialize_tin_credit_verifier_v1`
 
 [Source: tsn-protocol/programs/gpru/src/lib.rs, line 151](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
-pub fn initialize_hidden_head_verifier_v2( ctx: Context<InitializeHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2, ) -> Result<()>
+pub fn initialize_tin_credit_verifier_v1( ctx: Context<InitializeHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2, ) -> Result<()>
 ```
 
-### `migrate_hidden_head_verifier_v2`
+### `migrate_tin_credit_verifier_v1`
 
 [Source: tsn-protocol/programs/gpru/src/lib.rs, line 159](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
-pub fn migrate_hidden_head_verifier_v2(ctx: Context<MigrateHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()>
+pub fn migrate_tin_credit_verifier_v1(ctx: Context<MigrateHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()>
 ```
 
-### `rekey_hidden_head_verifier_v2`
+### `rekey_tin_credit_verifier_v1`
 
 [Source: tsn-protocol/programs/gpru/src/lib.rs, line 163](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
-pub fn rekey_hidden_head_verifier_v2(ctx: Context<ConfigureHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()>
+pub fn rekey_tin_credit_verifier_v1(ctx: Context<ConfigureHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()>
 ```
 
-### `write_hidden_head_verifier_ic_v2`
+### `write_tin_credit_verifier_ic_v1`
 
 [Source: tsn-protocol/programs/gpru/src/lib.rs, line 167](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
-pub fn write_hidden_head_verifier_ic_v2( ctx: Context<ConfigureHiddenHeadVerifierV2>, args: WriteHiddenHeadVerifierIcArgsV2, ) -> Result<()>
+pub fn write_tin_credit_verifier_ic_v1( ctx: Context<ConfigureHiddenHeadVerifierV2>, args: WriteHiddenHeadVerifierIcArgsV2, ) -> Result<()>
 ```
 
-### `enable_hidden_head_verifier_v2`
+### `enable_tin_credit_verifier_v1`
 
 [Source: tsn-protocol/programs/gpru/src/lib.rs, line 174](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
-pub fn enable_hidden_head_verifier_v2( ctx: Context<ConfigureHiddenHeadVerifierV2>, ) -> Result<()>
+pub fn enable_tin_credit_verifier_v1( ctx: Context<ConfigureHiddenHeadVerifierV2>, ) -> Result<()>
 ```
 
 ### `VerifyDnaKeyProof` fields
@@ -1243,44 +1243,44 @@ pub fn tsn_withdraw_verifier_lamports( ctx: Context<WithdrawVerifierLamports>, a
 pub fn tsn_tin_action_fee_commitment( ctx: Context<CommitTinActionFee>, ) -> Result<()>
 ```
 
-### `tsn_register_tcap_credit_authorization_v3`
+### `tin_credit_v1`
 
 [Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 130](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
-pub fn tsn_register_tcap_credit_authorization_v3( ctx: Context<RegisterTcapCreditAuthorizationV3>, args: RegisterTcapCreditAuthorizationV3Args, ) -> Result<()>
+pub fn tin_credit_v1( ctx: Context<RegisterTcapCreditAuthorizationV3>, args: RegisterTcapCreditAuthorizationV3Args, ) -> Result<()>
 ```
 
-### `tsn_register_tcap_debit_authorization_v2`
+### `tsn_debit_tip_balance_v1`
 
 [Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 137](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
-pub fn tsn_register_tcap_debit_authorization_v2( ctx: Context<RegisterTcapDebitAuthorizationV2>, args: RegisterTcapDebitAuthorizationV2Args, ) -> Result<()>
+pub fn tsn_debit_tip_balance_v1( ctx: Context<RegisterTcapDebitAuthorizationV2>, args: RegisterTcapDebitAuthorizationV2Args, ) -> Result<()>
 ```
 
-### `tsn_register_tcap_tin_debit_authorization_v1`
+### `tin_debit_v1`
 
 [Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 144](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
-pub fn tsn_register_tcap_tin_debit_authorization_v1( ctx: Context<RegisterTcapTinDebitAuthorizationV1>, args: RegisterTcapTinDebitAuthorizationV1Args, ) -> Result<()>
+pub fn tin_debit_v1( ctx: Context<RegisterTcapTinDebitAuthorizationV1>, args: RegisterTcapTinDebitAuthorizationV1Args, ) -> Result<()>
 ```
 
-### `tsn_register_tcap_exit_debit_v1`
+### `tcap_exit_prepare_v1`
 
 [Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 151](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
-pub fn tsn_register_tcap_exit_debit_v1(ctx: Context<RegisterTcapExitDebitV1>, args: RegisterTcapExitDebitV1Args) -> Result<()>
+pub fn tcap_exit_prepare_v1(ctx: Context<RegisterTcapExitDebitV1>, args: RegisterTcapExitDebitV1Args) -> Result<()>
 ```
 
-### `tsn_register_tcap_exit_payout_v1`
+### `tcap_exit_v1`
 
 [Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 152](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
-pub fn tsn_register_tcap_exit_payout_v1(ctx: Context<RegisterTcapExitPayoutV1>, args: RegisterTcapExitPayoutV1Args) -> Result<()>
+pub fn tcap_exit_v1(ctx: Context<RegisterTcapExitPayoutV1>, args: RegisterTcapExitPayoutV1Args) -> Result<()>
 ```
 
 ### `tsn_register_tcap_one_time_tip_authorization`
@@ -2749,12 +2749,12 @@ pub fn verify_ed25519_message_at( instructions_sysvar: &AccountInfo, index: usiz
 pub fn require_v1_asset_instruction_enabled(config: &TcapGlobalConfigV1) -> Result<()>
 ```
 
-### `raise_minimum_instruction_version_v2`
+### `raise_minimum_instruction_version_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 52](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn raise_minimum_instruction_version_v2( ctx: Context<RaiseMinimumInstructionVersionV2>, ) -> Result<()>
+pub fn raise_minimum_instruction_version_v1( ctx: Context<RaiseMinimumInstructionVersionV2>, ) -> Result<()>
 ```
 
 ### `accepted_for_deposits`
@@ -2773,84 +2773,84 @@ pub fn accepted_for_deposits(&self) -> bool
 pub fn accepted_for_settlement(&self) -> bool
 ```
 
-### `register_governed_asset_v2`
+### `register_governed_asset_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 240](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn register_governed_asset_v2( ctx: Context<RegisterGovernedAssetV2>, args: RegisterGovernedAssetArgsV2, ) -> Result<()>
+pub fn register_governed_asset_v1( ctx: Context<RegisterGovernedAssetV2>, args: RegisterGovernedAssetArgsV2, ) -> Result<()>
 ```
 
-### `migrate_legacy_asset_policy_v2`
+### `migrate_legacy_asset_policy_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 388](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn migrate_legacy_asset_policy_v2( ctx: Context<MigrateLegacyAssetPolicyV2>, args: MigrateLegacyAssetPolicyArgsV2, ) -> Result<()>
+pub fn migrate_legacy_asset_policy_v1( ctx: Context<MigrateLegacyAssetPolicyV2>, args: MigrateLegacyAssetPolicyArgsV2, ) -> Result<()>
 ```
 
-### `set_asset_approval_v2`
+### `set_asset_approval_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 468](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn set_asset_approval_v2( ctx: Context<GovernAssetV2>, new_status: TcapAssetApprovalStatusV2, ) -> Result<()>
+pub fn set_asset_approval_v1( ctx: Context<GovernAssetV2>, new_status: TcapAssetApprovalStatusV2, ) -> Result<()>
 ```
 
-### `set_asset_operational_status_v2`
+### `set_asset_operational_status_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 583](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn set_asset_operational_status_v2( ctx: Context<ManageOperationalAssetV2>, new_status: TcapAssetOperationalStatusV2, ) -> Result<()>
+pub fn set_asset_operational_status_v1( ctx: Context<ManageOperationalAssetV2>, new_status: TcapAssetOperationalStatusV2, ) -> Result<()>
 ```
 
-### `revoke_asset_approval_v2`
+### `revoke_asset_approval_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 708](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn revoke_asset_approval_v2(ctx: Context<ManageOperationalAssetV2>) -> Result<()>
+pub fn revoke_asset_approval_v1(ctx: Context<ManageOperationalAssetV2>) -> Result<()>
 ```
 
-### `set_asset_settlement_policy_v2`
+### `set_asset_settlement_policy_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 748](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn set_asset_settlement_policy_v2( ctx: Context<GovernAssetV2>, settlements_enabled: bool, public_exit_enabled: bool, confidential_settlement_enabled: bool, ) -> Result<()>
+pub fn set_asset_settlement_policy_v1( ctx: Context<GovernAssetV2>, settlements_enabled: bool, public_exit_enabled: bool, confidential_settlement_enabled: bool, ) -> Result<()>
 ```
 
-### `initialize_governed_reserve_v2`
+### `initialize_governed_reserve_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 820](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn initialize_governed_reserve_v2(ctx: Context<InitializeGovernedReserveV2>) -> Result<()>
+pub fn initialize_governed_reserve_v1(ctx: Context<InitializeGovernedReserveV2>) -> Result<()>
 ```
 
-### `initialize_governed_vault_v2`
+### `initialize_governed_vault_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 909](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn initialize_governed_vault_v2(ctx: Context<InitializeGovernedVaultV2>) -> Result<()>
+pub fn initialize_governed_vault_v1(ctx: Context<InitializeGovernedVaultV2>) -> Result<()>
 ```
 
-### `sync_governed_asset_infrastructure_v2`
+### `sync_governed_asset_infrastructure_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 988](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn sync_governed_asset_infrastructure_v2( ctx: Context<SyncGovernedAssetInfrastructureV2>, ) -> Result<()>
+pub fn sync_governed_asset_infrastructure_v1( ctx: Context<SyncGovernedAssetInfrastructureV2>, ) -> Result<()>
 ```
 
-### `set_governed_deposit_policy_v2`
+### `set_governed_deposit_policy_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 1098](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
 
 ```rust
-pub fn set_governed_deposit_policy_v2( ctx: Context<SetGovernedDepositPolicyV2>, enabled: bool, ) -> Result<()>
+pub fn set_governed_deposit_policy_v1( ctx: Context<SetGovernedDepositPolicyV2>, enabled: bool, ) -> Result<()>
 ```
 
 ### `RaiseMinimumInstructionVersionV2` fields
@@ -5060,12 +5060,12 @@ pub fn handler(ctx: Context<SetAssetDepositPolicyV1>, enabled: bool) -> Result<(
 pub fn handler(ctx: Context<UpdateAssetStatusV1>, args: UpdateAssetStatusArgsV1) -> Result<()>
 ```
 
-### `debit_gpru_memo_v1`
+### `tin_debit_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 30](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn debit_gpru_memo_v1(ctx: Context<DebitGpruMemoV1>, args: DebitGpruMemoV1Args) -> Result<()>
+pub fn tin_debit_v1(ctx: Context<DebitGpruMemoV1>, args: DebitGpruMemoV1Args) -> Result<()>
 ```
 
 ### `account_credit_epoch_v1`
@@ -5132,20 +5132,20 @@ pub fn initialize_one_time_tip_liability( ctx: Context<InitializeOneTimeTipLiabi
 pub fn debit_tcap_balance_v1( ctx: Context<DebitTcapBalanceV1>, args: DebitTcapBalanceV1Args, ) -> Result<()>
 ```
 
-### `debit_tcap_exit_v1`
+### `tcap_exit_prepare_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 112](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn debit_tcap_exit_v1(ctx: Context<DebitTcapExitV1>, args: DebitTcapExitArgsV1) -> Result<()>
+pub fn tcap_exit_prepare_v1(ctx: Context<DebitTcapExitV1>, args: DebitTcapExitArgsV1) -> Result<()>
 ```
 
-### `payout_tcap_exit_v1`
+### `tcap_exit_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 116](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn payout_tcap_exit_v1(ctx: Context<PayoutTcapExitV1>, args: PayoutTcapExitArgsV1) -> Result<()>
+pub fn tcap_exit_v1(ctx: Context<PayoutTcapExitV1>, args: PayoutTcapExitArgsV1) -> Result<()>
 ```
 
 ### `exit_tcap_liquidity_v1`
@@ -5188,92 +5188,92 @@ pub fn migrate_tip_seal_v1(ctx: Context<MigrateTipSealV1>) -> Result<()>
 pub fn repair_tip_seal_v1(ctx: Context<RepairTipSealV1>) -> Result<()>
 ```
 
-### `raise_minimum_instruction_version_v2`
+### `raise_minimum_instruction_version_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 145](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn raise_minimum_instruction_version_v2( ctx: Context<RaiseMinimumInstructionVersionV2>, ) -> Result<()>
+pub fn raise_minimum_instruction_version_v1( ctx: Context<RaiseMinimumInstructionVersionV2>, ) -> Result<()>
 ```
 
-### `register_governed_asset_v2`
+### `register_governed_asset_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 151](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn register_governed_asset_v2( ctx: Context<RegisterGovernedAssetV2>, args: RegisterGovernedAssetArgsV2, ) -> Result<()>
+pub fn register_governed_asset_v1( ctx: Context<RegisterGovernedAssetV2>, args: RegisterGovernedAssetArgsV2, ) -> Result<()>
 ```
 
-### `migrate_legacy_asset_policy_v2`
+### `migrate_legacy_asset_policy_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 158](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn migrate_legacy_asset_policy_v2( ctx: Context<MigrateLegacyAssetPolicyV2>, args: MigrateLegacyAssetPolicyArgsV2, ) -> Result<()>
+pub fn migrate_legacy_asset_policy_v1( ctx: Context<MigrateLegacyAssetPolicyV2>, args: MigrateLegacyAssetPolicyArgsV2, ) -> Result<()>
 ```
 
-### `set_asset_approval_v2`
+### `set_asset_approval_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 165](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn set_asset_approval_v2( ctx: Context<GovernAssetV2>, new_status: TcapAssetApprovalStatusV2, ) -> Result<()>
+pub fn set_asset_approval_v1( ctx: Context<GovernAssetV2>, new_status: TcapAssetApprovalStatusV2, ) -> Result<()>
 ```
 
-### `set_asset_settlement_policy_v2`
+### `set_asset_settlement_policy_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 172](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn set_asset_settlement_policy_v2( ctx: Context<GovernAssetV2>, settlements_enabled: bool, public_exit_enabled: bool, confidential_settlement_enabled: bool, ) -> Result<()>
+pub fn set_asset_settlement_policy_v1( ctx: Context<GovernAssetV2>, settlements_enabled: bool, public_exit_enabled: bool, confidential_settlement_enabled: bool, ) -> Result<()>
 ```
 
-### `initialize_governed_reserve_v2`
+### `initialize_governed_reserve_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 186](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn initialize_governed_reserve_v2( ctx: Context<InitializeGovernedReserveV2>, ) -> Result<()>
+pub fn initialize_governed_reserve_v1( ctx: Context<InitializeGovernedReserveV2>, ) -> Result<()>
 ```
 
-### `initialize_governed_vault_v2`
+### `initialize_governed_vault_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 192](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn initialize_governed_vault_v2( ctx: Context<InitializeGovernedVaultV2>, ) -> Result<()>
+pub fn initialize_governed_vault_v1( ctx: Context<InitializeGovernedVaultV2>, ) -> Result<()>
 ```
 
-### `sync_governed_asset_infrastructure_v2`
+### `sync_governed_asset_infrastructure_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 198](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn sync_governed_asset_infrastructure_v2( ctx: Context<SyncGovernedAssetInfrastructureV2>, ) -> Result<()>
+pub fn sync_governed_asset_infrastructure_v1( ctx: Context<SyncGovernedAssetInfrastructureV2>, ) -> Result<()>
 ```
 
-### `set_governed_deposit_policy_v2`
+### `set_governed_deposit_policy_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 204](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn set_governed_deposit_policy_v2( ctx: Context<SetGovernedDepositPolicyV2>, enabled: bool, ) -> Result<()>
+pub fn set_governed_deposit_policy_v1( ctx: Context<SetGovernedDepositPolicyV2>, enabled: bool, ) -> Result<()>
 ```
 
-### `set_asset_operational_status_v2`
+### `set_asset_operational_status_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 211](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn set_asset_operational_status_v2( ctx: Context<ManageOperationalAssetV2>, new_status: TcapAssetOperationalStatusV2, ) -> Result<()>
+pub fn set_asset_operational_status_v1( ctx: Context<ManageOperationalAssetV2>, new_status: TcapAssetOperationalStatusV2, ) -> Result<()>
 ```
 
-### `revoke_asset_approval_v2`
+### `revoke_asset_approval_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 218](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn revoke_asset_approval_v2( ctx: Context<ManageOperationalAssetV2>, ) -> Result<()>
+pub fn revoke_asset_approval_v1( ctx: Context<ManageOperationalAssetV2>, ) -> Result<()>
 ```
 
 ### `initialize_nullifier_registry_v1`
@@ -5316,44 +5316,44 @@ pub fn migrate_tcap_config_layout_v1( ctx: Context<MigrateTcapConfigLayoutV1>, )
 pub fn register_tsn_authorization_v1( ctx: Context<RegisterTsnAuthorizationV1>, authorization: TsnSettlementAuthorizationV1, ) -> Result<()>
 ```
 
-### `credit_gpru_memo_v2`
+### `tin_credit_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 258](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn credit_gpru_memo_v2( ctx: Context<CreditGpruMemoV2>, args: CreditGpruMemoV2Args, ) -> Result<()>
+pub fn tin_credit_v1( ctx: Context<CreditGpruMemoV2>, args: CreditGpruMemoV2Args, ) -> Result<()>
 ```
 
-### `initialize_tcap_tip_liability_v2`
+### `initialize_tcap_tip_liability_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 265](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn initialize_tcap_tip_liability_v2( ctx: Context<InitializeTcapTipLiabilityV2>, args: InitializeTcapTipLiabilityV2Args, ) -> Result<()>
+pub fn initialize_tcap_tip_liability_v1( ctx: Context<InitializeTcapTipLiabilityV2>, args: InitializeTcapTipLiabilityV2Args, ) -> Result<()>
 ```
 
-### `migrate_asset_entry_custody_graph_v2`
+### `migrate_asset_entry_custody_graph_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 272](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn migrate_asset_entry_custody_graph_v2( ctx: Context<MigrateAssetEntryCustodyGraphV2>, ) -> Result<()>
+pub fn migrate_asset_entry_custody_graph_v1( ctx: Context<MigrateAssetEntryCustodyGraphV2>, ) -> Result<()>
 ```
 
-### `debit_tcap_gpru_tip_v2`
+### `debit_tcap_tip_balance_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 278](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn debit_tcap_gpru_tip_v2( ctx: Context<DebitTcapGpruTipV2>, args: DebitTcapGpruTipV2Args, ) -> Result<()>
+pub fn debit_tcap_tip_balance_v1( ctx: Context<DebitTcapGpruTipV2>, args: DebitTcapGpruTipV2Args, ) -> Result<()>
 ```
 
-### `deposit_private_funding_v1`
+### `tcap_fund_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 286](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn deposit_private_funding_v1(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitment: [u8;32]) -> Result<()>
+pub fn tcap_fund_v1(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitment: [u8;32]) -> Result<()>
 ```
 
 ### `initialize_private_funding_root_v1`
@@ -5364,28 +5364,28 @@ pub fn deposit_private_funding_v1(ctx: Context<DepositPrivateFundingV1>, amount:
 pub fn initialize_private_funding_root_v1(ctx: Context<InitializePrivateFundingRootV1>) -> Result<()>
 ```
 
-### `migrate_private_funding_root_v2`
+### `migrate_funding_root_history_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 295](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn migrate_private_funding_root_v2(ctx: Context<MigratePrivateFundingRootV2>) -> Result<()>
+pub fn migrate_funding_root_history_v1(ctx: Context<MigratePrivateFundingRootV2>) -> Result<()>
 ```
 
-### `deposit_asset_v2`
+### `deposit_reserve_asset_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 299](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn deposit_asset_v2(ctx: Context<DepositAssetV2>, amount: u64) -> Result<()>
+pub fn deposit_reserve_asset_v1(ctx: Context<DepositAssetV2>, amount: u64) -> Result<()>
 ```
 
-### `deposit_with_funding_commitment_v2`
+### `deposit_asset_commitment_v1`
 
 [Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 303](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
 
 ```rust
-pub fn deposit_with_funding_commitment_v2( ctx: Context<DepositWithFundingCommitmentV2>, args: DepositWithFundingCommitmentArgsV2, ) -> Result<()>
+pub fn deposit_asset_commitment_v1( ctx: Context<DepositWithFundingCommitmentV2>, args: DepositWithFundingCommitmentArgsV2, ) -> Result<()>
 ```
 
 ### `append`

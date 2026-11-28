@@ -41,7 +41,7 @@ export function buildTcapDepositAssetV2Instruction(fields: {
 }) {
   const amount = BigInt(fields.amount);
   if (amount <= 0n) throw new Error("TCAP_DEPOSIT_AMOUNT_MUST_BE_POSITIVE");
-  const data = Buffer.concat([discriminator("global:deposit_asset_v2"), u64(amount.toString())]);
+  const data = Buffer.concat([discriminator("global:deposit_reserve_asset_v1"), u64(amount.toString())]);
   return new TransactionInstruction({
     programId: fields.programId ?? TCAP_PROGRAM_ID,
     keys: [

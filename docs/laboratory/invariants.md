@@ -10,7 +10,7 @@ The direct and staged TIN V1 paths remain valid implementation capabilities. Sta
 
 ## Funding evidence and immutability
 
-The current native funding mode is `tcap_funded_note_v1`. Receiver rejects retired funding modes. Node verifies the private opening against the commitment signed in the payment message and exact `deposit_private_funding_v1` wire, account graph, registered token and amount; settlement preparation rechecks the confirmed deposit. Cranker verifies and submits the signed wire unchanged. A matching signature must be confirmed on the intended cluster before funding is complete. TCAP appends the asset/observed-amount-bound leaf atomically with the successful deposit and accounting.
+The current native funding mode is `tcap_funded_note_v1`. Receiver rejects retired funding modes. Node verifies the private opening against the commitment signed in the payment message and exact `tcap_fund_v1` wire, account graph, registered token and amount; settlement preparation rechecks the confirmed deposit. Cranker verifies and submits the signed wire unchanged. A matching signature must be confirmed on the intended cluster before funding is complete. TCAP appends the asset/observed-amount-bound leaf atomically with the successful deposit and accounting.
 
 If an RPC does not recognize the signed blockhash, Cranker may try its configured alternate RPC with identical bytes. If the transaction has expired everywhere, the owner must approve a fresh authorization and sign a rebuilt deposit. Replacing only the blockhash invalidates the existing signature. Neither a lease nor an operator key grants permission to repair an owner signature.
 

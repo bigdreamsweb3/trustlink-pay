@@ -127,29 +127,29 @@ pub mod trustlink_escrow {
         tsn::instructions::commit_tin_action_fee(ctx)
     }
 
-    pub fn tsn_register_tcap_credit_authorization_v3(
+    pub fn tin_credit_v1(
         ctx: Context<RegisterTcapCreditAuthorizationV3>,
         args: RegisterTcapCreditAuthorizationV3Args,
     ) -> Result<()> {
         tsn::instructions::register_tcap_credit_authorization_v2::handler(ctx, args)
     }
 
-    pub fn tsn_register_tcap_debit_authorization_v2(
+    pub fn tsn_debit_tip_balance_v1(
         ctx: Context<RegisterTcapDebitAuthorizationV2>,
         args: RegisterTcapDebitAuthorizationV2Args,
     ) -> Result<()> {
         tsn::instructions::register_tcap_debit_authorization_v2::handler(ctx, args)
     }
 
-    pub fn tsn_register_tcap_tin_debit_authorization_v1(
+    pub fn tin_debit_v1(
         ctx: Context<RegisterTcapTinDebitAuthorizationV1>,
         args: RegisterTcapTinDebitAuthorizationV1Args,
     ) -> Result<()> {
         tsn::instructions::register_tcap_tin_debit_authorization_v1::handler(ctx, args)
     }
 
-    pub fn tsn_register_tcap_exit_debit_v1(ctx: Context<RegisterTcapExitDebitV1>, args: RegisterTcapExitDebitV1Args) -> Result<()> { tsn::instructions::register_tcap_exit_debit_v1::handler(ctx,args) }
-    pub fn tsn_register_tcap_exit_payout_v1(ctx: Context<RegisterTcapExitPayoutV1>, args: RegisterTcapExitPayoutV1Args) -> Result<()> { tsn::instructions::register_tcap_exit_payout_v1::handler(ctx, args) }
+    pub fn tcap_exit_prepare_v1(ctx: Context<RegisterTcapExitDebitV1>, args: RegisterTcapExitDebitV1Args) -> Result<()> { tsn::instructions::register_tcap_exit_debit_v1::handler(ctx,args) }
+    pub fn tcap_exit_v1(ctx: Context<RegisterTcapExitPayoutV1>, args: RegisterTcapExitPayoutV1Args) -> Result<()> { tsn::instructions::register_tcap_exit_payout_v1::handler(ctx, args) }
 
     pub fn tsn_register_tcap_one_time_tip_authorization(
         ctx: Context<RegisterTcapOneTimeTipAuthorization>,

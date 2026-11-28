@@ -45,13 +45,13 @@ export function buildVerifierInstructions(authority, material, { migration = fal
     { pubkey: ADDRESSES.mother, isSigner: false, isWritable: false },
     { pubkey: ADDRESSES.verifier, isSigner: false, isWritable: true },
   ];
-  const instructions = [new TransactionInstruction({ programId: GPRU, keys: rekey ? keys : [...keys, { pubkey: SystemProgram.programId, isSigner: false, isWritable: false }], data: Buffer.concat([discriminator(rekey ? "rekey_hidden_head_verifier_v2" : migration ? "migrate_hidden_head_verifier_v2" : "initialize_hidden_head_verifier_v2"), material.circuit, material.key, ...material.header]) })];
+  const instructions = [new TransactionInstruction({ programId: GPRU, keys: rekey ? keys : [...keys, { pubkey: SystemProgram.programId, isSigner: false, isWritable: false }], data: Buffer.concat([discriminator(rekey ? "rekey_tin_credit_verifier_v1" : migration ? "migrate_tin_credit_verifier_v1" : "initialize_tin_credit_verifier_v1"), material.circuit, material.key, ...material.header]) })];
   for (let start = 0; start < 14; start += 4) {
     const points = material.points.slice(start, start + 4);
     const count = Buffer.alloc(4); count.writeUInt32LE(points.length);
-    instructions.push(new TransactionInstruction({ programId: GPRU, keys, data: Buffer.concat([discriminator("write_hidden_head_verifier_ic_v2"), Buffer.from([start]), count, ...points]) }));
+    instructions.push(new TransactionInstruction({ programId: GPRU, keys, data: Buffer.concat([discriminator("write_tin_credit_verifier_ic_v1"), Buffer.from([start]), count, ...points]) }));
   }
-  instructions.push(new TransactionInstruction({ programId: GPRU, keys, data: discriminator("enable_hidden_head_verifier_v2") }));
+  instructions.push(new TransactionInstruction({ programId: GPRU, keys, data: discriminator("enable_tin_credit_verifier_v1") }));
   return instructions;
 }
 
@@ -74,7 +74,7 @@ export function buildFundingRootInitialization(authority) {
 
 export function buildFundingRootMigration(authority) {
   const instruction=buildFundingRootInitialization(authority);
-  instruction.data=discriminator("migrate_private_funding_root_v2");
+  instruction.data=discriminator("migrate_funding_root_history_v1");
   return instruction;
 }
 

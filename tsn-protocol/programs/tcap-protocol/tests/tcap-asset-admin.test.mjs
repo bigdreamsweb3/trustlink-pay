@@ -121,11 +121,11 @@ const governedSnapshot = () => {
 test("approval builder uses canonical discriminator, data and account order", () => {
   const snapshot = governedSnapshot();
   const built = buildGovernanceInstruction("approve", snapshot.config.governanceAuthority, snapshot);
-  assert.equal(built.instructionName, "set_asset_approval_v2");
+  assert.equal(built.instructionName, "set_asset_approval_v1");
   assert.equal(built.instruction.data.length, 9);
   assert.equal(
     built.instruction.data.subarray(0, 8).toString("hex"),
-    instructionDiscriminator("set_asset_approval_v2").toString("hex"),
+    instructionDiscriminator("set_asset_approval_v1").toString("hex"),
   );
   assert.equal(built.instruction.data.readUInt8(8), 1);
   assert.deepEqual(built.accountMetas.map(({ role }) => role), [
@@ -141,12 +141,12 @@ test("approval builder uses canonical discriminator, data and account order", ()
 
 test("simulation submission guard expects the exact Anchor handler name", () => {
   assert.equal(
-    anchorHandlerName("set_asset_operational_status_v2"),
-    "SetAssetOperationalStatusV2",
+    anchorHandlerName("set_asset_operational_status_v1"),
+    "SetAssetOperationalStatusV1",
   );
   assert.notEqual(
-    anchorHandlerName("set_asset_operational_status_v2"),
-    "SetAssetApprovalV2",
+    anchorHandlerName("set_asset_operational_status_v1"),
+    "SetAssetApprovalV1",
   );
 });
 
@@ -167,7 +167,7 @@ test("register builder encodes complete V2 arguments and init account metas", ()
       "mint-profile": "standard-public",
     },
   );
-  assert.equal(built.instructionName, "register_governed_asset_v2");
+  assert.equal(built.instructionName, "register_governed_asset_v1");
   assert.equal(built.instruction.data.length, 154);
   assert.deepEqual(built.accountMetas.map(({ role }) => role), [
     "registryAuthority",
@@ -214,18 +214,18 @@ test("all released lifecycle builders use the expected Anchor instruction", () =
   const snapshot = governedSnapshot();
   const signer = snapshot.config.governanceAuthority;
   const expectations = new Map([
-    ["reject", "set_asset_approval_v2"],
-    ["revoke-approval", "revoke_asset_approval_v2"],
-    ["activate", "set_asset_operational_status_v2"],
-    ["deactivate", "set_asset_operational_status_v2"],
-    ["pause", "set_asset_operational_status_v2"],
-    ["resume", "set_asset_operational_status_v2"],
-    ["deprecate", "set_asset_operational_status_v2"],
-    ["initialize-reserve", "initialize_governed_reserve_v2"],
-    ["sync-infrastructure", "sync_governed_asset_infrastructure_v2"],
-    ["enable-deposits", "set_governed_deposit_policy_v2"],
-    ["disable-deposits", "set_governed_deposit_policy_v2"],
-    ["disable-settlements", "set_asset_settlement_policy_v2"],
+    ["reject", "set_asset_approval_v1"],
+    ["revoke-approval", "revoke_asset_approval_v1"],
+    ["activate", "set_asset_operational_status_v1"],
+    ["deactivate", "set_asset_operational_status_v1"],
+    ["pause", "set_asset_operational_status_v1"],
+    ["resume", "set_asset_operational_status_v1"],
+    ["deprecate", "set_asset_operational_status_v1"],
+    ["initialize-reserve", "initialize_governed_reserve_v1"],
+    ["sync-infrastructure", "sync_governed_asset_infrastructure_v1"],
+    ["enable-deposits", "set_governed_deposit_policy_v1"],
+    ["disable-deposits", "set_governed_deposit_policy_v1"],
+    ["disable-settlements", "set_asset_settlement_policy_v1"],
   ]);
   for (const [command, instructionName] of expectations) {
     const built = buildGovernanceInstruction(command, signer, snapshot);
@@ -241,13 +241,13 @@ test("all released lifecycle builders use the expected Anchor instruction", () =
   legacy.governancePolicy = { exists: false };
   legacy.extensionPolicy = { exists: false };
   const migrate = buildGovernanceInstruction("migrate-legacy", signer, legacy);
-  assert.equal(migrate.instructionName, "migrate_legacy_asset_policy_v2");
+  assert.equal(migrate.instructionName, "migrate_legacy_asset_policy_v1");
   assert.equal(migrate.instruction.data.length, 89);
 
   const root = buildGovernanceInstruction("raise-version-gate", signer, {
     config: { address: snapshot.addresses.config },
   });
-  assert.equal(root.instructionName, "raise_minimum_instruction_version_v2");
+  assert.equal(root.instructionName, "raise_minimum_instruction_version_v1");
   assert.equal(root.instruction.data.length, 8);
 });
 

@@ -10,8 +10,8 @@ import nacl from "tweetnacl";
 import { deriveGpruElgamalPublicKey } from "../dist/gpru.js";
 import { deriveGpruBalanceScanKeyV1, encryptBalanceBlindingDeltaV1 } from "../dist/gpru/babyjub-delta-cipher.js";
 import { deriveGpruTransactionRecordKeyV1 } from "../dist/gpru/transaction-record.js";
-import { buildTsnRegisterTcapCreditAuthorizationV3Instruction, GPRU_TCAP_PROGRAM_ID as TCAP, GPRU_PROGRAM_ID as GPRU } from "../dist/tcap-gpru-credit.js";
-import { loadTinGpruTokenBalancesV1, loadTinGpruDebitOpeningV1, loadGpruFinalizedCreditHistoryV1, decodeFinalizedGpruCreditV1 } from "../dist/gpru/chain-history.js";
+import { buildTsnTinCreditV1Instruction, GPRU_TCAP_PROGRAM_ID as TCAP, GPRU_PROGRAM_ID as GPRU } from "../dist/tcap-gpru-credit.js";
+import { loadTinGpruTokenBalancesV1, loadTinGpruDebitOpeningV1, loadGpruFinalizedCreditHistoryV1, decodeFinalizedGpruCreditV1, decodeFinalizedGpruTinDebitV1 } from "../dist/gpru/chain-history.js";
 import { deriveGpruTinDebitBalancePointV1 } from "../dist/gpru/tin-debit-record.js";
 import { decodeGpruHistoryTransactionV1 } from "../dist/gpru/native-credit-wire.js";
 import { deriveGpruTinDebitAccountsV1, deriveGpruTinDebitDeploymentCommitmentV1, deriveGpruTinDebitAuthorizationDigestV1,
@@ -40,7 +40,7 @@ const ownerSeed = new Uint8Array(32).fill(17), otherSeed = new Uint8Array(32).fi
 const u64 = n => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
 const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
 
-function makeCredit({ sequence, ownerSequence, masterSeed, previousMemo = h(0), oldRoot, newRoot, amount = 100000n, funded = true, privateAmount = funded, priorBalance = 0n, priorBlinding = 0n, malformedJson = false }) {
+function makeCredit({ sequence, ownerSequence, masterSeed, previousMemo = h(0), oldRoot, newRoot, amount = 100000n, funded = true, privateAmount = funded, historicalPrivateSelector = false, priorBalance = 0n, priorBlinding = 0n, malformedJson = false }) {
   const nullifier = h(sequence + 100), actionCommitment = h(sequence + 200);
   const fundingRoot = h(sequence + 700);
   const amountCommitment = deriveCreditAmountCommitmentV2(1,amount,h(sequence+900),nullifier);
@@ -79,7 +79,8 @@ function makeCredit({ sequence, ownerSequence, masterSeed, previousMemo = h(0), 
       actionKind: 1, tokenId: 1, amount, amountCommitment, authorizationCommitment: field(auth) } };
   let ix;
   if (privateAmount) {
-    ix = buildTsnRegisterTcapCreditAuthorizationV3Instruction(fields);
+    ix = buildTsnTinCreditV1Instruction(fields);
+    if (historicalPrivateSelector) disc("global:tsn_register_tcap_credit_authorization_v3").copy(ix.data);
   } else {
     // Historical bytes are fixtures, never a runtime compatibility builder.
     const keys = [fields.authority, fields.motherEscrow, TCAP, TSNP, fields.config, assetEntry, root, reserve,
@@ -129,7 +130,7 @@ function setup(firstAmount = 100000n, { malformedJson = false } = {}) {
   return { credits, connection, params, receipts, rootData, assetData };
 }
 
-function makeTransfer(senderPrior, recipientPrior) {
+function makeTransfer(senderPrior, recipientPrior, historicalSelector = false) {
   let accounts = deriveGpruTinDebitAccountsV1({ authority: new PublicKey(authority.publicKey), assetEntry, authorizationDigest: h(0) });
   const deployment = deriveGpruTinDebitDeploymentCommitmentV1(accounts);
   const commitments = deriveGpruTinDebitCommitmentsV1({ senderRouteKeyCommitment: h(111), recipientRouteKeyCommitment: h(222), tokenId: 1,
@@ -158,6 +159,7 @@ function makeTransfer(senderPrior, recipientPrior) {
   const proof = { publicInputs, proofA: "01".repeat(64), proofB: "01".repeat(128), proofC: "01".repeat(64) };
   const instructions = [buildTsnRegisterTcapTinDebitAuthorizationV1Instruction({ accounts, authorizationDigest, proof }),
     ...memos.map((v, leg) => createGpruTinDebitMemoInstructionV1({ authority: accounts.authority, payload: v.memo, publicInputs, expectedLeg: leg }))];
+  if (historicalSelector) disc("global:tsn_register_tcap_tin_debit_authorization_v1").copy(instructions[0].data);
   const keys = [new PublicKey(payer.publicKey), new PublicKey(authority.publicKey), root];
   for (const key of instructions.flatMap(ix => [...ix.keys.map(k => k.pubkey), ix.programId])) if (!keys.some(k => k.equals(key))) keys.push(key);
   const index = key => keys.findIndex(k => k.equals(key));
@@ -172,6 +174,13 @@ function makeTransfer(senderPrior, recipientPrior) {
 test("credit then offline-recipient transfer then credit reconstructs both owner heads", async () => {
   const state = setup();
   const transfer = makeTransfer(state.credits[0], state.credits[1]);
+  const currentWire = decodeGpruHistoryTransactionV1(transfer.wire);
+  assert.equal(hex(currentWire.instructions[0].data.subarray(0, 8)), hex(disc("global:tin_debit_v1")));
+  const historicalTransfer = makeTransfer(state.credits[0], state.credits[1], true);
+  const historicalWire = decodeGpruHistoryTransactionV1(historicalTransfer.wire);
+  const historicalDebit = decodeFinalizedGpruTinDebitV1(historicalWire, historicalTransfer.signature, historicalTransfer.slot);
+  assert.equal(historicalDebit.kind, "TIN_DEBIT");
+  assert.equal(historicalDebit.sequence, 3n);
   // The current binary record encodes to a 582-byte Memo. Reject a truncated
   // Memo even when the synthetic transaction carries fresh valid signatures.
   const truncatedMessage = Buffer.from(transfer.wire.subarray(0, transfer.wire.length - 128 - 1));
@@ -247,6 +256,22 @@ test("historical funded amount-public thirteen-input receipts remain recoverable
   const parsed=decodeFinalizedGpruCreditV1(decodeGpruHistoryTransactionV1(credit.wire),credit.signature,credit.slot);
   assert.equal(parsed.fundingProofVersion,2);assert.equal(parsed.action.amountBaseUnits,"100000");
   assert.equal(parsed.fundingRoot,h(704));
+});
+test("confirmed private-amount credits before and after the selector change share one receipt layout", () => {
+  const args = { sequence: 4, ownerSequence: 1, masterSeed: ownerSeed, oldRoot: h(13), newRoot: h(14) };
+  const current = makeCredit(args);
+  const historical = makeCredit({ ...args, historicalPrivateSelector: true });
+  const currentWire = decodeGpruHistoryTransactionV1(current.wire);
+  const historicalWire = decodeGpruHistoryTransactionV1(historical.wire);
+  assert.equal(hex(currentWire.instructions[0].data.subarray(0, 8)), hex(disc("global:tin_credit_v1")));
+  assert.equal(hex(historicalWire.instructions[0].data.subarray(0, 8)), hex(disc("global:tsn_register_tcap_credit_authorization_v3")));
+  assert.equal(currentWire.instructions[0].data.length, 905);
+  assert.equal(historicalWire.instructions[0].data.length, 905);
+  const currentCredit = decodeFinalizedGpruCreditV1(currentWire, current.signature, current.slot);
+  const historicalCredit = decodeFinalizedGpruCreditV1(historicalWire, historical.signature, historical.slot);
+  assert.equal(currentCredit.fundingProofVersion, 3);
+  assert.equal(historicalCredit.fundingProofVersion, 3);
+  assert.deepEqual(currentCredit.action, historicalCredit.action);
 });
 test("missing finalized history and missing receipts fail closed", async () => {
   const { connection, credits, receipts } = setup();

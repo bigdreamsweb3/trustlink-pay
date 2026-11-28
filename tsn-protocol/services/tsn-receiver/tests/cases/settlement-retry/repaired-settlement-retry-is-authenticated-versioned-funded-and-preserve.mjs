@@ -167,7 +167,7 @@ export async function caseRepairedSettlementRetryIsAuthenticatedVersionedFundedA
         const leased = { ...settlement, status: "CRANKER_LEASED", stateVersion: 9, retryHistory: memoAfter.retryHistory,
             verification: { verificationType: "TSN_TCAP_GPRU_HIDDEN_HEAD_V1", payloadDelta: { addedFields: { tcapCreditTransition: transition }, changedFields: {}, removedFields: [] } },
             crankerLease: { owner: "mock-cranker", leaseId: id, version: 8, expiresAt: new Date(Date.now() + 60000).toISOString() },
-            authorization: { kind: "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V3", transition }, result: null };
+            authorization: { kind: "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1", transition }, result: null };
         const retryPatch = fundedRootRetryPatch(leased, funding, 9, "mock-cranker", "test");
         assert.equal(retryPatch.status, "RECEIVED");
         assert.equal(retryPatch.retryHistory.at(-1).reason, FUNDED_ROOT_STALE);

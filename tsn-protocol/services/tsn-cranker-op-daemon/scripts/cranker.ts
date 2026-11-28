@@ -22,7 +22,7 @@ import {
   getTsnCrankerPda,
 } from "../../../sdks/tsn-sdk/src/blockchain/solana-tsn.js";
 import {
-  buildTsnRegisterTcapCreditAuthorizationV3Instruction,
+  buildTsnTinCreditV1Instruction,
   buildTcapAccountCreditEpochV1Instruction,
   GPRU_PROGRAM_ID,
   GPRU_TCAP_PROGRAM_ID as TCAP_PROGRAM_ID,
@@ -531,7 +531,7 @@ async function processAuthorizedFunding(
   crankerLog(`TCAP deposit confirmed workId=${work.id} signature=${signature}`);
   await report(signer, work, "CONFIRMED", {
     signature,
-    stage: "TCAP_PRIVATE_FUNDING_V1_CONFIRMED",
+    stage: "TCAP_FUND_V1_CONFIRMED",
   });
 }
 
@@ -558,7 +558,7 @@ async function processPrivateCoordination(signer: Keypair, work: Work, rpcUrl: s
 
 async function processSettlement(signer: Keypair, work: Work, rpcUrl: string) {
   const auth = work.authorization;
-  if (!auth || auth.kind !== "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V3")
+  if (!auth || auth.kind !== "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1")
     throw new Error("Settlement has no verified TCAP GPRU credit authorization");
   const transition = auth.transition as Record<string, unknown> | undefined;
   if (!transition) throw new Error("Node TCAP private credit transition is missing");
@@ -592,7 +592,7 @@ async function processSettlement(signer: Keypair, work: Work, rpcUrl: string) {
   const successorBalancePoint = { x: publicInputs[7]!, y: publicInputs[8]! };
   const actionCommitment = publicInputs[3]!;
   const connection = createSolanaConnection(rpcUrl);
-  const instruction = buildTsnRegisterTcapCreditAuthorizationV3Instruction({
+  const instruction = buildTsnTinCreditV1Instruction({
     authority,
     motherEscrow: new PublicKey(mother.address),
     config: tcapConfig,
@@ -659,7 +659,7 @@ async function processSettlement(signer: Keypair, work: Work, rpcUrl: string) {
     authority,
     work,
     settlementInstructions,
-    "TCAP_GPRU_MEMO_CREDIT_V2",
+    "TCAP_GPRU_MEMO_CREDIT_V1",
   );
   const rootAfter = await connection.getAccountInfo(commitmentRoot, "confirmed");
   const rootData = rootAfter?.data;
@@ -673,7 +673,7 @@ async function processSettlement(signer: Keypair, work: Work, rpcUrl: string) {
   crankerLog(`TCAP GPRU credit confirmed workId=${work.id} signature=${signature} rootSequence=${String(transition.tcapRootSequence)} tokenId=${String(transition.tokenId)}`);
   await report(signer, work, "CONFIRMED", {
     signature,
-    stage: "TCAP_GPRU_MEMO_CREDIT_V2_CONFIRMED",
+    stage: "TCAP_GPRU_MEMO_CREDIT_V1_CONFIRMED",
     sequence: String(transition.tcapRootSequence),
     authorizationDigest: String(transition.authorizationDigest),
   });

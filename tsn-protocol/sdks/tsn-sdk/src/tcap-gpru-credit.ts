@@ -123,7 +123,7 @@ export function buildTcapGpruWalletDepositTransaction(fields: {
       { pubkey: fields.accounts.mint, isSigner: false, isWritable: false },
       { pubkey: fields.accounts.tokenProgram, isSigner: false, isWritable: false },
       { pubkey: root, isSigner: false, isWritable: true },
-    ], data: Buffer.concat([discriminator("deposit_private_funding_v1"), u64(fields.amountBaseUnits), bytes32(commitment, "Funding note commitment")]) }));
+    ], data: Buffer.concat([discriminator("tcap_fund_v1"), u64(fields.amountBaseUnits), bytes32(commitment, "Funding note commitment")]) }));
   transaction.feePayer = fields.accounts.depositor;
   return transaction;
 }
@@ -181,7 +181,7 @@ export function assertSignedTcapGpruWalletDepositTransaction(
 }
 
 /** Mother-authorized memo credit, fenced by TCAP's shared settlement root. */
-export function buildTsnRegisterTcapCreditAuthorizationV3Instruction(fields: {
+export function buildTsnTinCreditV1Instruction(fields: {
   authority: PublicKey; motherEscrow: PublicKey; tcapProgramId?: PublicKey; commitmentRoot: PublicKey;
   assetEntry: PublicKey; reserveState: PublicKey; config: PublicKey; tipRouteRoot: PublicKey;
   fundingRootAccount: PublicKey; accountingEpoch: PublicKey;
@@ -194,7 +194,7 @@ export function buildTsnRegisterTcapCreditAuthorizationV3Instruction(fields: {
   const auth = bytes32(fields.authorizationDigest, "authorizationDigest");
   const [signer] = PublicKey.findProgramAddressSync([Buffer.from("tsn:tcap-authorization:v1"), auth], TSN_ID);
   const data = Buffer.concat([
-    discriminator("tsn_register_tcap_credit_authorization_v3"), auth,
+    discriminator("tin_credit_v1"), auth,
     u64(fields.validAfterSlot), u64(fields.expiresAtSlot),
     bytes32(fields.previousTcapRoot, "previousTcapRoot"), u64(fields.tcapRootSequence),
     u32(fields.tokenId), bytes32(canonicalFundingFieldHex(fields.amountCommitment,"Credit amount commitment"),"Credit amount commitment"), bytes32(fields.nullifier, "nullifier"),

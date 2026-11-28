@@ -35,7 +35,7 @@ async def _settlement_funding_context(node: Dependencies, funding: dict[str, Any
     if amount != node.ui_amount_to_base_units(request.amount, asset["decimals"]):
         raise ValueError("Settlement amount differs from the wallet-signed payment")
     instructions = node._parse_signed_tcap_deposit_instructions(request.senderSignedFundingTransaction)
-    deposit = node._select_tcap_private_funding_deposit(instructions)
+    deposit = node._select_tcap_private_funding_deposit(instructions, confirmed_history=True)
     if len(deposit[1]) != 9:
         raise ValueError("Settlement requires the exact wallet-signed TCAP deposit")
     names = ("depositor", "config", "assetEntry", "reserveState", "source", "vault", "mint", "tokenProgram", "fundingRootAccount")

@@ -33,4 +33,4 @@ async def verify_completed_funding(node: Dependencies, work: dict[str, Any]) -> 
         transition=preflight, wallet=request.senderWallet)
     simulation = await node._simulate_owner_signed_tcap_deposit(request.senderSignedFundingTransaction, context)
     return {"verifiedPayload": {**request.model_dump(), **verified},
-        "verificationType": "TSN_TCAP_V2_GPRU_CREDIT_INTENT", "programSimulation": simulation}
+        "verificationType": "TSN_TCAP_GPRU_CREDIT_INTENT_V1", "programSimulation": simulation}

@@ -81,7 +81,7 @@
     {
       "id": "C-008",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "contains": "request's `recipientHash`",
+      "contains": "Pass the resolved `ownerPubkeyHash` to the example",
       "status": "CURRENT",
       "reason": "Recipient hash is the resolved owner commitment, not TIN.",
       "evidence": [
@@ -92,7 +92,7 @@
     {
       "id": "C-009",
       "path": "tsn-protocol/tsn-docs/developers/network-status.mdx",
-      "contains": "`readyForNativeTransactions` reports",
+      "contains": "`readyForNativeTransactions` covers Node, Receiver, and RPC reachability",
       "status": "CURRENT",
       "reason": "Readiness is reachability; account/proof installation is not probed.",
       "evidence": [

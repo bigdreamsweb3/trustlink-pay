@@ -5,13 +5,13 @@ import { readFileSync } from "node:fs";
 import { address, getTransactionEncoder, getTransactionSizeLimit, type Transaction } from "@solana/kit";
 import { createRemoteTransactionSigner, sendInstructionsV1 } from "@dbrix/solana";
 import { PublicKey } from "@solana/web3.js";
-import { buildTsnRegisterTcapCreditAuthorizationV3Instruction } from "../../../sdks/tsn-sdk/src/tcap-gpru-credit.js";
+import { buildTsnTinCreditV1Instruction } from "../../../sdks/tsn-sdk/src/tcap-gpru-credit.js";
 import { createDbrixSettlementMemoInstruction } from "../src/dbrix/settlement-memo.js";
 
 const fixture = JSON.parse(readFileSync(0, "utf8"));
 const transition = fixture.transition;
 const proof = transition.proof;
-const instruction = buildTsnRegisterTcapCreditAuthorizationV3Instruction({
+const instruction = buildTsnTinCreditV1Instruction({
   ...transition,
   authority: new PublicKey(fixture.authority),
   motherEscrow: new PublicKey(fixture.motherEscrow),

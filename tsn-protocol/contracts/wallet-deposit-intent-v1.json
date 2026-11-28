@@ -70,7 +70,7 @@
   "fundingProfiles": {
     "intentBearingClaim": {
       "scope": "Distinct retained source capability with public intent metadata; not compliant with required private intent and no current SDK/Node/Cranker caller or claim settlement consumer was found",
-      "instruction": "deposit_with_funding_commitment_v2",
+      "instruction": "deposit_asset_commitment_v1",
       "argumentType": "DepositWithFundingCommitmentArgsV2",
       "instructionBytes": 225,
       "arguments": [
@@ -242,7 +242,7 @@
       "completionBoundary": "PublicWallet mode does not transfer to the destination wallet; only Pending exists in FundingClaimStatusV1. Claim consumption, service integration and live settlement remain outstanding"
     },
     "nativeFundedNote": {
-      "instruction": "deposit_private_funding_v1",
+      "instruction": "tcap_fund_v1",
       "instructionBytes": 48,
       "arguments": [
         {
@@ -318,7 +318,7 @@
       "scope": "Current native funded-note funding used by separately coordinated TIN-Credit"
     },
     "reserveOnly": {
-      "instruction": "deposit_asset_v2",
+      "instruction": "deposit_reserve_asset_v1",
       "instructionBytes": 16,
       "arguments": [
         {
@@ -371,7 +371,7 @@
         }
       ],
       "stateEffect": "Actual token transfer to governed vault; add actual assets and pending obligations; no funded-note leaf append or recipient credit",
-      "boundary": "Distinct retained source capability; it is not accepted in place of deposit_private_funding_v1 by current native TIN-credit ingress"
+      "boundary": "Distinct retained source capability; it is not accepted in place of tcap_fund_v1 by current native TIN-credit ingress"
     }
   },
   "privacy": {
@@ -383,7 +383,7 @@
       "restrictedStorage": "Receiver encrypts full native ingress with AES-256-GCM and retains paymentId plus recipientHash outside the envelope; authenticated Node projection decrypts it",
       "publicFundingView": "For fundingPhase work, publicCoordinationPayload allowlists paymentId only; public status still exposes coordination metadata, commitments and transaction results",
       "otherPublicViews": "Work without fundingPhase may expose paymentId, intentId, recipientHash, source, tokenMintAddress and amount when present; complete lifecycle privacy requires further review",
-      "onchainDeposit": "deposit_private_funding_v1 carries amount and note commitment, with no plaintext destination or purpose field"
+      "onchainDeposit": "tcap_fund_v1 carries amount and note commitment, with no plaintext destination or purpose field"
     },
     "retainedIntentClaim": {
       "status": "Does not meet the required intent-hiding boundary",
@@ -398,7 +398,7 @@
         "domain_separator",
         "expected_funding_commitment"
       ],
-      "limitation": "deposit_with_funding_commitment_v2 serializes these fields publicly and persists claim metadata; a committed destination is not a private intent or a demonstrated unlinkability guarantee"
+      "limitation": "deposit_asset_commitment_v1 serializes these fields publicly and persists claim metadata; a committed destination is not a private intent or a demonstrated unlinkability guarantee"
     },
     "remainingWork": "An implementation meeting the requirement needs reviewed private intent binding and consumption for each destination, public projection/record review and transaction/observer evidence. The retained claim is a source capability, not an approved privacy-preserving replacement for native funded notes"
   }

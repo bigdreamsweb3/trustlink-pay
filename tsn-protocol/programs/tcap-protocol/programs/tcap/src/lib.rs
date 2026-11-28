@@ -27,7 +27,7 @@ declare_id!("tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF");
 pub mod tcap {
     use super::*;
 
-    pub fn debit_gpru_memo_v1(ctx: Context<DebitGpruMemoV1>, args: DebitGpruMemoV1Args) -> Result<()> { instructions::debit_gpru_memo_v1::handler(ctx,args) }
+    pub fn tin_debit_v1(ctx: Context<DebitGpruMemoV1>, args: DebitGpruMemoV1Args) -> Result<()> { instructions::debit_gpru_memo_v1::handler(ctx,args) }
 
 
     pub fn account_credit_epoch_v1(ctx: Context<AccountCreditEpochV1>, args: AccountCreditEpochArgsV1) -> Result<()> { private_epoch::account_epoch(ctx,args) }
@@ -109,11 +109,11 @@ pub mod tcap {
         instructions::debit_tcap_balance_v1::handler(ctx, args)
     }
 
-    pub fn debit_tcap_exit_v1(ctx: Context<DebitTcapExitV1>, args: DebitTcapExitArgsV1) -> Result<()> {
+    pub fn tcap_exit_prepare_v1(ctx: Context<DebitTcapExitV1>, args: DebitTcapExitArgsV1) -> Result<()> {
         instructions::debit_tcap_exit_v1::handler(ctx, args)
     }
 
-    pub fn payout_tcap_exit_v1(ctx: Context<PayoutTcapExitV1>, args: PayoutTcapExitArgsV1) -> Result<()> {
+    pub fn tcap_exit_v1(ctx: Context<PayoutTcapExitV1>, args: PayoutTcapExitArgsV1) -> Result<()> {
         instructions::payout_tcap_exit_v1::handler(ctx, args)
     }
 
@@ -142,40 +142,40 @@ pub mod tcap {
         instructions::repair_tip_seal_v1::handler(ctx)
     }
 
-    pub fn raise_minimum_instruction_version_v2(
+    pub fn raise_minimum_instruction_version_v1(
         ctx: Context<RaiseMinimumInstructionVersionV2>,
     ) -> Result<()> {
-        asset_governance::raise_minimum_instruction_version_v2(ctx)
+        asset_governance::raise_minimum_instruction_version_v1(ctx)
     }
 
-    pub fn register_governed_asset_v2(
+    pub fn register_governed_asset_v1(
         ctx: Context<RegisterGovernedAssetV2>,
         args: RegisterGovernedAssetArgsV2,
     ) -> Result<()> {
-        asset_governance::register_governed_asset_v2(ctx, args)
+        asset_governance::register_governed_asset_v1(ctx, args)
     }
 
-    pub fn migrate_legacy_asset_policy_v2(
+    pub fn migrate_legacy_asset_policy_v1(
         ctx: Context<MigrateLegacyAssetPolicyV2>,
         args: MigrateLegacyAssetPolicyArgsV2,
     ) -> Result<()> {
-        asset_governance::migrate_legacy_asset_policy_v2(ctx, args)
+        asset_governance::migrate_legacy_asset_policy_v1(ctx, args)
     }
 
-    pub fn set_asset_approval_v2(
+    pub fn set_asset_approval_v1(
         ctx: Context<GovernAssetV2>,
         new_status: TcapAssetApprovalStatusV2,
     ) -> Result<()> {
-        asset_governance::set_asset_approval_v2(ctx, new_status)
+        asset_governance::set_asset_approval_v1(ctx, new_status)
     }
 
-    pub fn set_asset_settlement_policy_v2(
+    pub fn set_asset_settlement_policy_v1(
         ctx: Context<GovernAssetV2>,
         settlements_enabled: bool,
         public_exit_enabled: bool,
         confidential_settlement_enabled: bool,
     ) -> Result<()> {
-        asset_governance::set_asset_settlement_policy_v2(
+        asset_governance::set_asset_settlement_policy_v1(
             ctx,
             settlements_enabled,
             public_exit_enabled,
@@ -183,42 +183,42 @@ pub mod tcap {
         )
     }
 
-    pub fn initialize_governed_reserve_v2(
+    pub fn initialize_governed_reserve_v1(
         ctx: Context<InitializeGovernedReserveV2>,
     ) -> Result<()> {
-        asset_governance::initialize_governed_reserve_v2(ctx)
+        asset_governance::initialize_governed_reserve_v1(ctx)
     }
 
-    pub fn initialize_governed_vault_v2(
+    pub fn initialize_governed_vault_v1(
         ctx: Context<InitializeGovernedVaultV2>,
     ) -> Result<()> {
-        asset_governance::initialize_governed_vault_v2(ctx)
+        asset_governance::initialize_governed_vault_v1(ctx)
     }
 
-    pub fn sync_governed_asset_infrastructure_v2(
+    pub fn sync_governed_asset_infrastructure_v1(
         ctx: Context<SyncGovernedAssetInfrastructureV2>,
     ) -> Result<()> {
-        asset_governance::sync_governed_asset_infrastructure_v2(ctx)
+        asset_governance::sync_governed_asset_infrastructure_v1(ctx)
     }
 
-    pub fn set_governed_deposit_policy_v2(
+    pub fn set_governed_deposit_policy_v1(
         ctx: Context<SetGovernedDepositPolicyV2>,
         enabled: bool,
     ) -> Result<()> {
-        asset_governance::set_governed_deposit_policy_v2(ctx, enabled)
+        asset_governance::set_governed_deposit_policy_v1(ctx, enabled)
     }
 
-    pub fn set_asset_operational_status_v2(
+    pub fn set_asset_operational_status_v1(
         ctx: Context<ManageOperationalAssetV2>,
         new_status: TcapAssetOperationalStatusV2,
     ) -> Result<()> {
-        asset_governance::set_asset_operational_status_v2(ctx, new_status)
+        asset_governance::set_asset_operational_status_v1(ctx, new_status)
     }
 
-    pub fn revoke_asset_approval_v2(
+    pub fn revoke_asset_approval_v1(
         ctx: Context<ManageOperationalAssetV2>,
     ) -> Result<()> {
-        asset_governance::revoke_asset_approval_v2(ctx)
+        asset_governance::revoke_asset_approval_v1(ctx)
     }
 
     pub fn initialize_nullifier_registry_v1(
@@ -255,27 +255,27 @@ pub mod tcap {
     }
 
     /// GPRU-validated encrypted memo credit with a shared atomic TCAP replay root.
-    pub fn credit_gpru_memo_v2(
+    pub fn tin_credit_v1(
         ctx: Context<CreditGpruMemoV2>,
         args: CreditGpruMemoV2Args,
     ) -> Result<()> {
         instructions::credit_gpru_memo_v1::handler(ctx, args)
     }
 
-    pub fn initialize_tcap_tip_liability_v2(
+    pub fn initialize_tcap_tip_liability_v1(
         ctx: Context<InitializeTcapTipLiabilityV2>,
         args: InitializeTcapTipLiabilityV2Args,
     ) -> Result<()> {
         instructions::initialize_tcap_tip_liability_v2::handler(ctx, args)
     }
 
-    pub fn migrate_asset_entry_custody_graph_v2(
+    pub fn migrate_asset_entry_custody_graph_v1(
         ctx: Context<MigrateAssetEntryCustodyGraphV2>,
     ) -> Result<()> {
         instructions::migrate_asset_entry_custody_graph_v2::handler(ctx)
     }
 
-    pub fn debit_tcap_gpru_tip_v2(
+    pub fn debit_tcap_tip_balance_v1(
         ctx: Context<DebitTcapGpruTipV2>,
         args: DebitTcapGpruTipV2Args,
     ) -> Result<()> {
@@ -283,7 +283,7 @@ pub mod tcap {
     }
 
     /// Commit a funded private note atomically with the exact wallet-authorized reserve deposit.
-    pub fn deposit_private_funding_v1(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitment: [u8;32]) -> Result<()> {
+    pub fn tcap_fund_v1(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitment: [u8;32]) -> Result<()> {
         instructions::deposit_private_funding_v1::handler(ctx,amount,note_commitment)
     }
 
@@ -292,15 +292,15 @@ pub mod tcap {
         instructions::initialize_private_funding_root_v1::handler(ctx)
     }
 
-    pub fn migrate_private_funding_root_v2(ctx: Context<MigratePrivateFundingRootV2>) -> Result<()> {
+    pub fn migrate_funding_root_history_v1(ctx: Context<MigratePrivateFundingRootV2>) -> Result<()> {
         instructions::migrate_private_funding_root_v2::handler(ctx)
     }
 
-    pub fn deposit_asset_v2(ctx: Context<DepositAssetV2>, amount: u64) -> Result<()> {
+    pub fn deposit_reserve_asset_v1(ctx: Context<DepositAssetV2>, amount: u64) -> Result<()> {
         instructions::deposit_asset_v2::handler(ctx, amount)
     }
 
-    pub fn deposit_with_funding_commitment_v2(
+    pub fn deposit_asset_commitment_v1(
         ctx: Context<DepositWithFundingCommitmentV2>,
         args: DepositWithFundingCommitmentArgsV2,
     ) -> Result<()> {

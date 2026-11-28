@@ -5,7 +5,10 @@ explicit structural ports; raised errors retain the original contract.
 """
 from __future__ import annotations
 import hashlib
-from typing import Any, Callable, Protocol
+from typing import Any, Protocol
+
+TCAP_FUND_DISCRIMINATOR = hashlib.sha256(b"global:tcap_fund_v1").digest()[:8]
+HISTORICAL_FUND_DISCRIMINATOR = hashlib.sha256(b"global:deposit_private_funding_v1").digest()[:8]
 
 class Dependencies(Protocol):
     TCAP_PROGRAM_ID: Any
@@ -13,11 +16,12 @@ class Dependencies(Protocol):
 
 def _select_tcap_private_funding_deposit(node: Dependencies,
     instructions: list[tuple[str, list[str], bytes]],
+    *, confirmed_history: bool = False,
 ) -> tuple[str, list[str], bytes]:
     """Allow wallet compute settings without permitting another funding action."""
-    deposit_disc = hashlib.sha256(b"global:deposit_private_funding_v1").digest()[:8]
+    selectors = (TCAP_FUND_DISCRIMINATOR, HISTORICAL_FUND_DISCRIMINATOR) if confirmed_history else (TCAP_FUND_DISCRIMINATOR,)
     deposits = [instruction for instruction in instructions
-                if instruction[0] == node.TCAP_PROGRAM_ID and instruction[2][:8] == deposit_disc]
+                if instruction[0] == node.TCAP_PROGRAM_ID and instruction[2][:8] in selectors]
     if len(deposits) != 1:
         raise ValueError("Wallet funding transaction must contain exactly one TCAP reserve deposit")
     compute_program = "ComputeBudget111111111111111111111111111111"

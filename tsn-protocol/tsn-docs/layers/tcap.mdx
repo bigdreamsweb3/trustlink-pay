@@ -22,7 +22,7 @@ Aggregate solvency protects the reserve as a whole, but it cannot by itself prov
 
 The reserve is an asset-level liability ledger, while encrypted owner actions live in Memo and recipient state uses a shared authenticated root. For example, deposits totaling 100 USDC can leave 20 USDC uncredited pending and 80 USDC accounted after a complete multi-credit epoch. The 80 USDC aggregate is public; individual credit amounts are blinded. Native credit epochs are distinct from retained TSNP Epoch Treasury/payout APIs.
 
-The replacement native-credit source uses `deposit_private_funding_v1`: after verifying the exact vault delta, TCAP appends a funding leaf bound to the wallet-signed note commitment, registered token and observed amount atomically with deposit accounting. The circuit proves private membership, asset/amount binding and a secret-derived nullifier under the shared funding root. Aggregate liabilities therefore do not substitute for proof of this credit's funded note. The [proof guide](/developers/groth16-hidden-head) separates local verification from the required program/root/key activation.
+The replacement native-credit source uses `tcap_fund_v1`: after verifying the exact vault delta, TCAP appends a funding leaf bound to the wallet-signed note commitment, registered token and observed amount atomically with deposit accounting. The circuit proves private membership, asset/amount binding and a secret-derived nullifier under the shared funding root. Aggregate liabilities therefore do not substitute for proof of this credit's funded note. The [proof guide](/developers/groth16-hidden-head) separates local verification from the required program/root/key activation.
 
 ## Native credit-epoch lifecycle
 

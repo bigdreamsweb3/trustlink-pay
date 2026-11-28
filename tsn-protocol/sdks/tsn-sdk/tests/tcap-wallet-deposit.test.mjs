@@ -10,14 +10,14 @@ import {
 
 const key = (n) => new PublicKey(new Uint8Array(32).fill(n));
 
-test("TCAP wallet deposit instruction matches deposit_asset_v2 ABI and account order", () => {
+test("TCAP wallet deposit instruction matches deposit_reserve_asset_v1 ABI and account order", () => {
   const fields = {
     depositor: key(1), config: key(2), assetEntry: key(3),
     reserveState: key(4), source: key(5), vault: key(6), mint: key(7),
     tokenProgram: key(8), amount: 1_250_000n,
   };
   const instruction = buildTcapDepositAssetV2Instruction(fields);
-  const discriminator = createHash("sha256").update("global:deposit_asset_v2").digest().subarray(0, 8);
+  const discriminator = createHash("sha256").update("global:deposit_reserve_asset_v1").digest().subarray(0, 8);
   assert.equal(instruction.programId.toBase58(), TCAP_PROGRAM_ID.toBase58());
   assert.deepEqual(instruction.data.subarray(0, 8), discriminator);
   assert.equal(instruction.data.readBigUInt64LE(8), fields.amount);

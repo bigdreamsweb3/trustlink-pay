@@ -51,4 +51,6 @@ The Receiver's public Node facade accepts application requests while the local N
 
 Funding transfers tokens into the accepted asset reserve and records a funded note. Credit consumes that note once, advances the shared private-state root, and appends a blinded credit record. Separate [credit-epoch accounting](/layers/tcap#native-credit-epoch-lifecycle) groups credits for reserve liability accounting; an individual credit does not need to wait for another depositor.
 
+The TSN v1 program entrypoints are `tcap_fund_v1` for a wallet deposit, `tin_credit_v1` for private credit, `tin_debit_v1` for payment from a TIN balance, and `tcap_exit_v1` for the staged exit payout. Explorers can decode these names from the matching program IDL.
+
 The owner reconstructs their balance from encrypted action Memos and validated finalized history. Follow [wallet payments](/sdk/payment-guide) for implementation and [owner balances](/sdk/owner-balance) for recovery. The [privacy guide](/security/threat-model) explains what remains visible on chain.

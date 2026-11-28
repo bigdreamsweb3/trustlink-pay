@@ -120,7 +120,7 @@ pub fn handler(
             authorization_commitment: args.proof.authorization_commitment,
         },
     };
-    let mut data = anchor_lang::solana_program::hash::hash(b"global:credit_gpru_memo_v2").to_bytes()[..8].to_vec();
+    let mut data = anchor_lang::solana_program::hash::hash(b"global:tin_credit_v1").to_bytes()[..8].to_vec();
     data.extend_from_slice(&tcap_args.try_to_vec()?);
     let instruction = Instruction {
         program_id: TCAP_PROGRAM_ID,

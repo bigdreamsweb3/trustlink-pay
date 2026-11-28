@@ -22,6 +22,10 @@ const Q = 2188824287183927522224640574525727508854836440041603434369820418657580
 const EMPTY_ROOT = "14935d601de8d6fbd04b084de8f8510dd25b5ed1d80ab5382b8f908dc0734b3a";
 const hash = (bytes: Uint8Array) => bytesToHex(sha256(bytes));
 const disc = (name: string) => hash(new TextEncoder().encode(name)).slice(0, 16);
+const privateCreditSelectors = [disc("global:tin_credit_v1"), disc("global:tsn_register_tcap_credit_authorization_v3")];
+const publicCreditSelector = disc("global:tsn_register_tcap_credit_authorization_v2");
+const creditSelectors = [...privateCreditSelectors, publicCreditSelector];
+const debitSelectors = [disc("global:tin_debit_v1"), disc("global:tsn_register_tcap_tin_debit_authorization_v1")];
 const pda = (program: PublicKey, ...seeds: Uint8Array[]) => PublicKey.findProgramAddressSync(seeds, program)[0];
 const seed = (name: string) => Buffer.from(name);
 const ROOT = pda(GPRU_TCAP_PROGRAM_ID, seed("tcap:commitment-root:v1"));
@@ -56,7 +60,8 @@ export type GpruFinalizedTransitionV1 = GpruFinalizedCreditV1 | GpruFinalizedTin
 /** Chain acceptance plus exact account, public digest and both compact Memo bindings. */
 export function decodeFinalizedGpruTinDebitV1(wire: GpruHistoryWireTransactionV1, signature: string, slot: number): GpruFinalizedTinDebitV1 | null {
   check(wire.signatures[0] === signature, "receipt signature differs from transaction bytes");
-  const transfers = wire.instructions.filter(ix => ix.programId === TSNP.toBase58() && bytesToHex(ix.data.subarray(0, 8)) === disc("global:tsn_register_tcap_tin_debit_authorization_v1"));
+  const transfers = wire.instructions.filter(ix => ix.programId === TSNP.toBase58()
+    && debitSelectors.includes(bytesToHex(ix.data.subarray(0, 8))));
   if (transfers.length === 0) return null;
   check(transfers.length === 1 && wire.instructions.length === 3 && wire.instructions[0] === transfers[0], "unsupported transfer instruction order");
   const ix = transfers[0]!;
@@ -66,6 +71,7 @@ export function decodeFinalizedGpruTinDebitV1(wire: GpruHistoryWireTransactionV1
   const proof = { publicInputs, proofA: hex(872, 64), proofB: hex(936, 128), proofC: hex(1064, 64) };
   const accounts = deriveGpruTinDebitAccountsV1({ authority: new PublicKey(ix.accounts[0]), assetEntry: new PublicKey(ix.accounts[5]), authorizationDigest });
   const expected = buildTsnRegisterTcapTinDebitAuthorizationV1Instruction({ accounts, authorizationDigest, proof });
+  check(Buffer.from(ix.data.subarray(8)).equals(expected.data.subarray(8)), "noncanonical transfer authorization body");
   check(expected.keys.every((key, index) => key.pubkey.toBase58() === ix.accounts[index]), "noncanonical transfer account");
   check(ix.signerAccounts.length === 1 && ix.signerAccounts[0] === ix.accounts[0]
     && ix.writableAccounts.length === 1 && ix.writableAccounts[0] === ix.accounts[6], "noncanonical transfer account privileges");
@@ -83,22 +89,23 @@ export function decodeFinalizedGpruTinDebitV1(wire: GpruHistoryWireTransactionV1
     action: { actionKind: 4, tokenId: Number(BigInt(`0x${publicInputs[5]}`)), amountCommitment: publicInputs[8]!, authorizationCommitment: publicInputs[9]!, actionCommitment: publicInputs[10]!, nullifier: publicInputs[11]! } };
 }
 
-/** Read current funded credits and historical twelve-input receipts for owner recovery only. */
+/** Read current and historical credit receipts for owner recovery only. */
 export function decodeFinalizedGpruCreditV1(
   wire: GpruHistoryWireTransactionV1, signature: string, slot: number,
 ): GpruFinalizedCreditV1 | null {
   check(wire.signatures[0] === signature, "receipt signature differs from transaction bytes");
   const credits = wire.instructions.filter(ix => ix.programId === TSNP.toBase58()
-    && [disc("global:tsn_register_tcap_credit_authorization_v2"), disc("global:tsn_register_tcap_credit_authorization_v3")].includes(bytesToHex(ix.data.subarray(0, 8))));
+    && creditSelectors.includes(bytesToHex(ix.data.subarray(0, 8))));
   if (credits.length === 0) return null;
   check(credits.length === 1 && wire.instructions.length === 2 && wire.instructions[0] === credits[0]
     && wire.instructions[1].programId === MEMO, "unsupported credit/Memo instruction order");
   const ix = credits[0];
   const data = Buffer.from(ix.data);
-  const privateAmount = data.length === 905 && ix.accounts.length === 16 && bytesToHex(data.subarray(0,8)) === disc("global:tsn_register_tcap_credit_authorization_v3");
+  const selector = bytesToHex(data.subarray(0, 8));
+  const privateAmount = data.length === 905 && ix.accounts.length === 16 && privateCreditSelectors.includes(selector);
   const funded = data.length === 857 && ix.accounts.length === 14;
   const historical = data.length === 825 && ix.accounts.length === 13;
-  check(privateAmount || ((funded || historical) && bytesToHex(data.subarray(0,8)) === disc("global:tsn_register_tcap_credit_authorization_v2")), "unsupported native credit ABI");
+  check(privateAmount || ((funded || historical) && selector === publicCreditSelector), "unsupported native credit ABI");
   const hex = (offset: number) => bytesToHex(data.subarray(offset, offset + 32));
   const auth = hex(8), after = data.readBigUInt64LE(40), expires = data.readBigUInt64LE(48);
   const oldRoot = hex(56), sequence = data.readBigUInt64LE(88);

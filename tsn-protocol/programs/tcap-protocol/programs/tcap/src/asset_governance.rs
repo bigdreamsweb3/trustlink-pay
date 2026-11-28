@@ -49,7 +49,7 @@ pub struct RaiseMinimumInstructionVersionV2<'info> {
     pub config: Box<Account<'info, TcapGlobalConfigV1>>,
 }
 
-pub fn raise_minimum_instruction_version_v2(
+pub fn raise_minimum_instruction_version_v1(
     ctx: Context<RaiseMinimumInstructionVersionV2>,
 ) -> Result<()> {
     let previous_version = ctx.accounts.config.minimum_instruction_version;
@@ -237,7 +237,7 @@ pub struct RegisterGovernedAssetV2<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn register_governed_asset_v2(
+pub fn register_governed_asset_v1(
     ctx: Context<RegisterGovernedAssetV2>,
     args: RegisterGovernedAssetArgsV2,
 ) -> Result<()> {
@@ -385,7 +385,7 @@ pub struct MigrateLegacyAssetPolicyV2<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn migrate_legacy_asset_policy_v2(
+pub fn migrate_legacy_asset_policy_v1(
     ctx: Context<MigrateLegacyAssetPolicyV2>,
     args: MigrateLegacyAssetPolicyArgsV2,
 ) -> Result<()> {
@@ -465,7 +465,7 @@ pub struct GovernAssetV2<'info> {
     pub governance_policy: Box<Account<'info, TcapAssetGovernancePolicyV2>>,
 }
 
-pub fn set_asset_approval_v2(
+pub fn set_asset_approval_v1(
     ctx: Context<GovernAssetV2>,
     new_status: TcapAssetApprovalStatusV2,
 ) -> Result<()> {
@@ -580,7 +580,7 @@ pub struct ManageOperationalAssetV2<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn set_asset_operational_status_v2(
+pub fn set_asset_operational_status_v1(
     ctx: Context<ManageOperationalAssetV2>,
     new_status: TcapAssetOperationalStatusV2,
 ) -> Result<()> {
@@ -705,7 +705,7 @@ fn requires_strict_activation_checks(status: TcapAssetOperationalStatusV2) -> bo
     matches!(status, TcapAssetOperationalStatusV2::Active)
 }
 
-pub fn revoke_asset_approval_v2(ctx: Context<ManageOperationalAssetV2>) -> Result<()> {
+pub fn revoke_asset_approval_v1(ctx: Context<ManageOperationalAssetV2>) -> Result<()> {
     require_v2_instruction_enabled(&ctx.accounts.config)?;
     // Revocation is an emergency fail-safe. It must remain callable when the
     // live mint has drifted from its approved extension or authority policy.
@@ -745,7 +745,7 @@ pub fn revoke_asset_approval_v2(ctx: Context<ManageOperationalAssetV2>) -> Resul
     Ok(())
 }
 
-pub fn set_asset_settlement_policy_v2(
+pub fn set_asset_settlement_policy_v1(
     ctx: Context<GovernAssetV2>,
     settlements_enabled: bool,
     public_exit_enabled: bool,
@@ -817,7 +817,7 @@ pub struct InitializeGovernedReserveV2<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn initialize_governed_reserve_v2(ctx: Context<InitializeGovernedReserveV2>) -> Result<()> {
+pub fn initialize_governed_reserve_v1(ctx: Context<InitializeGovernedReserveV2>) -> Result<()> {
     require_v2_instruction_enabled(&ctx.accounts.config)?;
     let reserve = &mut ctx.accounts.reserve_state;
     reserve.version = TCAP_STATE_VERSION_V1;
@@ -906,7 +906,7 @@ pub struct InitializeGovernedVaultV2<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn initialize_governed_vault_v2(ctx: Context<InitializeGovernedVaultV2>) -> Result<()> {
+pub fn initialize_governed_vault_v1(ctx: Context<InitializeGovernedVaultV2>) -> Result<()> {
     require_v2_instruction_enabled(&ctx.accounts.config)?;
     verify_extension_policy(
         &ctx.accounts.mint,
@@ -985,7 +985,7 @@ pub struct SyncGovernedAssetInfrastructureV2<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn sync_governed_asset_infrastructure_v2(
+pub fn sync_governed_asset_infrastructure_v1(
     ctx: Context<SyncGovernedAssetInfrastructureV2>,
 ) -> Result<()> {
     require_v2_instruction_enabled(&ctx.accounts.config)?;
@@ -1095,7 +1095,7 @@ pub struct SetGovernedDepositPolicyV2<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-pub fn set_governed_deposit_policy_v2(
+pub fn set_governed_deposit_policy_v1(
     ctx: Context<SetGovernedDepositPolicyV2>,
     enabled: bool,
 ) -> Result<()> {

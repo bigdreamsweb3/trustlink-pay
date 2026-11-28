@@ -12,7 +12,7 @@ def fixture():
     accounts = {name: str(Pubkey(bytes([index]) * 32)) for index, name in enumerate(names, 1)}
     accounts.update(depositor=wallet, fundingRootAccount=str(funding_root_address(server.TCAP_PROGRAM_ID)[0]))
     opening = note()
-    data = hashlib.sha256(b'global:deposit_private_funding_v1').digest()[:8]
+    data = hashlib.sha256(b'global:tcap_fund_v1').digest()[:8]
     data += 1000000 .to_bytes(8, 'little') + bytes.fromhex(opening['commitment'])
     order = ('depositor', *names, 'fundingRootAccount')
     deposit = (server.TCAP_PROGRAM_ID, [accounts[name] for name in order], data)

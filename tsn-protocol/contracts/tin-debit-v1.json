@@ -33,8 +33,8 @@
     "deltaEphemeralPublicY[1]"
   ],
   "instructions": {
-    "tsnp": "tsn_register_tcap_tin_debit_authorization_v1",
-    "tcap": "debit_gpru_memo_v1",
+    "tsnp": "tin_debit_v1",
+    "tcap": "tin_debit_v1",
     "gpru": "verify_hidden_head_tin_debit_v1",
     "tsnpDataBytes": 1128,
     "order": [

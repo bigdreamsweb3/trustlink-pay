@@ -10,4 +10,5 @@ async def test_node_verifies_deposit_before_simulating_unchanged_wallet_wire(sel
         result = await server._verify_receiver_work({**self.work, 'status': 'NODE_VERIFYING'})
         authorization.assert_not_awaited()
     self.assertEqual(result['verifiedPayload']['senderSignedFundingTransaction'], self.wire)
+    self.assertEqual(result['verificationType'], 'TSN_TCAP_GPRU_CREDIT_INTENT_V1')
     simulation.assert_awaited_once_with(self.wire, self.payload['senderFundingBlockhashContext'])

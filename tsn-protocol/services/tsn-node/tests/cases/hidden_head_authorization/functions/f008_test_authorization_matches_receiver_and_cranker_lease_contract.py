@@ -3,7 +3,7 @@ from server import runtime as server
 
 async def test_authorization_matches_receiver_and_cranker_lease_contract(self):
     result = await self.authorize()
-    self.assertEqual(result['kind'], 'TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V3')
+    self.assertEqual(result['kind'], 'TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1')
     self.assertEqual(result['transition'], self.transition)
     self.assertEqual(result['leaseId'], 'mock-lease')
     self.assertEqual(result['leaseVersion'], 4)

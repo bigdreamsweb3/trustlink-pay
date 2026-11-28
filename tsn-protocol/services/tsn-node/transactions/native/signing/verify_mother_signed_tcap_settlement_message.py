@@ -106,7 +106,7 @@ def _verify_mother_signed_tcap_settlement_message(node: Dependencies,
             str(config), str(asset_entry), str(commitment_root), str(reserve_state),
             str(auth_signer), str(tip_route_root), str(gpru_verifier), instructions_sysvar, str(gpru_program), transition["fundingRootAccount"], transition["accountingEpoch"], "11111111111111111111111111111111",
         ],
-        hashlib.sha256(b"global:tsn_register_tcap_credit_authorization_v3").digest()[:8] + args,
+        hashlib.sha256(b"global:tin_credit_v1").digest()[:8] + args,
     )
     expected_instructions: list[tuple[str, list[str], bytes]] = [register_instruction]
     expected_keys = {

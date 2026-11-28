@@ -41,7 +41,7 @@ async def _coordinate_private_credit_work(node: Dependencies, client: httpx.Asyn
         if funding.get("kind") != "AUTHORIZED_FUNDING" or funding.get("status") != "CONFIRMED": continue
         if not isinstance((funding.get("payload") or {}).get("fundingNote"), dict): continue
         instructions = node._parse_signed_tcap_deposit_instructions(funding["payload"]["senderSignedFundingTransaction"])
-        accounts = node._select_tcap_private_funding_deposit(instructions)[1]
+        accounts = node._select_tcap_private_funding_deposit(instructions, confirmed_history=True)[1]
         grouped[accounts[2]] = {"assetEntry": accounts[2], "reserveState": accounts[3], "tcapConfig": accounts[1]}
     for asset_entry, payload in grouped.items():
         epoch = await node.read_epoch(node.solana_rpc, asset_entry, payload["reserveState"])

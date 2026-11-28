@@ -4568,7 +4568,7 @@
             "@trustlink/tsn-sdk",
             "@trustlink/tsn-sdk/gpru/chain-history"
           ],
-          "docs": "Read current funded credits and historical twelve-input receipts for owner recovery only.",
+          "docs": "Read current and historical credit receipts for owner recovery only.",
           "signatures": [
             "(wire: GpruHistoryWireTransactionV1, signature: string, slot: number): GpruFinalizedCreditV1 | null"
           ],
@@ -4580,12 +4580,12 @@
             "check",
             "wire.instructions.filter",
             "TSNP.toBase58",
-            "[disc(\"global:tsn_register_tcap_credit_authorization_v2\"), disc(\"global:tsn_register_tcap_credit_authorization_v3\")].includes",
-            "disc",
+            "creditSelectors.includes",
             "bytesToHex",
             "ix.data.subarray",
             "Buffer.from",
             "data.subarray",
+            "privateCreditSelectors.includes",
             "hex",
             "data.readBigUInt64LE",
             "data.readUInt32LE",
@@ -4618,8 +4618,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 87,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L87"
+            "line": 93,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L93"
           }
         },
         {
@@ -4640,13 +4640,16 @@
             "check",
             "wire.instructions.filter",
             "TSNP.toBase58",
+            "debitSelectors.includes",
             "bytesToHex",
             "ix.data.subarray",
-            "disc",
             "hex",
             "Array.from",
             "deriveGpruTinDebitAccountsV1",
             "buildTsnRegisterTcapTinDebitAuthorizationV1Instruction",
+            "Buffer.from(ix.data.subarray(8)).equals",
+            "Buffer.from",
+            "expected.data.subarray",
             "expected.keys.every",
             "key.pubkey.toBase58",
             "BigInt",
@@ -4662,8 +4665,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 57,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L57"
+            "line": 61,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L61"
           }
         },
         {
@@ -4681,8 +4684,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 34,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L34"
+            "line": 38,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L38"
           }
         },
         {
@@ -4700,8 +4703,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 49,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L49"
+            "line": 53,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L53"
           }
         },
         {
@@ -4719,8 +4722,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 54,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L54"
+            "line": 58,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L58"
           }
         },
         {
@@ -4759,8 +4762,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 207,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L207"
+            "line": 214,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L214"
           }
         },
         {
@@ -4796,8 +4799,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 356,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L356"
+            "line": 363,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L363"
           }
         },
         {
@@ -4822,8 +4825,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 341,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L341"
+            "line": 348,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L348"
           }
         },
         {
@@ -4849,8 +4852,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts",
-            "line": 179,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L179"
+            "line": 186,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/chain-history.ts#L186"
           }
         }
       ]
@@ -10028,7 +10031,7 @@
           }
         },
         {
-          "name": "buildTsnRegisterTcapCreditAuthorizationV3Instruction",
+          "name": "buildTsnTinCreditV1Instruction",
           "imports": [
             "@trustlink/tsn-sdk"
           ],
@@ -10238,7 +10241,7 @@
             "new RegExp(`^[0-9a-f]{${size * 2}}$`).test",
             "Buffer.from",
             "Buffer.concat",
-            "sha256(encoder.encode(\"global:tsn_register_tcap_tin_debit_authorization_v1\")).subarray",
+            "sha256(encoder.encode(\"global:tin_debit_v1\")).subarray",
             "sha256",
             "encoder.encode",
             "tinDebitHexV1",
@@ -10247,8 +10250,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 74,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L74"
+            "line": 75,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L75"
           }
         },
         {
@@ -10281,8 +10284,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 105,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L105"
+            "line": 106,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L106"
           }
         },
         {
@@ -10307,14 +10310,13 @@
             "payload.startsWith",
             "payload.slice",
             "/^[A-Za-z0-9_-]{555}$/.test",
-            "Buffer.from",
-            "binary.toString",
-            "Uint8Array.from"
+            "base64UrlToBytes",
+            "bytesToBase64Url"
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 96,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L96"
+            "line": 97,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L97"
           }
         },
         {
@@ -10339,8 +10341,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 60,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L60"
+            "line": 61,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L61"
           }
         },
         {
@@ -10368,8 +10370,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 55,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L55"
+            "line": 56,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L56"
           }
         },
         {
@@ -10397,8 +10399,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 50,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L50"
+            "line": 51,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L51"
           }
         },
         {
@@ -10416,8 +10418,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 11,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L11"
+            "line": 12,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L12"
           }
         },
         {
@@ -10435,8 +10437,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 13,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L13"
+            "line": 14,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L14"
           }
         },
         {
@@ -10454,12 +10456,69 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 12,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L12"
+            "line": 13,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L13"
           }
         },
         {
           "name": "GPRU_TIN_DEBIT_MEMO_PROGRAM_ID_V1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-gpru-tin-debit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "PublicKey",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
+            "line": 17,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L17"
+          }
+        },
+        {
+          "name": "GPRU_TIN_DEBIT_MEMO_TEXT_BYTES_V1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-gpru-tin-debit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "number",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
+            "line": 15,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L15"
+          }
+        },
+        {
+          "name": "GPRU_TIN_DEBIT_PUBLIC_INPUT_COUNT_V1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-gpru-tin-debit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "26",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
+            "line": 11,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L11"
+          }
+        },
+        {
+          "name": "GPRU_TIN_DEBIT_TSNP_PROGRAM_ID_V1",
           "imports": [
             "@trustlink/tsn-sdk",
             "@trustlink/tsn-sdk/tcap-gpru-tin-debit"
@@ -10478,63 +10537,6 @@
           }
         },
         {
-          "name": "GPRU_TIN_DEBIT_MEMO_TEXT_BYTES_V1",
-          "imports": [
-            "@trustlink/tsn-sdk",
-            "@trustlink/tsn-sdk/tcap-gpru-tin-debit"
-          ],
-          "docs": "",
-          "signatures": [],
-          "constructors": [],
-          "methods": [],
-          "declaredType": "number",
-          "directThrowExpressions": [],
-          "directCalls": [],
-          "source": {
-            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 14,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L14"
-          }
-        },
-        {
-          "name": "GPRU_TIN_DEBIT_PUBLIC_INPUT_COUNT_V1",
-          "imports": [
-            "@trustlink/tsn-sdk",
-            "@trustlink/tsn-sdk/tcap-gpru-tin-debit"
-          ],
-          "docs": "",
-          "signatures": [],
-          "constructors": [],
-          "methods": [],
-          "declaredType": "26",
-          "directThrowExpressions": [],
-          "directCalls": [],
-          "source": {
-            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 10,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L10"
-          }
-        },
-        {
-          "name": "GPRU_TIN_DEBIT_TSNP_PROGRAM_ID_V1",
-          "imports": [
-            "@trustlink/tsn-sdk",
-            "@trustlink/tsn-sdk/tcap-gpru-tin-debit"
-          ],
-          "docs": "",
-          "signatures": [],
-          "constructors": [],
-          "methods": [],
-          "declaredType": "PublicKey",
-          "directThrowExpressions": [],
-          "directCalls": [],
-          "source": {
-            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 15,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L15"
-          }
-        },
-        {
           "name": "GpruTinDebitAccountsV1",
           "imports": [
             "@trustlink/tsn-sdk",
@@ -10549,8 +10551,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 23,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L23"
+            "line": 24,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L24"
           }
         },
         {
@@ -10568,8 +10570,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 22,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L22"
+            "line": 23,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L23"
           }
         },
         {
@@ -10600,8 +10602,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts",
-            "line": 31,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L31"
+            "line": 32,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L32"
           }
         }
       ]
@@ -13906,7 +13908,7 @@
             "@trustlink/tsn-sdk",
             "@trustlink/tsn-sdk/tsn-exit"
           ],
-          "docs": "Decode the exact TSN debit instruction emitted by\n`tsn_register_tcap_exit_debit_v1`.\n\nThis is a pure decoder. It does not decrypt the sealed TIP, derive a TIN,\nor authorize a payout. The Node must combine this evidence with its\nauthenticated sealed-head and TIN commitment readers before creating any\ncross-chain authorization.",
+          "docs": "Decode the exact TSN debit instruction emitted by\n`tcap_exit_prepare_v1` or recorded under the former selector.\n\nThis is a pure decoder. It does not decrypt the sealed TIP, derive a TIN,\nor authorize a payout. The Node must combine this evidence with its\nauthenticated sealed-head and TIN commitment readers before creating any\ncross-chain authorization.",
           "signatures": [
             "(value: Uint8Array | string): DecodedExitDebitEvidence"
           ],
@@ -13914,15 +13916,15 @@
           "methods": [],
           "declaredType": null,
           "directThrowExpressions": [
-            "new Error(\"not a valid tsn_register_tcap_exit_debit_v1 instruction\")"
+            "new Error(\"not a valid tcap_exit_prepare_v1 instruction\")"
           ],
           "directCalls": [
             "Uint8Array.from",
             "Buffer.from",
             "value.replace",
-            "discriminator",
-            "Buffer.from(bytes.subarray(0, 8)).equals",
             "bytes.subarray",
+            "selector.equals",
+            "discriminator",
             "hex",
             "new PublicKey(bytes.subarray(72, 104)).toBase58",
             "readU64LE"

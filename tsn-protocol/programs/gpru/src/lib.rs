@@ -127,7 +127,7 @@ pub mod tsn_gpru_proof_contract {
     /// Verify a zero-knowledge update of one hidden TIN head and a one-time
     /// nullifier against the public shared roots. This instruction does not
     /// accept a TIN/TIP registry account or expose a per-TIN sequence.
-    pub fn verify_hidden_head_transition_v2(
+    pub fn verify_tin_credit_v1(
         ctx: Context<VerifyHiddenHeadTransitionV2>,
         args: HiddenHeadProofArgsV2,
     ) -> Result<()> {
@@ -148,7 +148,7 @@ pub mod tsn_gpru_proof_contract {
     /// IC points are uploaded in bounded transactions before commitment-checked enabling.
     /// This is a one-time protocol setup instruction; it stores only global
     /// verifier parameters and no TIN-specific state.
-    pub fn initialize_hidden_head_verifier_v2(
+    pub fn initialize_tin_credit_verifier_v1(
         ctx: Context<InitializeHiddenHeadVerifierV2>,
         args: InitializeHiddenHeadVerifierArgsV2,
     ) -> Result<()> {
@@ -156,22 +156,22 @@ pub mod tsn_gpru_proof_contract {
     }
 
     /// One-time Mother-authorized growth and key replacement for the funded-note circuit.
-    pub fn migrate_hidden_head_verifier_v2(ctx: Context<MigrateHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()> {
+    pub fn migrate_tin_credit_verifier_v1(ctx: Context<MigrateHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()> {
         hidden_head::migrate_verifier(ctx,args)
     }
 
-    pub fn rekey_hidden_head_verifier_v2(ctx: Context<ConfigureHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()> {
+    pub fn rekey_tin_credit_verifier_v1(ctx: Context<ConfigureHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()> {
         hidden_head::rekey_verifier(ctx,args)
     }
 
-    pub fn write_hidden_head_verifier_ic_v2(
+    pub fn write_tin_credit_verifier_ic_v1(
         ctx: Context<ConfigureHiddenHeadVerifierV2>,
         args: WriteHiddenHeadVerifierIcArgsV2,
     ) -> Result<()> {
         hidden_head::write_verifier_ic(ctx, args)
     }
 
-    pub fn enable_hidden_head_verifier_v2(
+    pub fn enable_tin_credit_verifier_v1(
         ctx: Context<ConfigureHiddenHeadVerifierV2>,
     ) -> Result<()> {
         hidden_head::enable_verifier(ctx)

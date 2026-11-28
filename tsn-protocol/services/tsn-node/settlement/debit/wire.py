@@ -39,7 +39,7 @@ def debit_instructions(node: Dependencies, transition: dict) -> list:
     if len(points) != 256:
         raise ValueError("TIN_DEBIT_PROOF_ENCODING_INVALID")
     names = ("authority", "motherEscrow", "tcapProgram", "tsnProgram", "config", "assetEntry", "commitmentRoot", "reserveState", "authorizationSigner", "tipRouteRoot", "tinDebitVerifier", "instructions", "gpruProgram")
-    data = hashlib.sha256(b"global:tsn_register_tcap_tin_debit_authorization_v1").digest()[:8] + bytes.fromhex(value["authorizationDigest"]) + b"".join(bytes.fromhex(v) for v in inputs) + points
+    data = hashlib.sha256(b"global:tin_debit_v1").digest()[:8] + bytes.fromhex(value["authorizationDigest"]) + b"".join(bytes.fromhex(v) for v in inputs) + points
     instructions = [(node.TSN_PROGRAM_ID, [accounts[name] for name in names], data)]
     memos = value["memoPayloads"]
     if not isinstance(memos, list) or len(memos) != 2:

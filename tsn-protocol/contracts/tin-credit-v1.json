@@ -4,8 +4,8 @@
   "purpose": "Consume genuine funded-note membership and credit a confidential TIN balance while its owner may be offline",
   "workKind": "SETTLEMENT",
   "verificationType": "TSN_TCAP_GPRU_HIDDEN_HEAD_V1",
-  "authorizationKind": "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V3",
-  "instructions": {"tsnp": "tsn_register_tcap_credit_authorization_v3", "tcap": "credit_gpru_memo_v2", "gpru": "verify_hidden_head_transition_v2", "tsnpDataBytes": 905, "order": ["TSNP credit", "owner Memo"]},
+  "authorizationKind": "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1",
+  "instructions": {"tsnp": "tin_credit_v1", "tcap": "tin_credit_v1", "gpru": "verify_tin_credit_v1", "tsnpDataBytes": 905, "order": ["TSNP credit", "owner Memo"]},
   "publicInputs": ["oldGlobalRoot", "newGlobalRoot", "memoCommitment", "actionCommitment", "nullifier", "tipRouteRoot", "successorPortfolioRoot", "successorBalanceX", "successorBalanceY", "encryptedBlindingDelta", "deltaEphemeralPublicX", "deltaEphemeralPublicY", "fundingRoot"],
   "accounts": [
     {"name": "authority", "signer": true, "writable": true},

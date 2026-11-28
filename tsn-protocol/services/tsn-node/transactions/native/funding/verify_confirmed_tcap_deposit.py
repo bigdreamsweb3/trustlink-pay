@@ -35,9 +35,6 @@ async def _verify_confirmed_tcap_deposit(node: Dependencies,
         raise ValueError("TCAP deposit account contract is missing")
     funding_payload = funding_work.get("payload") or {}
     signed_wire = str(funding_payload.get("senderSignedFundingTransaction") or "")
-    node._verify_signed_tcap_deposit_contract(
-        transaction_base64=signed_wire, transition=transition, wallet=wallet,
-    )
     if accounts.get("depositor") != wallet or accounts.get("mint") != token_mint:
         raise ValueError("TCAP deposit owner or mint differs from the signed request")
     amount = int(str(transition.get("depositAmountBaseUnits") or "0"))
@@ -55,4 +52,7 @@ async def _verify_confirmed_tcap_deposit(node: Dependencies,
         raise ValueError("TCAP deposit signature does not match the Receiver funding receipt") from exc
     if not hmac.compare_digest(receipt_signature, signed_bytes[signature_offset:signature_offset + 64]):
         raise ValueError("TCAP deposit signature does not match the Receiver funding receipt")
+    node._verify_signed_tcap_deposit_contract(
+        transaction_base64=signed_wire, transition=transition, wallet=wallet, confirmed_history=True,
+    )
     return {"signature": signature, "slot": int(tx.get("slot") or 0), "amountBaseUnits": str(amount), "mint": token_mint}

@@ -119,7 +119,7 @@ pub fn handler(
 }
 
 fn tcap_instruction(keys: &[Pubkey; 13], args: &DebitGpruMemoV1Args) -> Result<Instruction> {
-    let mut data = anchor_lang::solana_program::hash::hash(b"global:debit_gpru_memo_v1").to_bytes()
+    let mut data = anchor_lang::solana_program::hash::hash(b"global:tin_debit_v1").to_bytes()
         [..8]
         .to_vec();
     data.extend_from_slice(&args.try_to_vec()?);
@@ -178,7 +178,7 @@ mod tests {
                 proof_c: [5; 64],
             },
         };
-        let data = crate::instruction::TsnRegisterTcapTinDebitAuthorizationV1 { args }.data();
+        let data = crate::instruction::TinDebitV1 { args }.data();
         assert_eq!(data.len(), 1128);
         assert_eq!(&data[8..40], &args.authorization_digest);
         assert_eq!(&data[40..], &args.proof.try_to_vec().unwrap());

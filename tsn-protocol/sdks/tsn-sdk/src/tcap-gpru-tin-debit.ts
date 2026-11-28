@@ -86,7 +86,7 @@ export function buildTsnRegisterTcapTinDebitAuthorizationV1Instruction(fields: {
     return Buffer.from(value, "hex");
   });
   const names = ["authority", "motherEscrow", "tcapProgram", "tsnProgram", "config", "assetEntry", "commitmentRoot", "reserveState", "authorizationSigner", "tipRouteRoot", "tinDebitVerifier", "instructions", "gpruProgram"] as const;
-  const data = Buffer.concat([Buffer.from(sha256(encoder.encode("global:tsn_register_tcap_tin_debit_authorization_v1")).subarray(0, 8)),
+  const data = Buffer.concat([Buffer.from(sha256(encoder.encode("global:tin_debit_v1")).subarray(0, 8)),
     Buffer.from(tinDebitHexV1(fields.authorizationDigest, "Transfer digest", false), "hex"), ...inputs.map(value => Buffer.from(value, "hex")), ...proofBytes]);
   if (data.length !== GPRU_TIN_DEBIT_INSTRUCTION_BYTES_V1) throw new Error("TIN_DEBIT_INSTRUCTION_SIZE_MISMATCH");
   return new TransactionInstruction({ programId: fields.accounts.tsnProgram, data,

@@ -21,7 +21,7 @@ Native wallet-to-TIN credit separates the sender-approved TCAP reserve deposit f
 - Lease Node-verified `AUTHORIZED_FUNDING` work and internally-created
   `SETTLEMENT` work from the TSN Receiver.
 - For `AUTHORIZED_FUNDING`, submit only the sender-signed, Node-verified
-  `deposit_private_funding_v1` transaction in `tcap_funded_note_v1` mode. The
+  `tcap_fund_v1` transaction in `tcap_funded_note_v1` mode. The
   deposit transfers exact reserve assets and appends a funded leaf to TCAP's global tree.
 - For native `SETTLEMENT`, verify the Node receipt, current Receiver lease, Mother authority,
   public transition, current roots, proof-bound Memo and expiry, then submit the co-signed TSNP credit.

@@ -317,7 +317,7 @@ fn validate_caller(
     tip: &Pubkey,
     verifier: &Pubkey,
 ) -> Result<()> {
-    let disc = hash(b"global:tsn_register_tcap_tin_debit_authorization_v1").to_bytes();
+    let disc = hash(b"global:tin_debit_v1").to_bytes();
     require!(
         caller.program_id == TSN_PROGRAM_ID
             && caller.accounts.len() == 13
@@ -718,7 +718,7 @@ mod tests {
             proof_c: [3; 64],
         };
         let mut data =
-            hash(b"global:tsn_register_tcap_tin_debit_authorization_v1").to_bytes()[..8].to_vec();
+            hash(b"global:tin_debit_v1").to_bytes()[..8].to_vec();
         data.extend_from_slice(&digest);
         data.extend_from_slice(&args.try_to_vec().unwrap());
         let accounts = keys

@@ -58,7 +58,7 @@ test("root activation uses only the governance signer/config/root and rejects fo
 test("migration uses its explicit handler, remains six bounded packets and refuses foreign legacy authority",()=>{
   const material=validateKeyArgs(fixture(),source);
   const instructions=buildVerifierInstructions(authority,material,{migration:true});
-  assert.deepEqual(instructions[0].data.subarray(0,8),Buffer.from(digest(Buffer.from("global:migrate_hidden_head_verifier_v2"))).subarray(0,8));
+  assert.deepEqual(instructions[0].data.subarray(0,8),Buffer.from(digest(Buffer.from("global:migrate_tin_credit_verifier_v1"))).subarray(0,8));
   assert.equal(instructions.length,6);
   for(const ix of instructions)assert.ok(new Transaction({feePayer:authority,recentBlockhash:"11111111111111111111111111111111"}).add(ix).serialize({requireAllSignatures:false,verifySignatures:false}).length<=1232);
   const data=Buffer.alloc(1388);Buffer.from(digest(Buffer.from("account:GpruHiddenHeadVerifierV1"))).subarray(0,8).copy(data);data.writeUInt16LE(1,8);authority.toBuffer().copy(data,10);
@@ -100,7 +100,7 @@ test("funding V2 validates chronological wrapped history, inactive zeros and lat
 
 test("explicit funding migration plans one governance packet, rent topup and authoritative seed without runtime legacy fallback",()=>{
   const instruction=buildFundingRootMigration(authority);
-  assert.deepEqual(instruction.data,Buffer.from(digest(Buffer.from("global:migrate_private_funding_root_v2"))).subarray(0,8));
+  assert.deepEqual(instruction.data,Buffer.from(digest(Buffer.from("global:migrate_funding_root_history_v1"))).subarray(0,8));
   assert.deepEqual(instruction.keys,buildFundingRootInitialization(authority).keys);
   const packet=new Transaction({feePayer:authority,recentBlockhash:"11111111111111111111111111111111"}).add(instruction).serialize({requireAllSignatures:false,verifySignatures:false});
   assert.ok(packet.length<=1232);

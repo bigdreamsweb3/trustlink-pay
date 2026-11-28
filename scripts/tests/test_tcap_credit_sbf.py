@@ -120,9 +120,8 @@ class TcapCreditSbfTests(unittest.TestCase):
             authorization = scalar(int.from_bytes(digest, 'big') % BN254_MODULUS)
         inputs = [scalar(3), scalar(4), scalar(5), scalar(6), scalar(11)] + [scalar(1)] * 7 + [scalar(selected)]
         proof = b''.join(inputs) + bytes(64 + 128 + 64) + struct.pack('<BI', 1, 1) + scalar(5) + authorization
-        name = 'tsn_register_tcap_credit_authorization_v3' if via_tsnp else 'credit_gpru_memo_v2'
         values = scalar(5) + scalar(11) if via_tsnp else scalar(11) + scalar(5)
-        data = (discriminator('global', name) + digest + struct.pack('<QQ', 0, expires)
+        data = (discriminator('global', 'tin_credit_v1') + digest + struct.pack('<QQ', 0, expires)
                 + scalar(3) + struct.pack('<QI', 1, 1) + values + proof)
         self.assertEqual(len(data), 905)
         keys = [PAYER, CONFIG, STATE, ASSET, RESERVE, TSNP, AUTH_SIGNER,

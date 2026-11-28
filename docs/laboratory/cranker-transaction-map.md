@@ -61,13 +61,26 @@ flowchart TB
 
 The settlement arrows describe the implemented submitter branches and their required inputs. The later finalized-credit checkpoint establishes target-cluster acceptance for that exact original V1 transaction; it does not establish live confirmation by the replacement HTTP sender or any future cross-network execution.
 
+## TSN v1 payment instructions
+
+The source defines short payment entrypoints with the exact eight-byte Anchor selectors below. The program ID distinguishes the outer TSNP instruction from any TCAP instruction with the same name.
+
+- **TCAP Fund** calls TCAP `tcap_fund_v1` (`796d5df99b1c7fa4`) to move tokens into the reserve and record the funded note.
+- **TIN Credit** calls TSNP and TCAP `tin_credit_v1` (`fba5448a87409db1`). TCAP calls GPRU `verify_tin_credit_v1` (`d9e394a9fe369538`).
+- **TIN Debit** calls TSNP and TCAP `tin_debit_v1` (`cedb1fd730d98a24`).
+- **TCAP Exit** calls TSNP and TCAP `tcap_exit_v1` (`148b88901de9422d`) for payout. The prior permit-creation transaction calls `tcap_exit_prepare_v1` (`537046174d229889`). End-to-end payout remains unverified.
+
+On November 28, 2026, the TCAP deposit finalized at Devnet slot 527236834 and the linked credit finalized at slot 527238087. That credit ran historical TSNP selector `9c6d53d2073712ca` followed by Memo. TSNP invoked TCAP, which invoked GPRU, so TCAP's program activity can summarize the first TSNP instruction. Receiver recorded both signatures as confirmed. [Funding and settlement](https://tsn-receiver-kappa.vercel.app/api/work-status/f23eb427-a13b-423a-97df-074cc46f1a8d) · [Finalized credit](https://solscan.io/tx/2zst1VibJV836fwehJ3cNdzQeFhrHLsK4nex3QP4APicZ7HeCVCkqvL8ydYBkSgnqFEU7Lb68zNewhtx75xPMe9W?cluster=devnet)
+
+At finalized context slot 527247659, the TSNP and TCAP Anchor IDL accounts were absent. Solscan's public labeling process uses the canonical generated program IDL and program IDs. A live payment with the new selectors and Solscan rendering both require verification after the operator's upgrade. [Solscan instruction parsing](https://docs.solscan.io/integration/parse-instruction) · [Anchor IDL discriminators](https://www.anchor-lang.com/docs/basics/idl)
+
 ## Dispatcher coverage
 
 `main()` requests `AUTHORIZED_FUNDING`, `TIN_OPERATION`, `SETTLEMENT` and `TCAP_EPOCH_ACCOUNTING`, verifies the Node attestation and dispatches the permitted branch. Transaction counts exclude setup/deployment and retries.
 
 | Receiver work / branch | Normal chain transactions | Transaction signer and fee payer | Submission path | Result evidence |
 | --- | --- | --- | --- | --- |
-| `AUTHORIZED_FUNDING` | One owner-approved TCAP deposit | Signers and payer already fixed in the wallet-signed wire; the current SDK sets the depositor as payer | Web3 legacy `sendRawTransaction`, byte-for-byte unchanged | `TCAP_DEPOSIT_ASSET_V2_CONFIRMED` and deposit signature |
+| `AUTHORIZED_FUNDING` | One owner-approved TCAP deposit | Signers and payer already fixed in the wallet-signed wire; the current SDK sets the depositor as payer | Web3 legacy `sendRawTransaction`, byte-for-byte unchanged | `TCAP_FUND_V1_CONFIRMED` and deposit signature |
 | `TIN_OPERATION`, direct | One creation transaction | Cranker signs and pays; owner approval is an Ed25519 instruction | Web3 legacy transaction, complete size at most 1,232 bytes | `TIN_V1_REGISTRY_CREATED` and final signature |
 | `TIN_OPERATION`, staged | Initializer + bounded uploads + finalizer | Cranker signs and pays each transaction; owner approval is checked at finalization | Separate Web3 legacy transactions, each at most 1,232 bytes | Final signature, stage address and all staging signatures |
 | `SETTLEMENT`, native | One TSNP credit call followed by its Memo | Cranker is fee payer; Mother authority also signs the exact message | Application-owned Kit V1 builder with HTTP confirmation | `TCAP_GPRU_MEMO_CREDIT_V1_CONFIRMED`, signature and root sequence |
@@ -91,7 +104,7 @@ Source: [daemon](../../tsn-protocol/services/tsn-cranker-op-daemon/scripts/crank
 
 `processAuthorizedFunding()` accepts only verified `senderFundingMode=tcap_funded_note_v1` work containing the sender-signed wire. It decodes canonical base64, parses a legacy transaction, requires all transaction signatures to verify, and requires reserialization to match the original bytes. The wire contains the note commitment and canonical global funding-root account; Cranker receives no private opening. It never changes the payer, blockhash, instruction accounts or amount.
 
-The SDK funded-note builder sets depositor as payer. `deposit_private_funding_v1` supplies depositor, config, asset entry, reserve, source token account, vault, mint, Token Program and writable global funding root. TCAP validates policy/relationships and the actual token transfer, creates pending obligations and appends an exact asset/amount-bound leaf. Retained `deposit_asset_v2` is a distinct general-deposit capability; native funded-note credit requires the nine-account leaf-producing deposit.
+The SDK funded-note builder sets depositor as payer. `tcap_fund_v1` supplies depositor, config, asset entry, reserve, source token account, vault, mint, Token Program and writable global funding root. TCAP validates policy/relationships and the actual token transfer, creates pending obligations and appends an exact asset/amount-bound leaf. Retained `deposit_reserve_asset_v1` is a distinct general-deposit capability; native funded-note credit requires the nine-account leaf-producing deposit.
 
 The daemon uses `sendRawTransaction(wire, {skipPreflight: false, preflightCommitment: "confirmed"})`, requires the returned signature to equal the existing transaction signature, then polls signature status until `confirmed` or `finalized` with no error. Success reports `TCAP_DEPOSIT_ASSET_V2_CONFIRMED`. Confirmed funding makes the linked settlement eligible for independent Node verification; it does not complete recipient credit.
 
@@ -127,11 +140,11 @@ Source: [TIP staging handler](../../tsn-protocol/programs/transfer-identity-prot
 
 ## 4. Native hidden-head credit settlement
 
-`processSettlement()` requires `TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V3`, an exact transition and current unexpired lease. It authenticates Mother Escrow, the thirteen-input proof and authenticated current or retained global funding root, then builds the 905-byte TSNP authorization instruction with sixteen accounts followed by the canonical bound Memo. Private openings stay outside Cranker execution. See [the ABI](credit-abi.md) for exact root/epoch/key requirements.
+`processSettlement()` requires `TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1`, an exact transition and current unexpired lease. It authenticates Mother Escrow, the thirteen-input proof and authenticated current or retained global funding root, then builds the 905-byte TSNP authorization instruction with sixteen accounts followed by the canonical bound Memo. Private openings stay outside Cranker execution. See [the ABI](credit-abi.md) for exact root/epoch/key requirements.
 
 Before signing, Cranker checks the TCAP commitment-root owner/layout/value/sequence. `sendMotherNodeCoSignedInstruction()` requests Mother authorization through Receiver. The [modifying signer](../../tsn-protocol/services/tsn-cranker-op-daemon/src/dbrix/mother-node-signer.ts) accepts only a canonical Mother-signed V1 response with identical bytes outside [8:40], matching authority/hash and positive u64 lifetime/context. Node selects that hash after independent lease/statement validation; Cranker then signs as payer. The Mother private key stays in Node, and existing results/checkpoints reject replacement.
 
-Current experimental credit calls TSNP `tsn_register_tcap_credit_authorization_v3` → TCAP `credit_gpru_memo_v2` → GPRU `verify_hidden_head_transition_v2`, followed by its proof-bound Memo. The 905-byte instruction has sixteen outer accounts, readonly reserve/global funding account and writable root/epoch. After verification TCAP updates the shared head/nullifier root and blinded epoch digest without tokens moving or liabilities changing. Complete epoch accounting is a separate Cranker submission that authenticates all 2–64 accepted commitments before one aggregate reclassification. [ABI](credit-abi.md) records exact layouts; dated receipts below retain older semantics.
+The 905-byte `tin_credit_v1` instruction is followed by its proof-bound Memo. It has sixteen outer accounts, readonly reserve/global funding account and writable root/epoch. After verification TCAP updates the shared head/nullifier root and blinded epoch digest without tokens moving or liabilities changing. Complete epoch accounting is a separate Cranker submission that authenticates all 2–64 accepted commitments before one aggregate reclassification. [ABI](credit-abi.md) records exact layouts; dated receipts below retain older semantics.
 
 After the transport confirms, Cranker reads the root again and requires the expected old-root predecessor, new root and sequence before reporting `TCAP_GPRU_MEMO_CREDIT_V1_CONFIRMED`. Failure of this credit transaction cannot undo the earlier reserve deposit. Owner Memo scanning/decryption and balance reconciliation remain separate completion checks.
 

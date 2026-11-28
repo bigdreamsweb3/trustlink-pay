@@ -85,6 +85,20 @@ For the TSNP/TCAP/GPRU wrapper, `TRUSTLINK_DEPLOY_RPC_URL` explicitly selects th
 
 After each deploy, inspect Program ID, loader owner, ProgramData, upgrade authority, deployment slot and data capacity. Preserve source/build hashes and compare deployed bytes where possible. A slot change alone is weaker evidence than a binary comparison, and neither initializes protocol accounts or proves a payment. Reconcile uncertain CLI results before repeating an upgrade.
 
+### Existing deployments moving to the V1 instruction names
+
+Before upgrading, drain old-selector submissions or reconcile their original signatures. Preserve confirmed TCAP funding, credit openings and signed Receiver checkpoints. Unsigned settlement work can be verified again under a fresh lease. For an old wallet-signed deposit, resolve its original wire and receipt before requesting a new approval.
+
+Upgrade GPRU, TCAP and TSNP together in a maintenance window. From the same WSL repository prompt and with the reviewed configuration above, the operator runs:
+
+```bash
+npm run gpru:program:deploy:devnet
+npm run tcap:program:deploy:devnet
+npm run tsn:program:deploy:devnet
+```
+
+Verify all three deployed binaries before allowing new work. Publish the matching Receiver, reload Node and Cranker, and rebuild/reload SDK consumers including XP. Then confirm a new funding and credit pair and check owner recovery against both new and prior receipts. The renamed instructions use new eight-byte selectors with the existing account layouts, PDA seeds and verifier keys, so this upgrade requires no reinitialization or rekeying. The [transaction map](laboratory/cranker-transaction-map.md#tsn-v1-payment-instructions) records the selectors for receipt inspection and IDL publication.
+
 ## 5. Initialize TIP, Mother and TCAP
 
 These steps submit transactions. The deployment owner performs them with the intended authorities after verifying program IDs and cluster. Do not run them as ordinary service startup commands.
@@ -372,7 +386,7 @@ The [November 5 public-only check](laboratory/experiments/EXP-20261103-funded-no
 
 ## 12. Diagnose failures without repeating uncertain payments
 
-**Exactly-one-deposit rejection.** The error `Wallet funding transaction must contain exactly one TCAP reserve deposit` can come from the former Node check counting every instruction rather than deposit instructions. The observed signed request contained one canonical `deposit_private_funding_v1` plus wallet-added compute-limit and priority-price instructions. The corrected SDK/XP and Node permit one exact approved funded-note deposit with well-formed, nonduplicate ComputeBudget instructions; they reject additional transfers, TCAP actions, Memo instructions and malformed settings. SDK/XP validate the returned owner-signed wire before ingress, and Node compares the complete successful RPC wire with that signed wire before settlement. Build the current SDK/browser bundle and load the corrected existing Node/XP processes. Inspect the original funding signature/status before rebuilding or authorizing another deposit; linked settlement `RECEIVED` does not establish submission or confirmation.
+**Exactly-one-deposit rejection.** The error `Wallet funding transaction must contain exactly one TCAP reserve deposit` can come from the former Node check counting every instruction rather than deposit instructions. The observed signed request contained one funded-note deposit plus wallet-added compute-limit and priority-price instructions. The corrected SDK/XP and Node permit one exact approved `tcap_fund_v1` deposit with well-formed, nonduplicate ComputeBudget instructions; they reject additional transfers, TCAP actions, Memo instructions and malformed settings. SDK/XP validate the returned owner-signed wire before ingress, and Node compares the complete successful RPC wire with that signed wire before settlement. Build the current SDK/browser bundle and load the corrected existing Node/XP processes. Inspect the original funding signature/status before rebuilding or authorizing another deposit; linked settlement `RECEIVED` does not establish submission or confirmation.
 
 **Missing funding root.** `TCAP_FUNDING_ROOT_ACCOUNT_MISSING` blocks preparation before signing. Inspect the canonical global root and initialize it using governance after deployment. A retry against an old deposit ABI cannot supply funded membership.
 

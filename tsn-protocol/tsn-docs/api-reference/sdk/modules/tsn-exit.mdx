@@ -67,7 +67,7 @@ export type DecodedExitDebitEvidence = {
 ## decodeExitDebitInstructionData
 
 Decode the exact TSN debit instruction emitted by
-`tsn_register_tcap_exit_debit_v1`.
+`tcap_exit_prepare_v1` or recorded under the former selector.
 
 This is a pure decoder. It does not decrypt the sealed TIP, derive a TIN,
 or authorize a payout. The Node must combine this evidence with its
@@ -83,7 +83,7 @@ decodeExitDebitInstructionData(value: Uint8Array | string): DecodedExitDebitEvid
 Direct failure expressions:
 
 ```text
-new Error("not a valid tsn_register_tcap_exit_debit_v1 instruction")
+new Error("not a valid tcap_exit_prepare_v1 instruction")
 ```
 
 ## deriveExitCommitment

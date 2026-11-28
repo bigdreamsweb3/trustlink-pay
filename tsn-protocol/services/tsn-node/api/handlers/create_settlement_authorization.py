@@ -81,7 +81,7 @@ async def create_settlement_authorization(node: Dependencies, body: dict[str, An
     if expires_at_ts <= int(datetime.now(timezone.utc).timestamp()):
         raise HTTPException(409, "Settlement lease has insufficient time for authorization")
     return {
-        "kind": "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V3",
+        "kind": "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1",
         "transition": node._public_tcap_transition(transition), "workStateVersion": current["stateVersion"],
         "leaseId": lease.get("leaseId") or current["id"],
         "leaseVersion": lease.get("version") or current["stateVersion"],

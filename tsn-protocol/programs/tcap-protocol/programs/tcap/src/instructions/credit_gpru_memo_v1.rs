@@ -118,7 +118,7 @@ pub fn handler(ctx: Context<CreditGpruMemoV2>, args: CreditGpruMemoV2Args) -> Re
     require!(ctx.accounts.reserve_state.actual_assets >= ctx.accounts.reserve_state.total_liabilities().ok_or(TcapError::ArithmeticOverflow)?, TcapError::InvalidReserveLiability);
 
     // Prove the exact funded amount privately. Liability reclassification belongs to the aggregate epoch.
-    let mut gpru_data = anchor_lang::solana_program::hash::hash(b"global:verify_hidden_head_transition_v2").to_bytes()[..8].to_vec();
+    let mut gpru_data = anchor_lang::solana_program::hash::hash(b"global:verify_tin_credit_v1").to_bytes()[..8].to_vec();
     gpru_data.extend_from_slice(&args.proof.try_to_vec()?);
     let gpru_ix = anchor_lang::solana_program::instruction::Instruction {
         program_id: GPRU_PROGRAM_ID,
@@ -141,7 +141,7 @@ pub fn handler(ctx: Context<CreditGpruMemoV2>, args: CreditGpruMemoV2Args) -> Re
     ])?;
 
     let transition_digest = anchor_lang::solana_program::hash::hashv(&[
-        b"TCAP_GPRU_MEMO_CREDIT_V2\0",
+        b"TIN_CREDIT_V1\0",
         &args.previous_tcap_root,
         &args.proof.public_inputs[1],
         &args.authorization_digest,

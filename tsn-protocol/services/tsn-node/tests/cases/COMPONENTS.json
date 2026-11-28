@@ -2115,6 +2115,14 @@
       "provenance": "Added after the original extraction; current source location only, no original test hash or historical line is assigned."
     },
     {
+      "component": "cases/epoch_prover_dependencies/credit_selector_history.py",
+      "name": "test_epoch_history_reads_both_private_credit_selectors",
+      "definitionLine": 8,
+      "async": true,
+      "kind": "test",
+      "provenance": "Added for accounting across the native credit instruction selector change."
+    },
+    {
       "component": "cases/funding_queue/functions/coordinate.py",
       "name": "coordinate",
       "definitionLine": 1,

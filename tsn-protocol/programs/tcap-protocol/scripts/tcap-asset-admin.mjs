@@ -60,20 +60,20 @@ const MUTATION_COMMANDS = new Set([
   "retire",
   "close",
 ]);
-const V2_LOG_NAMES = new Set([
-  "RegisterGovernedAssetV2",
-  "RaiseMinimumInstructionVersionV2",
-  "MigrateLegacyAssetPolicyV2",
-  "SetAssetApprovalV2",
-  "SetAssetOperationalStatusV2",
-  "RevokeAssetApprovalV2",
-  "SetAssetSettlementPolicyV2",
-  "InitializeGovernedReserveV2",
-  "InitializeGovernedVaultV2",
-  "SyncGovernedAssetInfrastructureV2",
-  "SetGovernedDepositPolicyV2",
-  "DepositAssetV2",
-  "DepositWithFundingCommitmentV2",
+const INSTRUCTION_LOG_NAMES = new Set([
+  "RegisterGovernedAssetV1",
+  "RaiseMinimumInstructionVersionV1",
+  "MigrateLegacyAssetPolicyV1",
+  "SetAssetApprovalV1",
+  "SetAssetOperationalStatusV1",
+  "RevokeAssetApprovalV1",
+  "SetAssetSettlementPolicyV1",
+  "InitializeGovernedReserveV1",
+  "InitializeGovernedVaultV1",
+  "SyncGovernedAssetInfrastructureV1",
+  "SetGovernedDepositPolicyV1",
+  "DepositReserveAssetV1",
+  "DepositAssetCommitmentV1",
 ]);
 
 const ZERO_PUBLIC_KEY = new PublicKey(new Uint8Array(32));
@@ -985,9 +985,9 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
       meta(snapshot.config.address, false, true, "config"),
     ];
     return materializeInstruction(
-      "raise_minimum_instruction_version_v2",
+      "raise_minimum_instruction_version_v1",
       accounts,
-      anchorData("raise_minimum_instruction_version_v2"),
+      anchorData("raise_minimum_instruction_version_v1"),
       {},
     );
   }
@@ -999,7 +999,7 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
     const governanceApproval = parseHex32(options["governance-approval"], "--governance-approval");
     const expectedMintAuthority = new PublicKey(snapshot.mint.mintAuthority ?? ZERO_PUBLIC_KEY);
     const expectedFreezeAuthority = new PublicKey(snapshot.mint.freezeAuthority ?? ZERO_PUBLIC_KEY);
-    const data = anchorData("register_governed_asset_v2", [
+    const data = anchorData("register_governed_asset_v1", [
       assetCommitment,
       governanceApproval,
       Buffer.from([snapshot.mint.decimals]),
@@ -1009,7 +1009,7 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
       encodeU64(policy.requiredBitmap, "--required-extension-bitmap"),
       encodeU64(policy.allowedBitmap, "--allowed-extension-bitmap"),
     ]);
-    return materializeInstruction("register_governed_asset_v2", [
+    return materializeInstruction("register_governed_asset_v1", [
       meta(signer, true, true, "registryAuthority"),
       meta(a.config, false, false, "config"),
       meta(a.registry, false, true, "registry"),
@@ -1034,14 +1034,14 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
     const policy = registrationPolicy(snapshot, options);
     const expectedMintAuthority = new PublicKey(snapshot.mint.mintAuthority ?? ZERO_PUBLIC_KEY);
     const expectedFreezeAuthority = new PublicKey(snapshot.mint.freezeAuthority ?? ZERO_PUBLIC_KEY);
-    const data = anchorData("migrate_legacy_asset_policy_v2", [
+    const data = anchorData("migrate_legacy_asset_policy_v1", [
       expectedMintAuthority.toBuffer(),
       expectedFreezeAuthority.toBuffer(),
       Buffer.from([policy.profile]),
       encodeU64(policy.requiredBitmap, "--required-extension-bitmap"),
       encodeU64(policy.allowedBitmap, "--allowed-extension-bitmap"),
     ]);
-    return materializeInstruction("migrate_legacy_asset_policy_v2", [
+    return materializeInstruction("migrate_legacy_asset_policy_v1", [
       meta(signer, true, true, "governance"),
       meta(a.config, false, false, "config"),
       meta(a.registry, false, false, "registry"),
@@ -1070,22 +1070,22 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
   if (command === "approve" || command === "reject") {
     const status = command === "approve" ? APPROVAL_INPUT.approved : APPROVAL_INPUT.rejected;
     return materializeInstruction(
-      "set_asset_approval_v2",
+      "set_asset_approval_v1",
       governAccounts(),
-      anchorData("set_asset_approval_v2", [Buffer.from([status])]),
+      anchorData("set_asset_approval_v1", [Buffer.from([status])]),
       { status: APPROVAL_V2[status] },
     );
   }
   if (command === "disable-settlements") {
     return materializeInstruction(
-      "set_asset_settlement_policy_v2",
+      "set_asset_settlement_policy_v1",
       governAccounts(),
-      anchorData("set_asset_settlement_policy_v2", [Buffer.from([0, 0, 0])]),
+      anchorData("set_asset_settlement_policy_v1", [Buffer.from([0, 0, 0])]),
       { settlementsEnabled: false, publicExitEnabled: false, confidentialSettlementEnabled: false },
     );
   }
   if (command === "initialize-reserve") {
-    return materializeInstruction("initialize_governed_reserve_v2", [
+    return materializeInstruction("initialize_governed_reserve_v1", [
       meta(signer, true, true, "governance"),
       meta(a.config, false, false, "config"),
       meta(a.assetEntry, false, false, "assetEntry"),
@@ -1094,10 +1094,10 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
       meta(a.reserveAuthority, false, false, "reserveAuthority"),
       meta(a.canonicalVault, false, false, "futureVault"),
       meta(SystemProgram.programId, false, false, "systemProgram"),
-    ], anchorData("initialize_governed_reserve_v2"), {});
+    ], anchorData("initialize_governed_reserve_v1"), {});
   }
   if (command === "initialize-vault") {
-    return materializeInstruction("initialize_governed_vault_v2", [
+    return materializeInstruction("initialize_governed_vault_v1", [
       meta(signer, true, true, "governance"),
       meta(a.config, false, false, "config"),
       meta(a.assetEntry, false, false, "assetEntry"),
@@ -1109,11 +1109,11 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
       meta(a.canonicalVault, false, true, "vault"),
       meta(snapshot.mint.tokenProgram, false, false, "tokenProgram"),
       meta(SystemProgram.programId, false, false, "systemProgram"),
-    ], anchorData("initialize_governed_vault_v2"), {});
+    ], anchorData("initialize_governed_vault_v1"), {});
   }
   if (command === "sync-infrastructure") {
     requireInfrastructure(snapshot, command);
-    return materializeInstruction("sync_governed_asset_infrastructure_v2", [
+    return materializeInstruction("sync_governed_asset_infrastructure_v1", [
       meta(signer, true, false, "governance"),
       meta(a.config, false, false, "config"),
       meta(a.assetEntry, false, false, "assetEntry"),
@@ -1123,7 +1123,7 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
       meta(snapshot.mint.address, false, false, "mint"),
       meta(a.canonicalVault, false, false, "vault"),
       meta(snapshot.mint.tokenProgram, false, false, "tokenProgram"),
-    ], anchorData("sync_governed_asset_infrastructure_v2"), {});
+    ], anchorData("sync_governed_asset_infrastructure_v1"), {});
   }
   requireInfrastructure(snapshot, command);
   const operationalAccounts = [
@@ -1140,9 +1140,9 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
   ];
   if (command === "revoke-approval") {
     return materializeInstruction(
-      "revoke_asset_approval_v2",
+      "revoke_asset_approval_v1",
       operationalAccounts,
-      anchorData("revoke_asset_approval_v2"),
+      anchorData("revoke_asset_approval_v1"),
       {},
     );
   }
@@ -1156,9 +1156,9 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
     }[command];
     const status = OPERATIONAL_INPUT[targetName];
     return materializeInstruction(
-      "set_asset_operational_status_v2",
+      "set_asset_operational_status_v1",
       operationalAccounts,
-      anchorData("set_asset_operational_status_v2", [Buffer.from([status])]),
+      anchorData("set_asset_operational_status_v1", [Buffer.from([status])]),
       { status: OPERATIONAL_V2[status] },
     );
   }
@@ -1176,9 +1176,9 @@ export function buildGovernanceInstruction(commandValue, signerValue, snapshot, 
       meta(snapshot.mint.tokenProgram, false, false, "tokenProgram"),
     ];
     return materializeInstruction(
-      "set_governed_deposit_policy_v2",
+      "set_governed_deposit_policy_v1",
       accounts,
-      anchorData("set_governed_deposit_policy_v2", [Buffer.from([Number(enabled)])]),
+      anchorData("set_governed_deposit_policy_v1", [Buffer.from([Number(enabled)])]),
       { enabled },
     );
   }
@@ -1292,7 +1292,7 @@ function verifySignerAuthority(command, signer, snapshot) {
 function safeSimulation(value) {
   const logs = value.logs ?? [];
   const programInvoked = logs.some((line) => line.includes(`Program ${TCAP_PROGRAM_ID.toBase58()} invoke`));
-  const recognizedHandler = [...V2_LOG_NAMES].find(
+  const recognizedHandler = [...INSTRUCTION_LOG_NAMES].find(
     (name) => logs.some((line) => line.includes(`Instruction: ${name}`)),
   ) ?? null;
   return {

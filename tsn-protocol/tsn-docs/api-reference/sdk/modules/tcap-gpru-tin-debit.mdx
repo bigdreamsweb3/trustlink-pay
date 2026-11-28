@@ -9,7 +9,7 @@ This reference is generated from the checked-out TypeScript exports. Types and s
 
 ## buildTsnRegisterTcapTinDebitAuthorizationV1Instruction
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 74](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L74).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 75](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L75).
 
 ```ts
 buildTsnRegisterTcapTinDebitAuthorizationV1Instruction(fields: { accounts: GpruTinDebitAccountsV1; authorizationDigest: string; proof: GpruTinDebitProofV1; }): TransactionInstruction
@@ -26,7 +26,7 @@ new Error("TIN_DEBIT_INSTRUCTION_SIZE_MISMATCH")
 
 ## createGpruTinDebitMemoInstructionV1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 105](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L105).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 106](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L106).
 
 ```ts
 createGpruTinDebitMemoInstructionV1(params: { authority: PublicKey; payload: string; publicInputs: readonly string[]; expectedLeg: 0 | 1; }): TransactionInstruction
@@ -42,7 +42,7 @@ new Error("TIN_DEBIT_MEMO_STATEMENT_MISMATCH")
 
 Strict compact framing is checked before record authentication.
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 96](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L96).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 97](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L97).
 
 ```ts
 decodeGpruTinDebitMemoBytesV1(payload: string): Uint8Array
@@ -58,7 +58,7 @@ new Error("TIN_DEBIT_MEMO_ENCODING_INVALID")
 
 ## deriveGpruTinDebitAccountsV1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 60](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L60).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 61](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L61).
 
 ```ts
 deriveGpruTinDebitAccountsV1(params: { authority: PublicKey; assetEntry: PublicKey; authorizationDigest: string; tcapProgram?: PublicKey; tsnProgram?: PublicKey; gpruProgram?: PublicKey; tipProgram?: PublicKey; }): GpruTinDebitAccountsV1
@@ -68,7 +68,7 @@ deriveGpruTinDebitAccountsV1(params: { authority: PublicKey; assetEntry: PublicK
 
 This SHA digest authorizes TSNP CPI; public input 9 remains the owner's Poseidon commitment.
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 55](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L55).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 56](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L56).
 
 ```ts
 deriveGpruTinDebitAuthorizationDigestV1(accounts: GpruTinDebitAccountsV1, inputs: readonly string[]): string
@@ -76,7 +76,7 @@ deriveGpruTinDebitAuthorizationDigestV1(accounts: GpruTinDebitAccountsV1, inputs
 
 ## deriveGpruTinDebitDeploymentCommitmentV1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 50](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L50).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 51](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L51).
 
 ```ts
 deriveGpruTinDebitDeploymentCommitmentV1(accounts: GpruTinDebitAccountsV1): string
@@ -84,7 +84,7 @@ deriveGpruTinDebitDeploymentCommitmentV1(accounts: GpruTinDebitAccountsV1): stri
 
 ## GPRU_TIN_DEBIT_INSTRUCTION_BYTES_V1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 11](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L11).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 12](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L12).
 
 ```ts
 1128
@@ -92,7 +92,7 @@ Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [I
 
 ## GPRU_TIN_DEBIT_MEMO_BINARY_BYTES_V1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 13](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L13).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 14](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L14).
 
 ```ts
 416
@@ -100,7 +100,7 @@ Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [I
 
 ## GPRU_TIN_DEBIT_MEMO_PREFIX_V1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 12](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L12).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 13](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L13).
 
 ```ts
 "TSN_GPRU_TIN_DEBIT_MEMO_V1:"
@@ -108,7 +108,7 @@ Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [I
 
 ## GPRU_TIN_DEBIT_MEMO_PROGRAM_ID_V1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 16](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L16).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 17](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L17).
 
 ```ts
 PublicKey
@@ -116,7 +116,7 @@ PublicKey
 
 ## GPRU_TIN_DEBIT_MEMO_TEXT_BYTES_V1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 14](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L14).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 15](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L15).
 
 ```ts
 number
@@ -124,7 +124,7 @@ number
 
 ## GPRU_TIN_DEBIT_PUBLIC_INPUT_COUNT_V1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 10](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L10).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 11](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L11).
 
 ```ts
 26
@@ -132,7 +132,7 @@ Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [I
 
 ## GPRU_TIN_DEBIT_TSNP_PROGRAM_ID_V1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 15](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L15).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 16](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L16).
 
 ```ts
 PublicKey
@@ -140,7 +140,7 @@ PublicKey
 
 ## GpruTinDebitAccountsV1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 23](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L23).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 24](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L24).
 
 ```ts
 export type GpruTinDebitAccountsV1 = {
@@ -153,7 +153,7 @@ export type GpruTinDebitAccountsV1 = {
 
 ## GpruTinDebitProofV1
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 22](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L22).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 23](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L23).
 
 ```ts
 export type GpruTinDebitProofV1 = { publicInputs: readonly string[]; proofA: string; proofB: string; proofC: string };
@@ -163,7 +163,7 @@ export type GpruTinDebitProofV1 = { publicInputs: readonly string[]; proofA: str
 
 The transfer circuit has its own key and exact BE32 public statement.
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 31](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L31).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-gpru-tin-debit`. [Implementation, line 32](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-tin-debit.ts#L32).
 
 ```ts
 validateGpruTinDebitPublicInputsV1(inputs: readonly string[]): string[]

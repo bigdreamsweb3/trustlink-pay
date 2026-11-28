@@ -181,36 +181,13 @@ export function deriveTcapTipLiabilityV2({ tip, assetEntry }) {
   return PublicKey.findProgramAddressSync([seed("tcap:tip-liability:v2"), pubkey(tip).toBuffer(), pubkey(assetEntry).toBuffer()], TCAP_PROGRAM_ID)[0];
 }
 
-export function buildTsnRegisterTcapDebitAuthorizationV2Instruction(fields) {
-  const pdas = deriveTcapPdas({ tipRootCommitment: fields.tipRootCommitment, authorizationDigest: fields.authorizationDigest, nullifier: fields.nullifier });
-  const liability = deriveTcapTipLiabilityV2({ tip: pdas.tip, assetEntry: fields.assetEntry });
-  const data = concat(discriminator("tsn_register_tcap_debit_authorization_v2"), bytes32(fields.authorizationDigest, "authorizationDigest"), u64(fields.validAfterSlot), u64(fields.expiresAtSlot), bytes32(fields.previousCommitment, "previousCommitment"), bytes32(fields.newCommitment, "newCommitment"), u64(fields.sequence), u32(fields.tokenId), bytes32(fields.policyCommitment, "policyCommitment"), bytes32(fields.gpruScopeCommitment, "gpruScopeCommitment"), bytes32(fields.nullifier, "nullifier"), u64(fields.debitAmount));
-  return new TransactionInstruction({
-    programId: TSN_PROGRAM_ID, keys: [
-      { pubkey: pubkey(fields.payer), isSigner: true, isWritable: true },
-      { pubkey: pubkey(fields.crankerPayer), isSigner: true, isWritable: true },
-      { pubkey: pubkey(fields.motherEscrow), isSigner: false, isWritable: false },
-      { pubkey: TCAP_PROGRAM_ID, isSigner: false, isWritable: false },
-      { pubkey: TSN_PROGRAM_ID, isSigner: false, isWritable: false },
-      { pubkey: pdas.config, isSigner: false, isWritable: false },
-      { pubkey: pubkey(fields.assetEntry), isSigner: false, isWritable: false },
-      { pubkey: pdas.tipRoot, isSigner: false, isWritable: false },
-      { pubkey: pdas.tip, isSigner: false, isWritable: true },
-      { pubkey: pubkey(fields.reserveState), isSigner: false, isWritable: true },
-      { pubkey: liability, isSigner: false, isWritable: true },
-      { pubkey: pdas.tsnAuthorizationSigner, isSigner: false, isWritable: false },
-      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
-    ], data
-  });
-}
-
 /** Debit a one-time TIP in place. The TSN wrapper invokes debit_tcap_balance_v1;
  * no destination TIP, ATA, vault, or funding account is included. */
 export function buildTsnRegisterTcapBalanceDebitAuthorizationInstruction(fields) {
   const auth = bytes32(fields.authorizationDigest, "authorizationDigest");
   const tip = pubkey(fields.currentTip ?? fields.tip);
   const [signer] = PublicKey.findProgramAddressSync([seed("tsn:tcap-authorization:v1"), auth], TSN_PROGRAM_ID);
-  const data = concat(discriminator("tsn_register_tcap_debit_authorization_v2"), auth,
+  const data = concat(discriminator("tsn_debit_tip_balance_v1"), auth,
     u64(fields.validAfterSlot), u64(fields.expiresAtSlot), bytes32(fields.previousCommitment, "previousCommitment"),
     bytes32(fields.newCommitment, "newCommitment"), u64(fields.sequence), u32(fields.tokenId),
     bytes32(fields.policyCommitment, "policyCommitment"), bytes32(fields.gpruScopeCommitment, "gpruScopeCommitment"),
@@ -494,7 +471,7 @@ export function deriveTcapExitPermitPda({ permitNonce }) {
 export function buildTsnRegisterTcapExitDebitV1Instruction(fields) {
   const nonce = bytes32(fields.permitNonce, "permitNonce");
   const permit = fields.permit ?? deriveTcapExitPermitPda({ permitNonce: nonce });
-  const data = concat(discriminator("tsn_register_tcap_exit_debit_v1"), nonce,
+  const data = concat(discriminator("tcap_exit_prepare_v1"), nonce,
     bytes32(fields.destinationCommitment, "destinationCommitment"), pubkey(fields.mint).toBuffer(), u64(fields.amount), u64(fields.sequence),
     bytes48(fields.sealed, "sealed"), bytes32(fields.sealCommitment, "sealCommitment"),
     bytes64(fields.sourceDebitSignature, "sourceDebitSignature"));
@@ -515,7 +492,7 @@ export function buildTsnRegisterTcapExitDebitV1Instruction(fields) {
 
 export function buildTsnRegisterTcapExitPayoutV1Instruction(fields) {
   const permit = pubkey(fields.permit);
-  const data = concat(discriminator("tsn_register_tcap_exit_payout_v1"), pubkey(fields.destinationOwner).toBuffer());
+  const data = concat(discriminator("tcap_exit_v1"), pubkey(fields.destinationOwner).toBuffer());
   return new TransactionInstruction({
     programId: TSN_PROGRAM_ID, keys: [
       { pubkey: pubkey(fields.authority ?? fields.payer), isSigner: true, isWritable: true },
@@ -541,7 +518,7 @@ export function deriveTcapExitCommitment({ destinationOwner, destination, amount
 export function buildDepositAssetV2Instruction(fields) {
   const mint = pubkey(fields.mint);
   const tokenProgram = pubkey(fields.tokenProgram ?? "TokenkegQfeZyiNwAJbbNbGKPFXCWuBvf9Ss623VQ5DA");
-  const data = concat(discriminator("deposit_asset_v2"), u64(fields.amount));
+  const data = concat(discriminator("deposit_reserve_asset_v1"), u64(fields.amount));
   return new TransactionInstruction({
     programId: TCAP_PROGRAM_ID,
     keys: [

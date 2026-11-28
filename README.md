@@ -188,7 +188,7 @@ epoch/DNA, ingress and external integration responsibilities separately.
 
 ## Shared-root credit and retained authorization families
 
-Current experimental native credit uses `tsn_register_tcap_credit_authorization_v3` → TCAP `credit_gpru_memo_v2` → GPRU `verify_hidden_head_transition_v2`. It advances the authenticated head/nullifier root and blinded epoch transcript with no tokens moving or liability counters changing. Separate Node/Receiver/Cranker epoch work proves the complete 2–64-credit total before TCAP reclassifies existing pending obligations once. No recipient token account or identity initialization is part of credit.
+Current experimental native credit uses TSNP `tin_credit_v1` → TCAP `tin_credit_v1` → GPRU `verify_tin_credit_v1`. It advances the authenticated head/nullifier root and blinded epoch transcript with no tokens moving or liability counters changing. Separate Node/Receiver/Cranker epoch work proves the complete 2–64-credit total before TCAP reclassifies existing pending obligations once. No recipient token account or identity initialization is part of credit.
 
 `AcceptedIntent`, epoch commitments, Settlement DNA, private payout/refund and
 reimbursement remain separate retained capabilities with their own contracts.

@@ -11,9 +11,9 @@ import { sha256 } from "@noble/hashes/sha2";
 // The exit is a strict two-phase value path, both phases coordinated by the
 // TSN program against the shared Mother escrow:
 //
-//   Phase 1 (exit-intent): tsn_register_tcap_exit_debit_v1 records a sealed
+//   Phase 1 (exit-intent): tcap_exit_prepare_v1 records a sealed
 //      debit against the TCap reserve/liability and opens a permit PDA.
-//   Phase 2 (exit-settle): tsn_register_tcap_exit_payout_v1 consumes that
+//   Phase 2 (exit-settle): tcap_exit_v1 consumes that
 //      permit and pays the recipient's associated token account.
 //
 // The payout instruction fixes a `system_program` account in its account list
@@ -136,7 +136,7 @@ export function buildExitDebitInstruction(
   const nonce = bytes32(params.permitNonce, "permitNonce");
   const permit = deriveExitPermitPda({ permitNonce: nonce });
   const data = concat(
-    discriminator("tsn_register_tcap_exit_debit_v1"),
+    discriminator("tcap_exit_prepare_v1"),
     nonce,
     bytes32(params.destinationCommitment, "destinationCommitment"),
     pubkey(params.mint).toBytes(),
@@ -193,7 +193,7 @@ export function buildExitPayoutInstruction(
 ): TransactionInstruction {
   const destinationOwner = pubkey(params.destinationOwner);
   const data = concat(
-    discriminator("tsn_register_tcap_exit_payout_v1"),
+    discriminator("tcap_exit_v1"),
     destinationOwner.toBytes(),
   );
   return new TransactionInstruction({
@@ -306,7 +306,7 @@ function readU64LE(bytes: Uint8Array, offset: number): bigint {
 
 /**
  * Decode the exact TSN debit instruction emitted by
- * `tsn_register_tcap_exit_debit_v1`.
+ * `tcap_exit_prepare_v1` or recorded under the former selector.
  *
  * This is a pure decoder. It does not decrypt the sealed TIP, derive a TIN,
  * or authorize a payout. The Node must combine this evidence with its
@@ -319,9 +319,10 @@ export function decodeExitDebitInstructionData(
   const bytes = typeof value === "string"
     ? Uint8Array.from(Buffer.from(value.replace(/^0x/i, ""), "hex"))
     : value;
-  const expected = discriminator("tsn_register_tcap_exit_debit_v1");
-  if (bytes.length !== 264 || !Buffer.from(bytes.subarray(0, 8)).equals(expected)) {
-    throw new Error("not a valid tsn_register_tcap_exit_debit_v1 instruction");
+  const selector = Buffer.from(bytes.subarray(0, 8));
+  if (bytes.length !== 264 || !(selector.equals(discriminator("tcap_exit_prepare_v1"))
+      || selector.equals(discriminator("tsn_register_tcap_exit_debit_v1")))) {
+    throw new Error("not a valid tcap_exit_prepare_v1 instruction");
   }
   return {
     permitNonce: hex(bytes.subarray(8, 40)),

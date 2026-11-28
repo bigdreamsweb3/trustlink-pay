@@ -477,3 +477,9 @@ The [local relay checkpoint](references/LOCAL-NODE-RELAY-20261125.md) records th
 ## Firebase-free Receiver storage — November 25, 2026
 
 The [Firebase-free checkpoint](references/FIREBASE-FREE-RECEIVER-20261125.md) replaces Firebase with private D1 JSON record storage on a verified free tier. Node remains local; existing relay/lease/signature contracts are preserved. Receiver 110/110, final D1 relay 9/9, Worker SQLite/import 4/4 and Node 181/185 with four existing artifact skips passed. The isolated Receiver production build passed. Live Cloudflare provisioning, data export/import, Vercel cutover, free-tier usage and payment/recovery remain unverified.
+
+## Public integration guides — November 28, 2026
+
+The [developer landing page](../tsn-protocol/tsn-docs/overview/introduction.mdx) leads to SDK setup, a Devnet test payment, merchant checkout and owner balance. The [payment tracking guide](../tsn-protocol/tsn-docs/developers/payment-intent-lifecycle.mdx) shows how to resume from the saved funding work ID and verify both signatures before fulfilling an order. The public [architecture reference](../tsn-protocol/tsn-docs/overview/architecture.mdx) retains component responsibilities and links to detailed records in the Laboratory.
+
+`verify-sdk-examples.mjs` typechecked eight examples and passed 13 offline scenarios. The connection, wallet approval and payment status snippets typechecked, and five isolated mock cases checked work identity and transaction finality. MDX compilation passed for 108 pages and Mermaid parsed 35 diagrams. The repository-wide link audit reported four existing links in the November 22 positioning record and one existing operator-guide policy finding. Theme rendering and live payments were outside this validation.

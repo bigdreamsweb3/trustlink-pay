@@ -4,14 +4,24 @@ sidebarTitle: "Network readiness"
 description: "Find out which configured TSN services your application can reach."
 ---
 
-Run the [quickstart probe](/developers/getting-started#check-your-endpoints) before asking the sender to sign. Use the result to decide whether to open the payment flow or show which dependency is unavailable.
+Before requesting a wallet signature, run the [quickstart probe](/developers/getting-started#check-your-endpoints). Use the SDK's `services` entries to find a failed probe and `selected` to see which URLs responded.
 
-| Service | Request | What to check if it fails |
-| --- | --- | --- |
-| Node | `GET <receiver>/node/settlement-networks` | Use the public Node facade for your Receiver. Check whether the associated verifier is reachable. |
-| Receiver | `GET <receiver>/api/health` | Confirm the application's Receiver base URL and access. |
-| Solana RPC | JSON-RPC `getHealth` | Confirm that the endpoint responds with `result: "ok"` and belongs to the intended cluster. |
+## Check the endpoints directly
 
-`getTsnNetworkStatus` returns one or more probe results per service in `services` and the chosen URLs in `selected`. If your application passes both `local` and `live` maps, it tries local first. The default per-probe timeout is 2,500 milliseconds. The SDK reads configured URLs supplied by the application.
+Use the Receiver base URL and Solana RPC URL from the quickstart. Compare these responses with the failed probe in your app.
 
-`readyForNativeTransactions` covers Node, Receiver, and RPC reachability. Check the selected mint, recipient registration, reserve, verifier, and proving configuration separately. The SDK reports Cranker observations and the cross-chain route count separately from core readiness. See [supported flows](/about/current-technology) and the [network status reference](/api-reference/sdk/modules/network-status).
+```bash
+curl --fail-with-body "${TSN_RECEIVER_URL%/}/node/settlement-networks"
+curl --fail-with-body "${TSN_RECEIVER_URL%/}/api/health"
+curl --fail-with-body "$TSN_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"getHealth"}'
+```
+
+The Node and Receiver checks expect a successful HTTP response. The Solana RPC check expects `result` to be `"ok"`. If a request fails, check the affected URL and whether it belongs to the same deployment as the other two.
+
+## Use the result in checkout
+
+`readyForNativeTransactions` covers Node, Receiver, and RPC reachability. After the check passes, confirm the mint, recipient registration, and the deployment's reserve and verifier configuration for the intended payment. [Supported flows](/about/current-technology)
+
+When you supply both `local` and `live` endpoints, the SDK tries local first for each service. Each probe times out after 2,500 milliseconds by default. The response includes separate Cranker observations and a cross-chain route count. [Network status API](/api-reference/sdk/modules/network-status)

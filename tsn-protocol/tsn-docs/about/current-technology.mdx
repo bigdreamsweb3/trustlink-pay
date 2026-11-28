@@ -4,24 +4,24 @@ sidebarTitle: "Supported flows"
 description: "Find the TSN workflows you can integrate on Solana Devnet and the requirements for each."
 ---
 
-TSN's current first-release implementation is experimental. Use the Solana Devnet endpoints and registered assets supplied for your integration.
+Choose the guide for where the funds come from and what your app needs to display. Use the Receiver, Solana RPC, and accepted mint for the same deployment.
 
 ## Solana Devnet
 
-| Flow | Guide | Requirements |
+| Use case | Guide | What you need |
 | --- | --- | --- |
-| Wallet-to-TIN credit | [Accept a wallet-to-TIN payment](/sdk/payment-guide) | Registered recipient, accepted mint, sender wallet funds, and an active credit verifier on the selected deployment. |
-| TIN-to-TIN transfer | [Send from one TIN to another](/sdk/tin-debit) | Registered sender and recipient, an existing sender TIN balance, and an enabled debit verifier for the deployment. |
-| Owner balance | [Read a TIN balance](/sdk/owner-balance) | The registered owner wallet, owner identity context, and RPC history sufficient for recovery. |
+| Accept a token from a Solana wallet into a TIN balance | [Accept a wallet-to-TIN payment](/sdk/payment-guide) | A registered recipient, an accepted mint, the sender's wallet funds, and a deployment with credit enabled. |
+| Pay a recipient from an existing TIN balance | [Send from one TIN to another](/sdk/tin-debit) | Two registered TINs, an available sender balance in the asset, and a deployment with debit enabled. |
+| Show an owner their token balances | [Read a TIN balance](/sdk/owner-balance) | The registered owner wallet, verified owner identity context, and an RPC with sufficient finalized history. |
 
-The [credit and accounting experiment](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md) recorded two finalized credits and their aggregate accounting. A separate [Devnet debit record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/references/FUNDING-ISOLATION-20261125.md#pre-attachment-freshness-november-26-2026) recorded a finalized TIN transfer. Check actual service reachability and reconcile your own funding and settlement. Mainnet operation, confidential exits, and mixed credit/debit epoch accounting are outside the verified scope of those records.
+Check the [service endpoints](/developers/network-status) before requesting wallet approval. In checkout, use [payment tracking](/developers/payment-intent-lifecycle) to confirm each payment you accept.
 
 ## Other networks
 
-Base, Arbitrum, and Polygon are planned destinations. This handbook currently documents the Solana integration. A cross-network route needs an approved asset and liquidity, a destination executor, and its own source and destination confirmation policy. See [DIP](/layers/dip) for the protocol boundary.
+The payment guides use Solana Devnet. An external deposit route requires a configured source and destination, an accepted asset and liquidity, and checks for confirmation in both domains. The [Deposit Ingress Protocol](/layers/dip) describes those requirements and the scope of its reference integration.
 
 ## Identity and privacy
 
-Use the TIN and owner-provided display name to help a sender confirm the recipient. The current resolver returns an empty issuer-verified credential list. Optional issuer-backed credentials are proposed. Follow [TIP and TIN](/layers/tin) for identity semantics.
+Show the recipient's TIN and label resolved names as owner-provided. The resolver currently returns an empty issuer-verified credentials list. [TIP and TIN](/layers/tin)
 
-On-chain wallet deposits, epoch totals, and transaction metadata remain public. Settlement verification requires a trusted Node with access to the relevant private data. Review the [threat model](/security/threat-model) before describing confidentiality in a customer-facing app.
+Treat wallet deposits, epoch totals, and chain transaction metadata as public. A trusted Node receives the private data required to verify settlement. [Privacy and data handling](/security/threat-model)

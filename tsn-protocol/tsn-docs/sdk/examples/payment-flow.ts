@@ -47,12 +47,16 @@ export async function submitPaymentIntent(prepared: PreparedPayment): Promise<Pa
   return { ...prepared, workId: accepted.id };
 }
 
-export async function readPaymentStatus(session: PaymentSession): Promise<PaymentStatus> {
-  const status = await session.receiver.get<PaymentStatus>(`/api/work-status/${encodeURIComponent(session.workId)}`);
-  if (status.operationId !== session.workId || status.kind !== "AUTHORIZED_FUNDING") {
+export async function readPaymentWorkStatus(receiver: TsnHttpClient, workId: string): Promise<PaymentStatus> {
+  const status = await receiver.get<PaymentStatus>(`/api/work-status/${encodeURIComponent(workId)}`);
+  if (status.operationId !== workId || status.kind !== "AUTHORIZED_FUNDING") {
     throw new Error("Receiver returned status for different work");
   }
   return status;
+}
+
+export function readPaymentStatus(session: PaymentSession): Promise<PaymentStatus> {
+  return readPaymentWorkStatus(session.receiver, session.workId);
 }
 
 // This waits for verification and reads preparation; it requests no signature.

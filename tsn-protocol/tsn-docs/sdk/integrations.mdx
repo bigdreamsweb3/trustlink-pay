@@ -4,19 +4,19 @@ sidebarTitle: "Merchant checkout"
 description: "Connect a wallet-to-TIN payment to an order and fulfill it after the TIN credit settles."
 ---
 
-Let a customer pay from a Solana wallet to your merchant TIN. Your checkout keeps the order and payment work linked so a page refresh or lost reply does not create a second deposit.
+Add **Pay with TSN** to a checkout where a customer pays from a Solana wallet to your merchant's TIN. Use your existing order record to resume the payment and fulfill it when both Solana transactions finalize.
 
 ## Merchant checkout
 
-1. **Show the recipient and price.** Resolve your merchant TIN on a trusted backend. Show the TIN, owner-provided display name, accepted token, order amount, and fee before requesting approval. Use the [recipient guide](/developers/private-tin-issuance) for lookup.
-2. **Collect and store the approval.** Keep an application order ID and a stable TSN payment ID. Follow [Accept a wallet-to-TIN payment](/sdk/payment-guide) to preserve the approved intent, then store the funding work ID returned by TSN. Protect the private note and signed material.
-3. **Offer a separate funding action.** Ask for the exact deposit signature after TSN reports `FUNDING_READY`. Use the same work ID to attach the signed deposit.
-4. **Fulfill after settlement.** Check the funding and settlement signatures on the configured Solana cluster before marking the order paid. Make fulfillment idempotent for the order ID, including when a status poll repeats. See [Track a payment](/developers/payment-intent-lifecycle).
+1. **Show the recipient and price.** Resolve the merchant's TIN on your backend. Show the TIN, returned display name, token, amount, and fee before any wallet prompt. [Resolve a TIN](/developers/private-tin-issuance)
+2. **Link the order to the payment.** Allocate one TSN payment ID for the order's current payment attempt. Ask the customer to sign the payment details and save the returned funding work ID on the order. [Request wallet approval](/sdk/payment-guide)
+3. **Enable Approve funding.** When the work reaches `FUNDING_READY`, use that same work ID to request the deposit signature and submit the signed deposit.
+4. **Fulfill after settlement.** On your backend, use the saved work ID to check both transaction signatures for finality. Apply fulfillment once per order ID even if the status check runs again. [Verify the payment in TypeScript](/developers/payment-intent-lifecycle#verify-the-payment-before-fulfillment)
 
 ## Handle a customer returning to checkout
 
-Resume from the original work ID. If funding confirmed and settlement is still pending, show that the deposit was received and keep polling the existing settlement. After a timeout or uncertain submission, look up the original result before requesting another deposit. Follow [safe retries](/developers/replay-and-retries).
+Resume from the order's saved work ID. If funding confirmed and settlement is pending, display **Deposit received. Credit pending.** and keep checking the same ID. When a request times out, look up the original result before requesting fresh approval. [Retry a payment safely](/developers/replay-and-retries)
 
 ## Connect the application
 
-Point the public Node client at your Receiver URL plus `/node`. Keep service credentials and recipient lookup secrets on the backend. Configure request timeouts and keep the Receiver and RPC on the same Solana cluster. The [service API reference](/api-reference/services) covers request identity and status fields. For service responsibilities, see [Node](/operators/tsn-node) and [Cranker](/operators/tsn-cranker).
+Use your Receiver base URL for status checks and that URL plus `/node` for payment requests. Keep service credentials and recipient lookup secrets on your backend. Keep the private note and signed completion in the protected payment flow and out of order metadata and analytics. [Connect to TSN](/developers/getting-started) · [Service API reference](/api-reference/services)

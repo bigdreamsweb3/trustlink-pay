@@ -4,19 +4,27 @@ sidebarTitle: "Quickstart"
 description: "Configure a TSN application and check its Solana Devnet endpoints before requesting a wallet signature."
 ---
 
-Use this quickstart to confirm that your application can reach TSN and Solana. You can run the check before connecting a wallet.
+Install the TypeScript SDK and run a connection check from your application. By the end, the script will report whether the payment endpoints are reachable.
 
 ## Before you start
 
-- [Build and install the workspace SDK](/sdk/getting-started).
-- Obtain the Receiver base URL and a Solana Devnet RPC URL for the same integration. Store them in your application's environment as `TSN_RECEIVER_URL` and `TSN_RPC_URL`.
-- For the payment tutorial, have a registered recipient TIN and a sender wallet with an accepted Devnet token and SOL for the funding transaction fee.
+- Use an application with Node.js 22 and the [workspace SDK installed](/sdk/getting-started).
+- Get your integration's Receiver base URL and Solana Devnet RPC URL.
+
+## Configure your app
+
+Set these variables in your application's environment. For a local test, save them to `.env` with the URLs from your integration.
+
+```dotenv .env
+TSN_RECEIVER_URL=https://receiver.example.com
+TSN_RPC_URL=https://solana-devnet-rpc.example.com
+```
 
 ## Check your endpoints
 
-Save this as `check-network.mjs` in the application that imports the SDK. The same Receiver supplies both the public Node facade and payment status.
+Save `check-network.mjs` beside your application's `package.json`:
 
-```js
+```js check-network.mjs
 import { getTsnNetworkStatus } from "@trustlink/tsn-sdk";
 
 const receiver = process.env.TSN_RECEIVER_URL?.trim().replace(/\/+$/, "");
@@ -43,11 +51,17 @@ console.log("TSN endpoints are reachable");
 ```
 
 ```bash
-node check-network.mjs
+node --env-file=.env check-network.mjs
 ```
 
-The script prints `TSN endpoints are reachable` when Node, Receiver, and RPC respond. Use the configured Devnet cluster and check the selected asset, wallet, and recipient during the payment flow. If the probe fails, use [network readiness](/developers/network-status) to identify which URL or dependency needs attention.
+When all three probes pass, the script prints:
+
+```text
+TSN endpoints are reachable
+```
+
+Use the reported service name to diagnose a failing endpoint. [Check endpoint health](/developers/network-status)
 
 ## Build your first payment
 
-Follow [Accept a wallet-to-TIN payment](/sdk/payment-guide) for the two wallet approvals and TypeScript request code. Use [Merchant checkout](/sdk/integrations#merchant-checkout) to connect the result to an order in your application.
+Get a registered recipient TIN and a sender wallet with an accepted Devnet token and SOL for the deposit fee. [Accept a wallet-to-TIN payment](/sdk/payment-guide)

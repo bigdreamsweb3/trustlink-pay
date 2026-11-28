@@ -4,34 +4,38 @@ sidebarTitle: "Troubleshooting"
 description: "Recover an interrupted wallet payment, pending settlement, or unavailable TIN balance."
 ---
 
-Start with the original work ID and any signature you already have. Read [payment status](/developers/payment-intent-lifecycle) to find the first stage that stopped.
+Look up the original payment to see where it stopped. Set `TSN_RECEIVER_URL` to the Receiver used for the payment and `WORK_ID` to the funding work ID returned by your intent request.
+
+```bash
+curl -fsS "${TSN_RECEIVER_URL%/}/api/work-status/${WORK_ID}"
+```
+
+Read `status` for funding and `settlement.status` for credit once a settlement is linked. Keep any signatures in `result.signature` and `settlement.result.signature`. [Payment states](/developers/payment-intent-lifecycle).
 
 ## Recipient or amount rejected
 
-Resolve the TIN again through your trusted backend. Send the ten-digit number in `recipientTin` and the resolved 32-byte hexadecimal owner commitment in `recipientHash`. If the intended recipient changes, show the new identity and request a new payment approval. For an amount error, use an accepted mint and its registered precision. Present the corrected amount and fee in the next wallet approval. See [recipient lookup](/developers/private-tin-issuance) and [the payment guide](/sdk/payment-guide).
+Resolve the TIN again through your trusted backend. Pass the ten-digit TIN as `recipientTin` and its resolved 32-byte hexadecimal owner commitment as `recipientHash`. For an amount error, use an accepted mint and its registered precision. Show the corrected recipient, amount, and fee before asking for a new payment approval. [Recipient lookup](/developers/private-tin-issuance) · [Payment example](/sdk/payment-guide)
 
-The wallet funding transaction must contain the approved TCAP deposit. The SDK accepts valid, nonduplicate Compute Budget instructions added by the wallet. An extra transfer, mismatched deposit, or invalid compute setting requires rebuilding the deposit and requesting a new signature after checking the current work.
+If the SDK rejects the signed deposit, check the original status before asking the wallet to sign again. Rebuild it with the approved TCAP deposit and any valid, nonduplicate Compute Budget instructions the wallet needs. Remove extra transfers and invalid compute settings.
 
 ## HTTP failures and timeouts
 
-`TsnHttpClient` throws an error containing the HTTP status and response body. An application supplies its own request deadline. The SDK resumes a pending relay request using its exact relay ID and makes up to two bounded retries. Handle other errors using the [service contract](/api-reference/services) and protect private request data in logs.
+If the response is lost, keep the same payment ID, work ID, and pending request. Check the original status before creating another payment. Repeat the request for the step that timed out. [Safe retries](/developers/replay-and-retries).
 
-After a lost response, retain the payment ID, work ID, and exact pending request. Check your Receiver for the original work before creating another payment ID. [Safe retries](/developers/replay-and-retries) shows which request to repeat at each stage.
+For a returned error, use the status and response body from `TsnHttpClient` to select the recovery action. Set a request deadline in your app and keep private request and response fields out of logs. [Service errors](/api-reference/services) · [Client configuration](/sdk/configuration#client-authentication-and-timeout)
 
 ## Stale signed funding
 
-- **`FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT`** on the first completion, with no earlier uncertain request. Read current readiness for the same intent, get a fresh blockhash, and ask the wallet to sign again.
-- **`FUNDING_BLOCK_HEIGHT_UNAVAILABLE_BEFORE_ATTACHMENT`** or an uncertain completion response. Keep the exact signed transaction and its `senderFundingBlockhashContext` tuple. Check the original work and retry that completion.
-- **Funding `FAILED` with a candidate signature.** Check the signature on the intended cluster before authorizing a replacement. A preflight refusal and a broadcast with an unknown result can both carry a candidate signature. Use the [Cranker diagnostics](/operators/tsn-cranker) to distinguish them.
+- **HTTP 409 · `FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT`.** Fetch current readiness for the same intent and request a fresh wallet signature after every previous completion attempt has been confirmed as a pre-attachment refusal. If any earlier response is uncertain, reconcile that attempt first.
+- **HTTP 503 · `FUNDING_BLOCK_HEIGHT_UNAVAILABLE_BEFORE_ATTACHMENT` or a lost completion response.** Check the original work. For a retry, send the exact saved completion with its signed transaction and `senderFundingBlockhashContext`.
+- **Funding `FAILED` with a candidate signature.** Check the signature on the intended Solana cluster before approving a replacement. Preflight refusal and a broadcast with an uncertain result can both report a candidate signature. [Cranker diagnostics](/operators/tsn-cranker).
 
-Fetch the blockhash when the funding action begins and pass the issued hash, height, and slot through unchanged. A slow wallet review or an RPC bank that has yet to recognize the hash can lead to `BlockhashNotFound`. See the [completion API](/api-reference/services#owner-funding-readiness-and-completion) for status codes and margins.
+Fetch the blockhash when **Approve funding** starts and keep its issued hash, height, and slot together. If you see `BlockhashNotFound`, check the original attempt and RPC cluster before asking for a fresh signature. [Funding completion API](/api-reference/services#owner-funding-readiness-and-completion).
 
 ## Funding confirmed, settlement incomplete
 
-Keep the funded work ID and its successful deposit. Read the nested settlement state and signature. For a reported rejection, give the operator the two work IDs and sanitized reason. A rejected TIP creation receipt, missing witness or invalid asset/reserve configuration requires operator recovery and fresh verification of the existing settlement. Follow [Receiver recovery](/operators/receiver#observe-and-diagnose).
-
-If a submission or confirmation connection timed out, check the recorded signature on Solana before retrying. The operator can reconcile a matching finalized receipt under the active Receiver contract.
+Keep the existing deposit and check the linked settlement. If settlement reports `REJECTED` or `FAILED`, give the operator the funding and settlement work IDs, the funding signature, and the sanitized error. If that settlement has a signature, check it on Solana and share the result. The operator can reconcile a matching finalized receipt or recover an eligible rejected settlement. [Receiver recovery](/operators/receiver#observe-and-diagnose).
 
 ## XP balance is empty after a finalized credit
 
-Connect the registered owner wallet and use **Open balance** or **Refresh balance**. Approve the requested access messages. An **Unavailable** result means the app could not establish the balance. Check that the wallet and TIN match, and that RPC can provide the finalized receipts needed by the [owner balance guide](/sdk/owner-balance#handle-unavailable-history).
+Connect the wallet registered to the TIN, select **Open balance** or **Refresh balance**, and approve the access messages. If the result is **Unavailable**, check that the wallet and TIN match and that the RPC provides the finalized receipts for that TIN. [Recover unavailable history](/sdk/owner-balance#handle-unavailable-history).

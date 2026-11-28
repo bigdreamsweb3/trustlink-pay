@@ -1,31 +1,37 @@
 ---
 title: "Install the TSN SDK"
 sidebarTitle: "Install the SDK"
-description: "Build the private TypeScript package and import it into your application."
+description: "Build the TypeScript SDK, install it in your app, and verify the import."
 ---
 
-`@trustlink/tsn-sdk` is a private ESM workspace package. Use the source checkout or a built copy supplied to your team.
+Install `@trustlink/tsn-sdk` in the app where you collect wallet payments or read a TIN balance. Use the private workspace package from your source checkout or a built copy supplied to your team.
 
 ## Build from the workspace
 
-With the workspace dependencies installed, run this command from the repository root.
+Install the workspace dependencies, then build from the TrustLink workspace root.
 
 ```bash
 npm run tsn:sdk:build
 ```
 
-The build compiles the local TCAP SDK dependency and writes the TSN SDK's JavaScript and declarations to `tsn-protocol/sdks/tsn-sdk/dist`.
+The compiled package is in `tsn-protocol/sdks/tsn-sdk/dist`. The build also compiles its local TCAP SDK dependency.
 
 ## Add the SDK to your app
 
-Use the workspace package in your app, or add the built local directory as a file dependency. Run the latter command from the consuming application and substitute the path to your checkout.
+Use the workspace dependency if your app is part of the checkout. For a separate app, run this command from the app directory and replace `/absolute/path/to/trust-link` with your checkout path.
 
 ```bash
 npm install /absolute/path/to/trust-link/tsn-protocol/sdks/tsn-sdk
 ```
 
-Keep the linked TCAP SDK directory available so npm can resolve the TSN SDK's local dependency. Use named subpaths for browser code, such as `@trustlink/tsn-sdk/client` and `@trustlink/tsn-sdk/tin-owner-balance`. Some root exports use server-only APIs. The [application configuration guide](/sdk/configuration) describes service URLs and where to keep credentials.
+Keep the TCAP SDK at its location in the checkout so npm can resolve the dependency. In browser code, import the specific subpath you need, such as `@trustlink/tsn-sdk/client` or `@trustlink/tsn-sdk/tin-owner-balance`. Some root exports require a server runtime. [Configure your app](/sdk/configuration).
 
 ## Check the setup
 
-Run the [network quickstart](/developers/getting-started#check-your-endpoints) from the application that imports the SDK. Once the three endpoints respond, use the [wallet payment guide](/sdk/payment-guide) or [read an owner balance](/sdk/owner-balance).
+From the app directory, check that Node.js can load the SDK's ESM client.
+
+```bash
+node --input-type=module -e "import { TsnHttpClient } from '@trustlink/tsn-sdk/client'; console.log(TsnHttpClient.name)"
+```
+
+The command prints `TsnHttpClient`. Then [check your Devnet endpoints](/developers/getting-started#check-your-endpoints) and follow the guide for your task. [Accept a wallet payment](/sdk/payment-guide) · [Read a TIN balance](/sdk/owner-balance)

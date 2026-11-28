@@ -1,38 +1,38 @@
 ---
-title: "Build payments with TSN"
+title: "TSN developer docs"
 sidebarTitle: "Overview"
-description: "Accept Solana payments to a Transfer Identity Number (TIN), send from a TIN balance, and track settlement."
+description: "Add Solana Devnet payments to your app with the TSN TypeScript SDK."
 mode: "wide"
 ---
 
-A **Transfer Identity Number (TIN)** is the ten-digit identifier you can put on a checkout, invoice, or payment screen. The TSN SDK helps your app resolve the recipient, request wallet approval, and verify the payment result.
+Let a customer pay from a Solana wallet to your merchant's ten-digit **Transfer Identity Number (TIN)**. Use the TSN SDK to request wallet approval, follow the payment, and verify the credit before fulfilling the order.
 
-## Start building
+## Make your first payment
 
 <CardGroup cols={2}>
-  <Card title="Connect to TSN" icon="bolt" href="/developers/getting-started">
-    Set up the TypeScript SDK and check your Solana Devnet services.
+  <Card title="Set up your app" icon="bolt" href="/developers/getting-started">
+    Install the SDK and run a connection check on Solana Devnet.
   </Card>
-  <Card title="Accept a wallet-to-TIN payment" icon="credit-card" href="/sdk/payment-guide">
-    Review the recipient, request both wallet approvals, and submit the deposit.
+  <Card title="Accept a test payment" icon="credit-card" href="/sdk/payment-guide">
+    Connect a wallet, approve a deposit, and verify the TIN credit.
   </Card>
 </CardGroup>
 
-## Add features to your app
+## Integrate a payment feature
 
 <CardGroup cols={2}>
-  <Card title="Resolve or register a TIN" icon="address-card" href="/developers/private-tin-issuance">
-    Look up a recipient before approval or onboard a new TIN owner.
+  <Card title="Add a merchant checkout" icon="credit-card" href="/sdk/integrations">
+    Link a payment to an order and fulfill it once the credit settles.
+  </Card>
+  <Card title="Check a payment status" icon="list-check" href="/developers/payment-intent-lifecycle">
+    Read the deposit and credit results from a funding work ID.
   </Card>
   <Card title="Send from one TIN to another" icon="arrow-right-arrow-left" href="/sdk/tin-debit">
-    Authorize a transfer from the sender's existing TIN balance.
-  </Card>
-  <Card title="Track a payment" icon="list-check" href="/developers/payment-intent-lifecycle">
-    Turn funding and settlement results into clear checkout states.
+    Request payment approval from the owner of an existing TIN balance.
   </Card>
   <Card title="Read a TIN balance" icon="wallet" href="/sdk/owner-balance">
-    Use the owner's wallet to recover token balances from finalized history.
+    Load and display the connected owner's token balances.
   </Card>
 </CardGroup>
 
-These guides use Solana Devnet and the private workspace SDK. Check [supported flows](/about/current-technology) and [privacy and data handling](/security/threat-model) before setting customer expectations.
+For function signatures, request bodies, and response fields, use the [SDK reference](/sdk/api-reference) and [service API reference](/api-reference/services).

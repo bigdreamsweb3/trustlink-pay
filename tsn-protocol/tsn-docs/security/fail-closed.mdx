@@ -13,8 +13,8 @@ The expected behavior is to stop when a required authorization, identity, proof,
 1. Preserve the request identifier and any transaction signatures.
 2. Query the latest request status and inspect each transaction on the selected network.
 3. Do not retry with altered sender-approved terms.
-4. If an owner-signed transaction has expired, prepare a new one and request the owner's signature again.
+4. For an expired funding transaction, reconcile the original attempt before requesting a fresh signature. [Safe retries](/developers/replay-and-retries)
 
-GPRU is intended to guard the private state presented to TCAP; TCAP governs funds and applies authorized transitions atomically. The [current capability record](/about/current-technology) links bounded Devnet credit/accounting evidence. An application must check the prerequisites, result and resulting state for its own payment before displaying settlement success.
+If the deposit confirmed and the credit stopped, give the operator the original funding work ID so they can inspect the linked settlement. Check the results of both transactions before showing payment success. [Track a payment](/developers/payment-intent-lifecycle)
 
 Internal rejection reasons and operator recovery procedures are maintained in the [repository runbooks](https://github.com/bigdreamsweb3/trustlink-pay/tree/main/docs).

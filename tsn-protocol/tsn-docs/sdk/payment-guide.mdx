@@ -3,19 +3,19 @@ title: "Accept a wallet-to-TIN payment"
 description: "Collect a Solana wallet payment for a registered TIN and confirm the recipient's credit."
 ---
 
-Use the TSN SDK to fund a recipient's TIN balance from a connected Solana wallet. The sender approves the payment details first, then signs the funding transaction when TSN reports that the intent is ready. Your app tracks two results, the wallet deposit and the credit to the recipient's TIN.
+Add a checkout option that lets the sender pay a recipient by their ten-digit TIN. The sender approves the payment details and then approves the wallet deposit. Use the two resulting Solana signatures to confirm the deposit and the recipient's credit before you mark the order paid.
 
 ## Before you begin
 
-- Build the private workspace SDK and connect your application's wallet adapter. The adapter must support `signMessage` and `signTransaction`. Follow the [SDK setup](/sdk/getting-started).
-- Get the Receiver base URL and Solana Devnet RPC URL for the same TSN environment. Use a deployment with wallet-to-TIN credit enabled and a registered token mint. The sender needs the token and enough SOL for the deposit transaction fee. Check [endpoint reachability](/developers/network-status) before requesting a signature.
-- Resolve the recipient TIN through your trusted lookup service and show the sender the TIN and returned display name. Pass the resolved `ownerPubkeyHash` to the example. Keep lookup credentials in the trusted environment. See [protected identity configuration](/sdk/configuration#protected-identity-and-owner-data).
+- [Install the TSN SDK](/sdk/getting-started). Connect a wallet with `signMessage` and `signTransaction` support.
+- Get the Receiver URL, Solana Devnet RPC URL, and accepted token mint for a wallet-to-TIN deployment. Fund the sender wallet with that token and enough SOL for the deposit transaction fee. [Check your endpoints](/developers/getting-started#check-your-endpoints).
+- Resolve the recipient TIN in your trusted backend. Show the sender the TIN and display name from the lookup. Pass the resolved `ownerPubkeyHash` to the example. [Configure recipient lookup](/sdk/configuration#protected-identity-and-owner-data).
 
-From the SDK source checkout, copy `tsn-docs/sdk/examples/payment-flow.ts` and `tsn-docs/sdk/examples/credit-deposit.ts` into the same directory in your application. Put the three code blocks below in one TypeScript module beside them. Run the example in a Node.js ESM runtime and supply your app's endpoints, wallet callbacks, resolved recipient, and persistence callbacks. For a browser-only integration, see the [XP wallet flow](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/public/tsn-dapp.js) and [browser SDK entry point](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/recipient-credit-sdk.ts).
+Copy `tsn-docs/sdk/examples/payment-flow.ts` and `tsn-docs/sdk/examples/credit-deposit.ts` from the protocol checkout into your application. Save the three TypeScript blocks below as one module named `wallet-payment.ts` beside those files. Call the functions from your app with its wallet adapter, endpoints, and protected storage. This example uses Node.js ESM. For a browser integration, see the [XP wallet flow](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/public/tsn-dapp.js) and [browser SDK entry point](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/recipient-credit-sdk.ts).
 
 ## 1. Submit the payment intent
 
-Call `startWalletPayment` after the sender reviews the recipient, token, amount, and fee. Use a unique payment ID for that payment and keep it across retries. Pass a decimal amount string such as `"0.01"`. This example sets the TSN sender fee to zero and reads the token's decimals from its registered asset entry.
+Call `startWalletPayment` from your **Approve payment** action after the sender reviews the recipient, token, amount, and fee. Pass a decimal string such as `"0.01"`. The SDK uses the token's registered decimals. Generate one `paymentId` per payment and reuse it if the response is lost. The example sets the TSN sender fee to zero. The wallet still pays the Solana deposit fee.
 
 ```ts
 import { PublicKey, Transaction } from "@solana/web3.js";
@@ -68,11 +68,11 @@ export async function startWalletPayment(input: {
 }
 ```
 
-The helper sends the signed message to `POST /node/intents` on Receiver. Save the returned `session.workId` so your app can track the payment. Keep the original signed intent in protected application state. It contains the funding note's private opening, which belongs outside logs, analytics, public receipts, and persistent browser storage.
+Save `session.workId` from the `POST /node/intents` response. Implement `retainIntent` using protected application state. Keep the private funding note opening out of logs, analytics, public receipts, and persistent browser storage.
 
 ## 2. Approve and submit funding
 
-Pass the returned `session` to `waitForPaymentReadiness(session, signal)`. It polls Receiver for `FUNDING_READY` and fetches the owner-authorized deposit preparation. Pass an `AbortSignal` if your app lets users leave the wait screen. When the call resolves, enable a separate **Approve funding** action. Invoke the function below from that action.
+Call `waitForPaymentReadiness(session, signal)` to wait for `FUNDING_READY` and load the deposit details. Use an `AbortSignal` to stop waiting when the sender leaves the screen. When the call resolves, enable **Approve funding** and pass the returned readiness to `approveWalletFunding` when the sender clicks it.
 
 ```ts
 export async function approveWalletFunding(
@@ -101,11 +101,11 @@ export async function approveWalletFunding(
 }
 ```
 
-The helper obtains a fresh blockhash immediately before the wallet prompt. The signing callback loads the unsigned deposit in the app's wallet library and returns the exact signed bytes. The helper validates those bytes and sends them with their blockhash context to `POST /node/network/funding/complete`. Keep the completion in protected state before the HTTP call so you can recover from a lost response. The response identifies the attached funding attempt for the same `workId`.
+The helper fetches a fresh blockhash just before the wallet prompt. Implement `retainCompletion` to save the exact signed bytes and blockhash context together before the call to `POST /node/network/funding/complete`. Keep the completion with the same `workId` so you can recover a lost response.
 
 ## 3. Confirm the credit
 
-Poll `GET /api/work-status/{workId}` through `readPaymentStatus`. Display funding and credit separately using `status` and `settlement?.status`. After both report `CONFIRMED`, the example checks both signatures for finalized execution without errors on your configured Solana RPC.
+Poll `GET /api/work-status/{workId}` with `readWalletPayment`. Display funding and credit separately. After both report `CONFIRMED`, the helper checks that both transactions finalized without errors on your Solana RPC.
 
 ```ts
 export async function readWalletPayment(session: PaymentSession, rpcUrl: string) {
@@ -122,14 +122,8 @@ export async function readWalletPayment(session: PaymentSession, rpcUrl: string)
 }
 ```
 
-Mark the payment complete when `finalized` is `true`. While only the funding transaction is confirmed, show that the wallet deposit succeeded and the TIN credit is pending. The recipient can read their updated balance using the [owner balance SDK](/api-reference/sdk/modules/tin-owner-balance).
+Mark the order paid when `finalized` is `true`. If funding is confirmed and credit is still processing, show **Deposit confirmed · Credit pending**. Keep both signatures with the order. The recipient can then [read their updated TIN balance](/sdk/owner-balance).
 
 ## Recover an interrupted payment
 
-- **Intent response lost.** Submit the original request with the same payment ID and signature. Keep the same funding note.
-- **Funding response lost or timed out.** Check the same `workId` and any recorded signature. If you retry submission while resolving the outcome, use the exact saved completion. Keep the signed bytes and blockhash context together.
-- **Node returns HTTP 409 with `detail: FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT`.** If every prior completion response definitively reported a pre-attachment refusal, read current readiness and offer **Approve funding** again for a new wallet signature on the same intent. An earlier lost or ambiguous response still requires reconciliation of the original attempt.
-- **Node returns HTTP 503 with `detail: FUNDING_BLOCK_HEIGHT_UNAVAILABLE_BEFORE_ATTACHMENT`.** Retry the same completion when the service is available.
-- **Funding confirmed and credit rejected or failed.** Keep the deposit and give the operator the work ID and funding signature to reconcile the existing credit. A second deposit creates a separate payment.
-
-See [payment lifecycle and status](/developers/payment-intent-lifecycle), [service endpoints](/api-reference/services), and [payment troubleshooting](/sdk/troubleshooting) for status fields and recovery details.
+If the intent response is lost, submit the saved message, signature, and funding note with the same payment ID. If the funding response is lost, check the original `workId` and any recorded signature. Use the exact saved completion for a retry. For a stale approval or a rejected credit, follow [payment troubleshooting](/sdk/troubleshooting) to recover the original payment. [Status fields](/developers/payment-intent-lifecycle) · [Service endpoints](/api-reference/services)

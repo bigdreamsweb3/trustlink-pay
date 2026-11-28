@@ -1,41 +1,28 @@
 ---
-title: "TSN Hybrid Settlement Architecture"
-description: "How TSN's hybrid Internet of Value infrastructure divides identity, off-chain verification and on-chain settlement authority."
+title: "How TSN components fit together"
+description: "Where your application sends requests and which components verify and settle a TIN payment."
 ---
 
-TSN separates the identity used to address a transfer from the private state used to validate a balance change and the assets governed by settlement. This separation gives each protocol layer a distinct responsibility.
-
-As hybrid infrastructure organized around a decentralized settlement protocol for the **Internet of Value**, TSN coordinates identity, requests and verification through off-chain services, then relies on on-chain programs to enforce authorization and settlement rules. The architecture is designed for interoperable value transfer across applications and blockchain networks; [the roadmap](/about/current-technology#other-networks) records current integration priorities and route-evidence requirements.
-
-```mermaid
-flowchart TD
-    W[Application and sender wallet] --> N[Node facade and verification]
-    N --> R[Receiver durable ingress and leases]
-    N --> I[TIP identity and route root]
-    R --> K[Cranker verified execution]
-    K --> S[Mother-authorized TSNP call]
-    S --> C[TCAP asset and reserve checks]
-    C --> G[GPRU proof and Memo verification]
-    G --> C
-    C --> L[Atomic shared-root and epoch-transcript update]
-    L --> E[Node prepares complete epoch proof]
-    E --> R
-    K --> Q[GPRU verifies epoch proof; TCAP applies aggregate accounting]
-```
+Your application submits wallet-approved payments through the Receiver and checks transaction signatures on its Solana RPC. Use the Receiver URL plus `/node` for Node operations and the Receiver base URL for work status. [Service endpoints and requests](/api-reference/services)
 
 ## Responsibility boundaries
 
-- **TIP** manages transfer identities. A **TIN** is one 10-digit identity managed by TIP; it is not a wallet key or a store of funds.
-- **GPRU** guards the user's private state as it is presented to TCAP. Its proof is intended to show that the hidden state is current and that the proposed transition follows from it.
-- **TCAP** governs accepted assets, reserve liquidity, and the balance-changing action. It owns the native credit-epoch transcript and applies proof-verified aggregate accounting atomically.
-- **TSNP** enforces its on-chain authorization and settlement rules. **TSN** names the complete infrastructure, including the protocol layers and supporting services.
+| Component | Role in a wallet-to-TIN payment |
+| --- | --- |
+| Receiver | Records the request and tracks both the deposit and the linked settlement. |
+| Node | Verifies wallet approval and funding, resolves the recipient route, and prepares the credit proof. The Mother authority separately authorizes the settlement transaction. |
+| Cranker | Submits the signed deposit and the authorized settlement to Solana. |
+| TIP | Manages TIN registration and authenticated recipient routes. |
+| TSNP | Enforces settlement authorization on chain. |
+| TCAP | Enforces accepted asset and reserve rules, records funding, and applies the authorized balance transition. |
+| GPRU | Verifies the private-state transition proof and its binding to the encrypted Memo. |
 
-The proof does not grant custody or payment authority to GPRU. Settlement requires the applicable authorization and TCAP checks as well as a valid proof.
+On Solana, `tcap_fund_v1` records the deposit and `tin_credit_v1` applies the credit. For a TIN-to-TIN transfer, look for `tin_debit_v1`. The staged exit payout uses `tcap_exit_v1`. Explorers can decode these names with the matching program IDL. [Read payment results](/developers/payment-intent-lifecycle)
+
+TCAP applies aggregate accounting after GPRU verifies the proof for a complete credit epoch. A wallet-to-TIN payment can settle from a single confirmed deposit. [Credit-epoch accounting](/layers/tcap#native-credit-epoch-lifecycle)
 
 ## Privacy boundary
 
-The public-observer privacy target is to hide which TIN participates in a TCAP action and prevent grouping actions as belonging to the same TIN, including intended TIN-to-TIN transfers. Trusted Node access to verification routes/openings and public wallet funding are accepted boundaries. Current native credit hides the recipient route/head witness and uses shared TIP/TCAP roots instead of a public latest-balance account per TIN, but those structural choices do not establish action unlinkability.
+Solana exposes deposit amounts, epoch totals, transaction accounts, and metadata. A native credit publishes a blinded amount commitment and encrypted Memo. Node handles the private inputs needed to verify the payment. Use the connected owner's wallet to [recover a balance](/sdk/owner-balance). [Privacy and data handling](/security/threat-model)
 
-Solana exposes transaction accounts, signatures, action kind, token ID, blinded amount commitment, roots, nullifier, proof points, encrypted Memo bytes, timing and ordering. Wallet deposit amounts and complete epoch totals remain public; individual credit has no plaintext amount or reserve-liability delta. TIP registration publicly associates registries with registration owner keys. Current-source controls reproduce recipient-registry dictionary and cross-asset correlations under known-genesis or maintained-history assumptions; the two November 16 real credits were not matched. Retained exit payout publishes a destination owner/token account and does not establish an unlinkable private exit. See [the threat model](/security/threat-model).
-
-The [November 16 Devnet record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md) establishes two confirmed private credits and complete accounting of their shared epoch. Local proof verification, deployment, these transactions and owner-history recovery have distinct evidence scopes. The native epoch is credit-only; mixed credit/debit/exit accounting remains proposed, and TSNP's retained Epoch Treasury APIs remain a separate family. See the [complete lifecycle](/developers/payment-intent-lifecycle), [TCAP epoch boundary](/layers/tcap#native-credit-epoch-lifecycle), and [internal source-backed map](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/architecture-map.md) for ownership, source links and dated observations.
+For program account layouts, proof inputs, and execution records, see the [repository architecture reference](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/architecture-map.md).

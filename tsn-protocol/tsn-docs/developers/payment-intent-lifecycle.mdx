@@ -4,17 +4,17 @@ sidebarTitle: "Track a payment"
 description: "Read the funding and settlement results and decide when to mark an order paid."
 ---
 
-Save the funding work ID returned by [payment submission](/sdk/payment-guide). Use that ID to resume a checkout after a refresh and to follow both Solana transactions. The funding transaction deposits the sender's tokens. The settlement transaction credits the recipient's TIN.
+Use the funding work ID from [payment submission](/sdk/payment-guide) to show the customer where their payment stands and decide when to fulfill their order. Funding deposits the sender's tokens. Settlement credits the recipient's TIN.
 
 ## Read the funding work
 
-Call the public work-status route on your Receiver. Set `TSN_RECEIVER_URL` to the same base URL used for payment submission and `FUNDING_WORK_ID` to the returned work ID.
+Set `TSN_RECEIVER_URL` to the URL used for payment submission and `FUNDING_WORK_ID` to the saved work ID. Run this check with a real work ID from your Devnet test.
 
 ```bash
 curl --fail-with-body "${TSN_RECEIVER_URL%/}/api/work-status/${FUNDING_WORK_ID}"
 ```
 
-Read the top-level `status` and `result.signature` for funding. Read `settlement.status` and `settlement.result.signature` for the TIN credit. `settlement` is `null` before the deposit is attached. A `404` means no supported work record was found at that URL. Check the original work ID and Receiver before retrying.
+Look at the top-level `status` for funding and `settlement.status` for the credit. `settlement` is `null` before the signed deposit is attached. For a `404`, check the saved work ID and Receiver URL before retrying.
 
 ## Show the checkout state
 
@@ -27,10 +27,38 @@ Read the top-level `status` and `result.signature` for funding. Read `settlement
 | Both are `CONFIRMED` and both signatures are present | Check both signatures on the configured cluster before fulfilling the order. |
 | Funding or settlement is `REJECTED` or `FAILED` | Show which stage stopped. Preserve the work ID, any signature, and the relevant stage's `nodeDecisionReason` when present. |
 
-Use `isPaymentFinalized(connection, status)` from the [TypeScript payment example](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/tsn-docs/sdk/examples/payment-flow.ts) to check the two signatures on Solana. It checks finality and execution for the two signatures Receiver associates with the work ID. Advance your order once per order ID after that check succeeds.
+## Verify the payment before fulfillment
+
+Copy `payment-flow.ts` and its dependency `credit-deposit.ts` into your project. On your backend, pass the funding work ID saved against the order and your configured Receiver and Solana RPC URLs. This check can run after a browser refresh because it uses the saved ID. [Payment helper](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/tsn-docs/sdk/examples/payment-flow.ts) · [Deposit helper](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/tsn-docs/sdk/examples/credit-deposit.ts)
+
+```ts check-payment.ts
+import { Connection } from "@solana/web3.js";
+import { TsnHttpClient } from "@trustlink/tsn-sdk";
+import { isPaymentFinalized, readPaymentWorkStatus } from "./payment-flow.js";
+
+export async function checkPayment(input: {
+  receiverUrl: string;
+  rpcUrl: string;
+  fundingWorkId: string;
+}) {
+  const receiver = new TsnHttpClient({ baseUrl: input.receiverUrl });
+  const status = await readPaymentWorkStatus(receiver, input.fundingWorkId);
+  const rpc = new Connection(input.rpcUrl, "finalized");
+
+  return {
+    fundingStatus: status.status,
+    settlementStatus: status.settlement?.status ?? null,
+    fundingSignature: status.result?.signature ?? null,
+    settlementSignature: status.settlement?.result?.signature ?? null,
+    finalized: await isPaymentFinalized(rpc, status),
+  };
+}
+```
+
+`finalized` is `true` when Receiver reports both transactions confirmed, gives distinct signatures, and the Solana RPC reports both signatures finalized without execution errors. Fulfill the order once per order ID after that check passes. Treat a request error as an unavailable status check and try reading the same work again.
 
 ## Status and reconciliation
 
 If the app loses a response, resume from the original work ID and retain any signed completion for an exact retry. If funding confirmed and settlement stopped, keep the existing deposit and have the operator inspect the linked settlement. See [safe retries](/developers/replay-and-retries) and [Receiver recovery](/operators/receiver).
 
-For an owner dashboard, follow [Read a TIN balance](/sdk/owner-balance). Balance recovery uses the owner's wallet and a complete finalized history for the supported scan. The [protocol architecture](/overview/architecture) and [credit-epoch lifecycle](/layers/tcap#native-credit-epoch-lifecycle) cover verification and reserve accounting.
+To show the recipient's updated balance, use the owner-authorized balance guide. [Read a TIN balance](/sdk/owner-balance)

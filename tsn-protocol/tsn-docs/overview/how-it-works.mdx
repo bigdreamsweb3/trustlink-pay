@@ -1,56 +1,27 @@
 ---
 title: "How a wallet payment works"
-description: "Recipient lookup, wallet approvals, funding, and TIN settlement."
+description: "Accept a token from a Solana wallet and track its credit to a recipient TIN."
 ---
 
-A wallet-to-TIN payment credits a recipient's private TSN balance using an accepted token from the sender's Solana wallet. Your application presents the recipient and payment details, collects two approvals, and follows the resulting work through funding and settlement.
+Use a wallet-to-TIN payment when a sender pays from a Solana wallet and the recipient receives the token in their TIN balance. The sender approves the payment details first and signs the reserve deposit in a second prompt.
 
 <Steps>
-  <Step title="Review the recipient and amount">
-    Resolve the recipient TIN in a trusted backend. Show the owner-provided name, token, amount, fee, and expiry before requesting a signature.
+  <Step title="Show the payment details">
+    Resolve the recipient TIN through your trusted backend. Show the TIN, the returned owner-provided name, the token, amount, fee, and expiry.
   </Step>
   <Step title="Approve the payment message">
-    The sender signs the canonical message. Submit that message and its matching private funding note; Node verifies the recipient, asset, authorization, and advisory wallet balance.
+    Ask the sender's wallet to sign the payment message. Submit it with its matching private funding note and save the funding work ID.
   </Step>
   <Step title="Approve funding">
-    Once the request is ready, show a separate funding action. Fetch current preparation and a fresh blockhash, then ask the wallet to sign the exact reserve deposit.
+    Show **Approve funding** when the request reaches `FUNDING_READY`. Fetch fresh preparation and a recent blockhash, then request the deposit signature and attach the signed transaction to the original work.
   </Step>
-  <Step title="Track funding and settlement">
-    Cranker submits the unchanged signed deposit. After funding confirms, Node prepares the private credit and Cranker submits its authorized settlement. Read both transaction results before showing payment success.
+  <Step title="Confirm the TIN credit">
+    Track the deposit and credit using the saved work ID. Fulfill the order after both transactions succeed and reach finality on your Solana RPC.
   </Step>
 </Steps>
 
-## Application and service interaction
+## Handle a pending payment
 
-```mermaid
-sequenceDiagram
-  participant A as Application and wallet
-  participant R as Receiver /node API
-  participant N as Local Node
-  participant K as Cranker
-  participant S as Solana
-  A->>R: Submit signed payment message
-  N->>R: Pull request and verify authorization
-  N-->>R: Funding readiness
-  A->>R: Read owner-authenticated preparation
-  A->>A: Approve and sign exact deposit
-  A->>R: Attach signed funding to same request
-  N->>R: Verify deposit
-  K->>S: Submit unchanged funding transaction
-  K->>R: Report funding confirmation
-  N->>R: Verify funded credit and prepare proof
-  K->>S: Submit authorized TIN settlement
-  K->>R: Report settlement confirmation
-  A->>R: Read funding and settlement status
-  A->>S: Verify transaction results
-```
+Once funding confirms, show **Deposit received** while the TIN credit is pending. If credit stops, keep the funded deposit and ask the operator to recover the original work. A refreshed checkout can read the same work ID. [Track a payment](/developers/payment-intent-lifecycle)
 
-The Receiver's public Node facade accepts application requests while the local Node pulls work over outbound connections. Your app uses the configured Receiver URL plus `/node`; worker credentials stay with the services.
-
-## What changes on chain
-
-Funding transfers tokens into the accepted asset reserve and records a funded note. Credit consumes that note once, advances the shared private-state root, and appends a blinded credit record. Separate [credit-epoch accounting](/layers/tcap#native-credit-epoch-lifecycle) groups credits for reserve liability accounting; an individual credit does not need to wait for another depositor.
-
-The TSN v1 program entrypoints are `tcap_fund_v1` for a wallet deposit, `tin_credit_v1` for private credit, `tin_debit_v1` for payment from a TIN balance, and `tcap_exit_v1` for the staged exit payout. Explorers can decode these names from the matching program IDL.
-
-The owner reconstructs their balance from encrypted action Memos and validated finalized history. Follow [wallet payments](/sdk/payment-guide) for implementation and [owner balances](/sdk/owner-balance) for recovery. The [privacy guide](/security/threat-model) explains what remains visible on chain.
+Use the [wallet payment example](/sdk/payment-guide) to implement both approvals. Use the [owner balance guide](/sdk/owner-balance) to display the credited balance from finalized activity.

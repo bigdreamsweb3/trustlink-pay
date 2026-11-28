@@ -112,3 +112,7 @@ solana program show TSN31jddtsmUg4D5aEdhY31nwB1e53VJJg9X8NoRP8V
 solana program show tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF
 
 export TCAP_RPC_URL=https://devnet.helius-rpc.com/?api-key=[REDACTED]
+
+
+ TRUSTLINK_DEPLOY_RPC_URL=https://api.devnet.solana.com TRUSTLINK_DEPLOY_TRANSPORT=quic TRUSTLINK_DEPLOY_MAX_SIGN_ATTEMPTS=5 TRUSTLINK_DEPLOY_RECOVERY_ROUNDS=1 node scripts/devnet-program-deploy.mjs deploy tsn
+TrustLink Devnet program deploy: tsn

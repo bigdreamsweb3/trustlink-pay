@@ -44,19 +44,19 @@
             ]
           },
           {
-            "group": "Payments",
+            "group": "Accept payments",
             "pages": [
               "sdk/payment-guide",
               "sdk/integrations",
-              "sdk/tin-debit",
               "developers/payment-intent-lifecycle",
               "developers/replay-and-retries"
             ]
           },
           {
-            "group": "TIN identity",
+            "group": "Use a TIN",
             "pages": [
               "developers/private-tin-issuance",
+              "sdk/tin-debit",
               "sdk/owner-balance"
             ]
           },

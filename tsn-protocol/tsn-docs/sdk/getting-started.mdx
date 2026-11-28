@@ -1,6 +1,5 @@
 ---
 title: "Install the TSN SDK"
-sidebarTitle: "Install the SDK"
 description: "Build the TypeScript SDK, install it in your app, and verify the import."
 ---
 
@@ -34,4 +33,4 @@ From the app directory, check that Node.js can load the SDK's ESM client.
 node --input-type=module -e "import { TsnHttpClient } from '@trustlink/tsn-sdk/client'; console.log(TsnHttpClient.name)"
 ```
 
-The command prints `TsnHttpClient`. Then [check your Devnet endpoints](/developers/getting-started#check-your-endpoints) and follow the guide for your task. [Accept a wallet payment](/sdk/payment-guide) · [Read a TIN balance](/sdk/owner-balance)
+The command prints `TsnHttpClient`. Next, check your app's TSN endpoints. [Check TSN network status](/developers/getting-started)

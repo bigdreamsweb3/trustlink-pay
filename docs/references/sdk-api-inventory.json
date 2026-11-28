@@ -775,7 +775,7 @@
             "@trustlink/tsn-sdk",
             "@trustlink/tsn-sdk/authorization"
           ],
-          "docs": "Controlled Devnet-only policy binding for the named test identity.",
+          "docs": "Test fixture that binds a policy to a named test identity.",
           "signatures": [
             "(ownerPublicKey: string, identityLabel?: string): Promise<string>"
           ],
@@ -799,7 +799,7 @@
             "@trustlink/tsn-sdk",
             "@trustlink/tsn-sdk/authorization"
           ],
-          "docs": "Controlled Devnet identity only. This deterministic fixture is intentionally\nlabelled and must not be described as production wallet recovery. It lets\nthe Devnet lab reproduce one owner-device root from a public wallet key and\nan explicit test identity label without using random bytes.",
+          "docs": "Fixture for controlled testing. It reproduces an owner-device root from a\npublic wallet key and an explicit test identity label, with deterministic\noutput. Wallet recovery uses the owner's protected recovery material\ninstead of public fixture inputs.",
           "signatures": [
             "(ownerPublicKey: string, identityLabel?: string): Promise<string>"
           ],
@@ -824,7 +824,7 @@
             "@trustlink/tsn-sdk",
             "@trustlink/tsn-sdk/authorization"
           ],
-          "docs": "Controlled Devnet-only nonzero genesis commitment for a new TCap tip.",
+          "docs": "Test fixture that derives a nonzero genesis commitment for a new TCAP TIP.",
           "signatures": [
             "(ownerPublicKey: string, policyCommitment: string, identityLabel?: string): Promise<string>"
           ],

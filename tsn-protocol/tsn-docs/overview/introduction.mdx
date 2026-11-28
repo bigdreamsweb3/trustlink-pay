@@ -1,15 +1,23 @@
 ---
-title: "TSN developer docs"
+title: "Build confidential payments with TSN"
 sidebarTitle: "Overview"
-description: "Add Solana Devnet payments to your app with the TSN TypeScript SDK."
+description: "Add confidential payments to your app with 10-digit payment identities and wallet-controlled approvals."
 mode: "wide"
 ---
 
-Let a customer pay from a Solana wallet to your merchant's ten-digit **Transfer Identity Number (TIN)**. Use the TSN SDK to request wallet approval, follow the payment, and verify the credit before fulfilling the order.
+Give customers the familiarity of mobile money with a 10-digit **Transfer Identity Number (TIN)**. Use it for checkout, invoices, or person-to-person payments. The recipient shares their TIN and keeps their wallet address out of the payment form.
 
-## Create a TIN and receive a payment
+Customers approve payments from non-custodial wallets and keep their signing keys. TSN enforces settlement on a decentralized chain while keeping TIN balances and individual settlement amounts confidential. [Privacy and data handling](/security/threat-model)
+
+## Get started
 
 <CardGroup cols={2}>
+  <Card title="Install the TSN SDK" icon="download" href="/sdk/getting-started">
+    Add `@trustlink/tsn-sdk` to your app and verify the import.
+  </Card>
+  <Card title="Check TSN network status" icon="bolt" href="/developers/getting-started">
+    Check whether the Receiver, Node API, and Solana RPC are reachable.
+  </Card>
   <Card title="Create a TIN" icon="address-card" href="/developers/create-tin">
     Connect your wallet and get the ten-digit TIN that will receive payments.
   </Card>
@@ -21,9 +29,6 @@ Let a customer pay from a Solana wallet to your merchant's ten-digit **Transfer 
 ## Integrate a payment feature
 
 <CardGroup cols={2}>
-  <Card title="Set up your app" icon="bolt" href="/developers/getting-started">
-    Install the SDK and run a connection check on Solana Devnet.
-  </Card>
   <Card title="Add a merchant checkout" icon="credit-card" href="/sdk/integrations">
     Link a payment to an order and fulfill it once the credit settles.
   </Card>

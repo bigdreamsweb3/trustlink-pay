@@ -35,10 +35,10 @@ export async function derivePrivacyReceivingRootCommitment(rootMaterial: Uint8Ar
 }
 
 /**
- * Controlled Devnet identity only. This deterministic fixture is intentionally
- * labelled and must not be described as production wallet recovery. It lets
- * the Devnet lab reproduce one owner-device root from a public wallet key and
- * an explicit test identity label without using random bytes.
+ * Fixture for controlled testing. It reproduces an owner-device root from a
+ * public wallet key and an explicit test identity label, with deterministic
+ * output. Wallet recovery uses the owner's protected recovery material
+ * instead of public fixture inputs.
  */
 export async function deriveDevnetTestPrivacyReceivingRootCommitment(
   ownerPublicKey: string,
@@ -52,7 +52,7 @@ export async function deriveDevnetTestPrivacyReceivingRootCommitment(
   return derivePrivacyReceivingRootCommitment(material);
 }
 
-/** Controlled Devnet-only policy binding for the named test identity. */
+/** Test fixture that binds a policy to a named test identity. */
 export async function deriveDevnetTestPolicyCommitment(
   ownerPublicKey: string,
   identityLabel = "fixture-wallet-v1",
@@ -64,7 +64,7 @@ export async function deriveDevnetTestPolicyCommitment(
   ]));
 }
 
-/** Controlled Devnet-only nonzero genesis commitment for a new TCap tip. */
+/** Test fixture that derives a nonzero genesis commitment for a new TCAP TIP. */
 export async function deriveDevnetTestTcapGenesisCommitment(
   ownerPublicKey: string,
   policyCommitment: string,

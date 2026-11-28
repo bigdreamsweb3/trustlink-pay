@@ -8,7 +8,7 @@ Use the funding work ID from [payment submission](/sdk/payment-guide) to show th
 
 ## Read the funding work
 
-Set `TSN_RECEIVER_URL` to the URL used for payment submission and `FUNDING_WORK_ID` to the saved work ID. Run this check with a real work ID from your Devnet test.
+Set `TSN_RECEIVER_URL` to the URL used for payment submission and `FUNDING_WORK_ID` to the saved work ID. Use the ID from your test payment.
 
 ```bash
 curl --fail-with-body "${TSN_RECEIVER_URL%/}/api/work-status/${FUNDING_WORK_ID}"

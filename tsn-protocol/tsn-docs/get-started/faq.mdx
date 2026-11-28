@@ -1,12 +1,12 @@
 ---
 title: "Integration FAQ"
 sidebarTitle: "FAQ"
-description: "Common questions about TINs, wallet approvals, settlement, and Devnet availability."
+description: "Common questions about TINs, wallet approvals, settlement, and supported payment flows."
 ---
 
 ## What does the sender enter at checkout?
 
-Ask for a ten-digit Transfer Identity Number (TIN), then show the owner-provided name, accepted token, amount, fee, and expiry. The Transfer Identity Protocol (TIP) manages the registered identity. See [Resolve a recipient TIN](/developers/private-tin-issuance).
+Ask for a ten-digit Transfer Identity Number (TIN). The recipient's wallet address stays out of the checkout form. Show the owner-provided name, accepted token, amount, fee, and expiry before requesting approval. [Resolve a recipient TIN](/developers/private-tin-issuance)
 
 ## How many times does the wallet ask the sender to approve?
 
@@ -22,4 +22,4 @@ Solana wallet deposits and their amounts are public. The credit hides the recipi
 
 ## Which networks can I use?
 
-The developer guides use Solana Devnet with a configured TSN integration. See [supported flows and networks](/about/current-technology).
+The payment guides use a configured TSN deployment on Solana. Use the Receiver and RPC endpoints for your deployment. [Supported flows and networks](/about/current-technology)

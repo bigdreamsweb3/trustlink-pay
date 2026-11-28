@@ -8,7 +8,7 @@ Add a checkout option that lets the sender pay a recipient by their ten-digit TI
 ## Before you begin
 
 - [Install the TSN SDK](/sdk/getting-started). Connect a wallet with `signMessage` and `signTransaction` support.
-- Get the Receiver URL, Solana Devnet RPC URL, and accepted token mint for a wallet-to-TIN deployment. Fund the sender wallet with that token and enough SOL for the deposit transaction fee. [Check your endpoints](/developers/getting-started#check-your-endpoints).
+- Get the Receiver URL, Solana RPC URL, and an accepted token mint for your TSN deployment. Fund the sender wallet with that token and enough SOL for the deposit transaction fee. [Check your endpoints](/developers/getting-started#check-your-endpoints).
 - Have a registered recipient TIN. If you need one for your test, [create a TIN](/developers/create-tin) first.
 - Resolve the recipient TIN in your trusted backend. Show the sender the TIN and display name from the lookup. Pass the resolved `ownerPubkeyHash` to the example. [Configure recipient lookup](/sdk/configuration#protected-identity-and-owner-data).
 

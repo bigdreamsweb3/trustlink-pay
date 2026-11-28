@@ -1,13 +1,13 @@
 ---
 title: "Create a TIN"
-description: "Create a wallet-linked Transfer Identity Number on Solana Devnet and use it to receive a payment."
+description: "Create a wallet-linked 10-digit payment identity and use it to receive a payment."
 ---
 
-Create a ten-digit **Transfer Identity Number (TIN)** for the wallet that will own it. Once registration confirms, use the TIN as the recipient for a Devnet test payment.
+Create a 10-digit **Transfer Identity Number (TIN)** for the wallet that will own it. Once registration confirms, use the TIN as the recipient for a test payment.
 
 ## Before you start
 
-- Open your configured Solana Devnet instance of TSN XP, the TSN reference app.
+- Open your configured instance of TSN XP, the TSN reference app.
 - Connect the wallet you want to keep using for owner access. The wallet must support signing messages.
 
 ## Register in TSN XP
@@ -74,4 +74,4 @@ Wait for `TIN_OPERATION` work with status `CONFIRMED` and a `result.signature`. 
 
 ## Receive your first payment
 
-Use the confirmed TIN as the recipient and pay from a Solana Devnet wallet with an accepted token. [Accept a wallet-to-TIN payment](/sdk/payment-guide)
+Use the confirmed TIN as the recipient and pay from a wallet with a token accepted by your TSN deployment. [Accept a wallet-to-TIN payment](/sdk/payment-guide)

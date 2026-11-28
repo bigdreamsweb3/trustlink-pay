@@ -8,7 +8,7 @@ TSN separates transfer identity, private-state verification, and asset settlemen
 
 ## Identity stays separate from custody
 
-TIP manages transfer identities. A TIN gives a sender a recipient identifier to resolve; it is not a wallet key or a place where tokens are held. The owner remains responsible for authorizing wallet actions.
+TIP manages registered transfer identities. The sender enters the recipient's 10-digit TIN at checkout. Each owner keeps the signing key for their non-custodial wallet and uses it to approve payments. Deposited assets are held in protocol reserves governed by TCAP's on-chain rules.
 
 ## Private state is checked before settlement
 
@@ -18,4 +18,6 @@ GPRU is designed to guard the integrity and privacy of a user's private state as
 
 A protocol description, source implementation, successful build, deployment, and confirmed transaction are different kinds of evidence. Public materials state feature limitations plainly and do not describe a capability as active until its end-to-end behavior is verified.
 
-Experimental native credit uses a private-secret nullifier and fresh blinded amount commitment, with no individual reserve-liability change. TCAP publishes complete 2–64-credit epoch totals after GPRU proof verification. The [November 16 Devnet record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md) establishes two confirmed credits and their epoch accounting, with a separate scope from offline proofs or owner-history recovery. Trusted Node verification uses private routes/openings as an accepted boundary. Public roots, points, accounts, ciphertext, timing and known registry/head history can still correlate TCAP actions; that execution result does not establish public-observer unlinkability. See [the privacy limits](/security/threat-model).
+Experimental native credit uses a private-secret nullifier and fresh blinded amount commitment, with no individual reserve-liability change. TCAP publishes complete 2–64-credit epoch totals after GPRU proof verification. The November 16 test deployment confirmed two credits and their epoch accounting. Offline proofs and owner-history recovery have their own verification scope. [November 16 test receipts](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md)
+
+A trusted Node uses private routes and openings to verify payments. Public roots, points, accounts, ciphertext, timing and known registry/head history can still correlate TCAP actions. [Privacy limits](/security/threat-model)

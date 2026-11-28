@@ -1,15 +1,14 @@
 ---
-title: "Connect to TSN"
-sidebarTitle: "Quickstart"
-description: "Configure a TSN application and check its Solana Devnet endpoints before requesting a wallet signature."
+title: "Check TSN network status"
+description: "Check whether the Receiver, Node API, and Solana RPC are reachable from your app."
 ---
 
-Install the TypeScript SDK and run a connection check from your application. By the end, the script will report whether the payment endpoints are reachable.
+Run the network status check from your application before requesting a wallet signature. The script reports whether the Receiver, Node API, and Solana RPC respond.
 
 ## Before you start
 
-- Use an application with Node.js 22 and the [workspace SDK installed](/sdk/getting-started).
-- Get your integration's Receiver base URL and Solana Devnet RPC URL.
+- [Install the TSN SDK](/sdk/getting-started) in your Node.js 22 application.
+- Get the Receiver base URL and Solana RPC URL for your TSN deployment.
 
 ## Configure your app
 
@@ -17,7 +16,7 @@ Set these variables in your application's environment. For a local test, save th
 
 ```dotenv .env
 TSN_RECEIVER_URL=https://receiver.example.com
-TSN_RPC_URL=https://solana-devnet-rpc.example.com
+TSN_RPC_URL=https://solana-rpc.example.com
 ```
 
 ## Check your endpoints
@@ -31,7 +30,7 @@ const receiver = process.env.TSN_RECEIVER_URL?.trim().replace(/\/+$/, "");
 const rpc = process.env.TSN_RPC_URL?.trim();
 
 if (!receiver || !rpc) {
-  throw new Error("Set TSN_RECEIVER_URL and TSN_RPC_URL for your Devnet integration");
+  throw new Error("Set TSN_RECEIVER_URL and TSN_RPC_URL for your TSN deployment");
 }
 
 const status = await getTsnNetworkStatus({
@@ -64,4 +63,4 @@ Use the reported service name to diagnose a failing endpoint. [Check endpoint he
 
 ## Build your first payment
 
-If the recipient needs an identifier, [create a TIN](/developers/create-tin) first. Then use a sender wallet with an accepted Devnet token and SOL for the deposit fee. [Accept a wallet-to-TIN payment](/sdk/payment-guide)
+If the recipient needs an identifier, [create a TIN](/developers/create-tin) first. Then use a sender wallet with an accepted token and enough SOL for the deposit fee. [Accept a wallet-to-TIN payment](/sdk/payment-guide)

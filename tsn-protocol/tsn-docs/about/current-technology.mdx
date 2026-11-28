@@ -1,16 +1,16 @@
 ---
 title: "Supported flows and networks"
 sidebarTitle: "Supported flows"
-description: "Find the TSN workflows you can integrate on Solana Devnet and the requirements for each."
+description: "Find the TSN workflows you can integrate on Solana and the requirements for each."
 ---
 
 Choose the guide for where the funds come from and what your app needs to display. Use the Receiver, Solana RPC, and accepted mint for the same deployment.
 
-## Solana Devnet
+## Solana
 
 | Use case | Guide | What you need |
 | --- | --- | --- |
-| Register a TIN to receive payments | [Create a TIN](/developers/create-tin) | A browser wallet that signs messages and a configured Devnet issuer. |
+| Register a TIN to receive payments | [Create a TIN](/developers/create-tin) | A browser wallet that signs messages and a TIN issuer configured for the deployment. |
 | Accept a token from a Solana wallet into a TIN balance | [Accept a wallet-to-TIN payment](/sdk/payment-guide) | A registered recipient, an accepted mint, the sender's wallet funds, and a deployment with credit enabled. |
 | Pay a recipient from an existing TIN balance | [Send from one TIN to another](/sdk/tin-debit) | Two registered TINs, an available sender balance in the asset, and a deployment with debit enabled. |
 | Show an owner their token balances | [Read a TIN balance](/sdk/owner-balance) | The registered owner wallet, verified owner identity context, and an RPC with sufficient finalized history. |
@@ -19,7 +19,7 @@ Check the [service endpoints](/developers/network-status) before requesting wall
 
 ## Other networks
 
-The payment guides use Solana Devnet. An external deposit route requires a configured source and destination, an accepted asset and liquidity, and checks for confirmation in both domains. The [Deposit Ingress Protocol](/layers/dip) describes those requirements and the scope of its reference integration.
+An external deposit route requires a configured source and destination, an accepted asset and liquidity, and checks for confirmation in both domains. See the requirements and reference integration in the [Deposit Ingress Protocol](/layers/dip).
 
 ## Identity and privacy
 

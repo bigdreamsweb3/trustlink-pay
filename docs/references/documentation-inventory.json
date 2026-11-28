@@ -762,8 +762,8 @@
     {
       "path": "docs/DOCUMENTATION_STATUS.md",
       "title": "TSN documentation reconstruction status and continuation record",
-      "sha256": "8b0db0747a6463e0c28dcdfc7c10ea1b78707dc1802b8f186559f7a19ac64830",
-      "lines": 487,
+      "sha256": "aad47c4754954f235312520bd4c634ce2bc0bb865e2b066f7f7fdf7d8f09c81d",
+      "lines": 489,
       "status": "CURRENT",
       "reason": "Records the full TSN product vision, source retirement, bounded verification and outstanding publication/fixture limits; not a claim of completed production capabilities.",
       "evidence": [
@@ -4221,7 +4221,7 @@
     {
       "path": "tsn-protocol/README.md",
       "title": "Transfer Settlement Network",
-      "sha256": "0acccc4340f12d28bc910d23cd5014432d5360ec2237cff14e398406fb83787e",
+      "sha256": "92bb70322141f83182eb0750a571af741c382dcc92d126d0423baa55adb05aec",
       "lines": 188,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -4250,7 +4250,7 @@
         },
         {
           "line": 153,
-          "text": "The experimental replacement has pinned witness/prover adapters, isolated real credit/epoch proof tests and native verification. [November 7 evidence](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261107-private-credit-epoch.md) preserves the earlier offline checks and activation gaps. [November 16 Devne"
+          "text": "The experimental replacement has pinned witness/prover adapters, isolated real credit/epoch proof tests and native verification. [November 7 evidence](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261107-private-credit-epoch.md) preserves the earlier offline checks and activation gaps. The [November 16 t"
         },
         {
           "line": 171,
@@ -5804,7 +5804,7 @@
     {
       "path": "tsn-protocol/tsn-docs/README.md",
       "title": "TSN developer handbook",
-      "sha256": "032c06cf6fac4f998479793c030d45eb7c286eb1e925e4b6bdf31d9ccc32390a",
+      "sha256": "3c44dd7cecca7869ac494f96d866650cf3016e239b5c6c5b92c1751749f68734",
       "lines": 14,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -5853,7 +5853,7 @@
     {
       "path": "tsn-protocol/tsn-docs/about/current-technology.mdx",
       "title": "Supported flows and networks",
-      "sha256": "d9894d9a970ed526e3807ffe676d49fdb350fab35c4f1592ecb7720a86c71a56",
+      "sha256": "27ea61d46c1a02c10d1caee5781a44692b8289f8cf88ff63234b6011dacd3b01",
       "lines": 28,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -5872,8 +5872,8 @@
     {
       "path": "tsn-protocol/tsn-docs/about/engineering-principles.mdx",
       "title": "TrustLink Labs Design Principles",
-      "sha256": "bb066a4926f13751a1c5136c02678dc69f6788cad64d27860964c95a1ca7b9d7",
-      "lines": 21,
+      "sha256": "decc630987caf069e2f0e8447df75710014f13edd9e699dbef221c0a8c2c6f6a",
+      "lines": 23,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled private credit and complete aggregate epoch accounting, reviewed November 7. Offline checks remain separate from unverified SBF, matching activation, live flow and full privacy.",
       "evidence": [
@@ -5888,15 +5888,15 @@
         },
         {
           "line": 21,
-          "text": "Experimental native credit uses a private-secret nullifier and fresh blinded amount commitment, with no individual reserve-liability change. TCAP publishes complete 2–64-credit epoch totals after GPRU proof verification. The [November 16 Devnet record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116"
+          "text": "Experimental native credit uses a private-secret nullifier and fresh blinded amount commitment, with no individual reserve-liability change. TCAP publishes complete 2–64-credit epoch totals after GPRU proof verification. The November 16 test deployment confirmed two credits and their epoch accounting. Offline proofs and owner-history recovery have "
         }
       ]
     },
     {
       "path": "tsn-protocol/tsn-docs/about/trustlink-labs.mdx",
       "title": "About TrustLink Labs",
-      "sha256": "25cc1b7aba5716febca37c36b602ce2893737afd49ee4fb489936fc8c1d1318a",
-      "lines": 28,
+      "sha256": "c9366471b9e42d1f1f67eebe068007c1636c505696c5e5633f29f7c9e5b79501",
+      "lines": 30,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -5912,14 +5912,14 @@
       "statusStatements": [
         {
           "line": 9,
-          "text": "The protocol separates transfer identity, private-state verification and asset governance: TIP manages TINs, GPRU verifies private state and TCAP governs accepted assets and native credit-epoch accounting. Experimental native credit uses blinded amount commitments and secret-derived nullifiers, while complete epochs publish aggregate totals. The [N"
+          "text": "TIP manages TINs, GPRU verifies private state, and TCAP governs accepted assets and native credit-epoch accounting. Experimental native credit uses blinded amount commitments and secret-derived nullifiers. Complete epochs publish aggregate totals. The November 16 test deployment confirmed two credits and their epoch accounting. [November 16 test re"
         }
       ]
     },
     {
       "path": "tsn-protocol/tsn-docs/about/what-were-building.mdx",
       "title": "What TrustLink Labs Builds",
-      "sha256": "e92ba7d7f22bf89a6cc3ea6ff522d4e758e0944926d8c73fc8c3d1805b1d3dfc",
+      "sha256": "438851164e7a1d9a692db55cb6974465cc17620952d94f575d391152e3a21779",
       "lines": 15,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -5935,12 +5935,8 @@
       ],
       "statusStatements": [
         {
-          "line": 7,
-          "text": "TrustLink Labs is building **TSN**, hybrid infrastructure organized around a decentralized settlement protocol for the **Internet of Value**. TSN combines off-chain coordination and verification with on-chain authorization and asset settlement. [Solana](/overview/solana-integration) is the current experimental implementation; [Base, Arbitrum and Po"
-        },
-        {
-          "line": 13,
-          "text": "The design goal is to keep identity, private-state verification, and asset governance in distinct roles. GPRU's proof is intended to show that a hidden state is current and that a proposed change follows from it; TCAP remains the authority over funds and applies authorized changes atomically."
+          "line": 11,
+          "text": "TrustLink Labs is building TSN as infrastructure for the **Internet of Value**. [Solana](/about/current-technology#solana) is the current experimental implementation. [Base, Arbitrum and Polygon](/about/current-technology#other-networks) are planned lower-fee destinations whose routes need implementation and verification before availability is anno"
         }
       ]
     },
@@ -6071,7 +6067,7 @@
     {
       "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/authorization-identity-commitments.mdx",
       "title": "authorization/identity-commitments API",
-      "sha256": "455ac56171f4497b86321ef1c955de055bf5418b538bdec031180e734c505f99",
+      "sha256": "5a67d4df7c8ea3b1162add88a17ccff7150cfc1e154dedb06ea03af61405ee2a",
       "lines": 115,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -6903,7 +6899,7 @@
     {
       "path": "tsn-protocol/tsn-docs/developers/confidential-settlement.mdx",
       "title": "Confidential Settlement and State Protection",
-      "sha256": "944e793a7a966d639c54aa23b72cf05fa773aa4608aa65184d5148f447e874f6",
+      "sha256": "18ea579cddb75d04b0ab4cdd119735fc2bb4466e72cc135aaf2ad66a4720c602",
       "lines": 30,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled private credit and complete aggregate epoch accounting, reviewed November 7. Offline checks remain separate from unverified SBF, matching activation, live flow and full privacy.",
@@ -6925,9 +6921,9 @@
     },
     {
       "path": "tsn-protocol/tsn-docs/developers/getting-started.mdx",
-      "title": "Connect to TSN",
-      "sha256": "38cd50953e09e378f06efb25469fb666cb3e5dab05268d984e318d9a045e8b69",
-      "lines": 67,
+      "title": "Check TSN network status",
+      "sha256": "7ff75dbc808bbb8ee8e61ef46693fa1ec6a31e5cb18e45ead509e18bb9280c54",
+      "lines": 66,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -6942,7 +6938,7 @@
     {
       "path": "tsn-protocol/tsn-docs/developers/groth16-hidden-head.mdx",
       "title": "How GPRU Proofs Guard User State",
-      "sha256": "0e5a5aaadb0c7af9c796629a6de2f63017006cb853673b7751f1ae2274d5cbf0",
+      "sha256": "9b649aba5a6f22e04a548abd9ae8049cc53a598e55fa80fbc2768045ba0d41fb",
       "lines": 30,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -6965,10 +6961,6 @@
         {
           "line": 22,
           "text": "The current [TIN-Debit contract](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/contracts/tin-debit-v1.json) uses 26 public inputs, two compact encrypted owner Memos and a separate verifier. Sender approval/opening is sufficient; the recipient remains offline. Circuit domains and runtime input order are aligned, and Node/Rece"
-        },
-        {
-          "line": 28,
-          "text": "Each complete transfer Memo is hashed into the proof's sender or recipient successor head. The circuit does not prove encryption correctness or record decryptability. Later owner recovery checks the exact Memo hash, explicit debit/credit leg, private amount commitment and successor portfolio/point against an independently verified twenty-input stat"
         }
       ]
     },
@@ -6994,7 +6986,7 @@
     {
       "path": "tsn-protocol/tsn-docs/developers/payment-intent-lifecycle.mdx",
       "title": "Track a wallet-to-TIN payment",
-      "sha256": "a1e3556b27e718f8cc13dac17a32adc70a22fbfd38ea79368ecac79ef93fb815",
+      "sha256": "370bfa50c257f356d77f5b3becf4b8d3a0a75e0bdbeb7223821fdbd616bfc815",
       "lines": 64,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled private credit and complete aggregate epoch accounting, reviewed November 7. Offline checks remain separate from unverified SBF, matching activation, live flow and full privacy.",
@@ -7040,9 +7032,9 @@
     },
     {
       "path": "tsn-protocol/tsn-docs/get-started/faq.mdx",
-      "title": "TSN FAQ",
-      "sha256": "1f869ff8f05aee2f7b88c3522c853632d0c8eabdf9362577bf154b61493cea03",
-      "lines": 44,
+      "title": "Integration FAQ",
+      "sha256": "259d0f5fd31399e0a3aeb7ae67ba8ce6b2b6ee19d22658056b1a48be1d571b38",
+      "lines": 25,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -7055,20 +7047,7 @@
         "tsn-protocol/services/tsn-node/app/networking/cross_chain/verify_destination_route.py",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts"
       ],
-      "statusStatements": [
-        {
-          "line": 16,
-          "text": "GPRU guards the integrity and privacy of the user's private state presented to TCAP for a balance-changing action. Its proof is intended to establish that the hidden state is current and that the proposed transition follows from it. TCAP governs the funds and applies valid authorized changes atomically."
-        },
-        {
-          "line": 40,
-          "text": "TSN is developing its experimental first release, and TSN XP is its reference application. This handbook does not announce an app-store download, production hosted payment service or free-trial offer. Developers can inspect [the SDK](/sdk/getting-started) and [current capabilities](/about/current-technology); an experimental application demonstrati"
-        },
-        {
-          "line": 44,
-          "text": "Base, Arbitrum and Polygon are planned lower-fee destinations, with Ethereum mainnet outside the current integration scope. Their naming does not announce an operational route or fee-free settlement; [the roadmap](/overview/cross-network-roadmap) explains the missing implementation and evidence. TIN display names are currently owner-provided, while"
-        }
-      ]
+      "statusStatements": []
     },
     {
       "path": "tsn-protocol/tsn-docs/glossary/index.mdx",
@@ -7107,7 +7086,7 @@
     {
       "path": "tsn-protocol/tsn-docs/layers/gpru.mdx",
       "title": "GPRU: Guarding Private User State",
-      "sha256": "8a7eb614db955c440957e508d2e2b2beba72d2b0b6238dca7f5c1f71ddeec97d",
+      "sha256": "4165ee0cdba5ac9dde885d53d3c4a3e3770995261fb80d13ff1c5b4de8905fdb",
       "lines": 24,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -7136,7 +7115,7 @@
     {
       "path": "tsn-protocol/tsn-docs/layers/tcap.mdx",
       "title": "TCAP: Asset and Settlement Authority",
-      "sha256": "cfc6105acaaf2ed7d2cffbda8e00b930da5e7aabbe982d299f64b33757a23a0c",
+      "sha256": "99e8217132f5ded37dc1a8a602168b898052fd9315f236c8330d8361c7668055",
       "lines": 51,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -7195,7 +7174,7 @@
     {
       "path": "tsn-protocol/tsn-docs/layers/tsnp.mdx",
       "title": "TSNP: Transfer Settlement Network Protocol",
-      "sha256": "59f6d4cda660fca5ae71aaebc40737bb6e36cee4a55b0b681bbc69194b2d0da0",
+      "sha256": "84d58a2ab3217bc7d0a29ca83db20ca91c7adb374e00453817aa79af1d704f30",
       "lines": 17,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -7240,7 +7219,7 @@
     {
       "path": "tsn-protocol/tsn-docs/operators/tsn-cranker.mdx",
       "title": "Cranker Role in TSN",
-      "sha256": "f2e4b992afc46c174f77ac4a27b820141c41d31d77aeb5cb85cc4ddf38e849e3",
+      "sha256": "4a7b8d2b7e41368510bb5f81f5100f0ddca4c6f92ba7e13315b7bc1954a4b3b5",
       "lines": 55,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -7268,7 +7247,7 @@
     {
       "path": "tsn-protocol/tsn-docs/operators/tsn-node.mdx",
       "title": "TSN Node Role",
-      "sha256": "21d55eedebe47844fa92717dc1ff61f1253c3e4b4f71b3a76c22ace9141569b0",
+      "sha256": "0c0fa3d5a6bb5526dcd4a72f5fe7ed30ee6a97cba0c098417520c0eb40deb202",
       "lines": 61,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -7335,9 +7314,9 @@
     },
     {
       "path": "tsn-protocol/tsn-docs/overview/introduction.mdx",
-      "title": "TSN developer docs",
-      "sha256": "5b9c07c05a51464df3fa9f8f445dfcdf660f775f82882b6cfa82e00ea7db13da",
-      "lines": 41,
+      "title": "Build confidential payments with TSN",
+      "sha256": "3a52a3f9dc41b84e71e35dff803f19e36891b082b6a293897c7b37ece9e1156d",
+      "lines": 46,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -7399,8 +7378,8 @@
     {
       "path": "tsn-protocol/tsn-docs/sdk/getting-started.mdx",
       "title": "Install the TSN SDK",
-      "sha256": "ab119ec25f7c65393ae1c873c0b3bcdc5d9eb02351d62d8b071382a421b328d0",
-      "lines": 37,
+      "sha256": "1e71cc39f8c9a7a614c8d4c3b153412dfbe7f30ca1c30b20557817eb8b6284fc",
+      "lines": 36,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -7431,7 +7410,7 @@
     {
       "path": "tsn-protocol/tsn-docs/sdk/integrations.mdx",
       "title": "Add TSN to a merchant checkout",
-      "sha256": "8bb0f77681a3dc347820264b3ea606882b43f847d83daf1f965835fe72ed0111",
+      "sha256": "f44bdb1f28861754a3febbe890b387eb670a12cf87f392beea956f8f479e92eb",
       "lines": 22,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -7450,7 +7429,7 @@
     {
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
       "title": "Accept a wallet-to-TIN payment",
-      "sha256": "5fef88ba71196c898c4719e9a4269404e7a4d139639661b0f3fdd3a9a56488be",
+      "sha256": "2fb64a9f415cd22d2b89b335936c2f0b50c0ba57ba6310bf0c9f00376685d39b",
       "lines": 130,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -7511,7 +7490,7 @@
     {
       "path": "tsn-protocol/tsn-docs/security/invariants.mdx",
       "title": "TSN Security Principles",
-      "sha256": "cf49f876882e325664f8b113356f6d064e5187fac0948125072bd55fd02a4120",
+      "sha256": "bb1ce55bce1014d4802f90fb81d44de7c735e94bf0437d7bbfb7f560b1340e1a",
       "lines": 20,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled private credit and complete aggregate epoch accounting, reviewed November 7. Offline checks remain separate from unverified SBF, matching activation, live flow and full privacy.",
@@ -7527,14 +7506,14 @@
         },
         {
           "line": 18,
-          "text": "Local real-proof and native checks support the experimental private-credit contract. The [November 16 Devnet record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md) separately establishes two confirmed private credits and their complete epoch accounting. Credit carries a bli"
+          "text": "Local real-proof and native checks support the experimental private-credit contract. The [November 16 credit record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md) separately establishes two confirmed private credits and their complete epoch accounting. Credit carries a bli"
         }
       ]
     },
     {
       "path": "tsn-protocol/tsn-docs/security/operator-boundaries.mdx",
       "title": "Service and Protocol Boundaries",
-      "sha256": "438d798b17a2bc072e77fe769804cbafeb5e6a6a62f263cf8397e7bad98e8ada",
+      "sha256": "4588a93554f9667b948813c8891a2f9c5b47816df371521ff03947fbee369b08",
       "lines": 11,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled private credit and complete aggregate epoch accounting, reviewed November 7. Offline checks remain separate from unverified SBF, matching activation, live flow and full privacy.",
@@ -7553,7 +7532,7 @@
     {
       "path": "tsn-protocol/tsn-docs/security/replay-protection.mdx",
       "title": "Replay Protection",
-      "sha256": "1b2383c623210d860492b407e5f4d0ac6e28eeb398abd180b7838c90dea9dd0e",
+      "sha256": "0068ec1a2c7e32b92353cfcd577592a12ac7d01e34ec146c43df0476b63fb45b",
       "lines": 12,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -7567,7 +7546,7 @@
     {
       "path": "tsn-protocol/tsn-docs/security/threat-model.mdx",
       "title": "TSN Privacy and Security Boundaries",
-      "sha256": "26d0d1a39efca43cc5ecee9a9aa44e1bb6c04feeba18e5a460b4469ca02e30dc",
+      "sha256": "84f5086267216a5ae9ad6610cf20456efddc87a7cd9ed9d353598173e3ed7ca7",
       "lines": 53,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -7592,7 +7571,7 @@
     {
       "path": "tsn-protocol/tsn-docs/testing/verification.mdx",
       "title": "Test an integration and interpret evidence",
-      "sha256": "1dd439cfee2ef6c09fc7cc28bf7bf46b6e2c357119f64fc90055e970c5c06b8b",
+      "sha256": "5c9730c295bd94ab3435d58c7a57e2bd8eac06939cf40f0cfbe3558d8ca10525",
       "lines": 40,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -7611,7 +7590,7 @@
     {
       "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
       "title": "Create a TIN",
-      "sha256": "7972a1fd7a7d545bf052ea96b3181969ddf7b897be7172f0efb882b0aca770d4",
+      "sha256": "e2321e58dd55ee2f84cb4657760041db10a5603c55861cecb52a07a29422712c",
       "lines": 77,
       "status": "CURRENT",
       "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
@@ -7621,6 +7600,16 @@
         "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
         "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
       ],
+      "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/tsn-docs/sdk/tin-debit.mdx",
+      "title": "Send from one TIN to another",
+      "sha256": "944077539dc3b838febfff4adc87e8fb11cec19ece48d531fd9d428355bdbf58",
+      "lines": 42,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
       "statusStatements": []
     }
   ]

@@ -1,7 +1,7 @@
 import { bytesToHex } from "@noble/hashes/utils";
 import nacl from "tweetnacl";
 import { PublicKey } from "@solana/web3.js";
-import { buildTinDebitPreparationMessage, parseTokenAmountToBaseUnits } from "./canonical-message.js";
+import { buildTinDebitPreparationMessage, parseTokenAmountToBaseUnits, type VerifiedRecipientCredential } from "./canonical-message.js";
 import { withTinOwnerDebitOpeningV1, type LoadTinOwnerBalanceV1Params } from "./tin-owner-balance.js";
 import { deriveGpruTinDebitCommitmentsV1, buildTinDebitApprovalMessageV1, signTinDebitOpeningV1,
   GPRU_TIN_DEBIT_FIELD_V1 } from "./gpru/tin-debit-opening.js";
@@ -12,6 +12,9 @@ export type TinDebitResultV1 = { workId: string; status: string; stateVersion: n
 export type TinDebitRetryStateV1 = { intent?: string; requestJson?: string; workId?: string; inFlight?: boolean };
 export type SendTinDebitV1Params = LoadTinOwnerBalanceV1Params & {
   recipientTin: string;
+  recipientDisplayName: string;
+  recipientDisplayNameSource: "owner-provided" | "not provided";
+  recipientVerifiedCredentials: readonly VerifiedRecipientCredential[];
   tokenMintAddress: string;
   amount: string;
   debitClient: TinDebitClientV1;
@@ -45,6 +48,8 @@ export async function sendTinDebitV1(params: SendTinDebitV1Params): Promise<TinD
     const expiresAt = String(Math.floor(Date.now() / 1000) + 240);
     const prepareMessage = new TextEncoder().encode(buildTinDebitPreparationMessage({
       senderTin: params.tin, recipientTin: params.recipientTin,
+      recipientDisplayName: params.recipientDisplayName, recipientDisplayNameSource: params.recipientDisplayNameSource,
+      recipientVerifiedCredentials: params.recipientVerifiedCredentials,
       tokenMintAddress: params.tokenMintAddress, expiresAt,
     }));
     let prepareSignature: Uint8Array;
@@ -55,6 +60,8 @@ export async function sendTinDebitV1(params: SendTinDebitV1Params): Promise<TinD
     } finally { prepareMessage.fill(0); }
     const ready = await params.debitClient.post("/network/tin-debit/prepare", {
       senderTin: params.tin, recipientTin: params.recipientTin, tokenMintAddress: params.tokenMintAddress,
+      recipientDisplayName: params.recipientDisplayName.trim(), recipientDisplayNameSource: params.recipientDisplayName.trim() ? "owner-provided" : "not provided",
+      recipientVerifiedCredentials: params.recipientVerifiedCredentials,
       ownerPublicKey: bytesToHex(new PublicKey(walletAddress).toBytes()), signature: bytesToHex(prepareSignature), expiresAt,
     }) as { tokenId: number; decimals: number; senderRouteKeyCommitment: string; recipientRouteKeyCommitment: string;
       oldGlobalRoot: string; tipRouteRoot: string; rootSequence: string; deploymentCommitment: string;

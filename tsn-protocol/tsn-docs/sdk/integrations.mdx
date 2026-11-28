@@ -1,32 +1,22 @@
 ---
-title: "Integration responsibilities"
-description: "Merchant, payment provider, Node, Cranker and advanced integration boundaries."
+title: "Add TSN to a merchant checkout"
+sidebarTitle: "Merchant checkout"
+description: "Connect a wallet-to-TIN payment to an order and fulfill it after the TIN credit settles."
 ---
 
-The SDK exports several integration surfaces, but exported code is not evidence of a deployed route or production service. Choose the workflow that the application can actually authorize and verify.
+Let a customer pay from a Solana wallet to your merchant TIN. Your checkout keeps the order and payment work linked so a page refresh or lost reply does not create a second deposit.
 
-## Merchant applications
+## Merchant checkout
 
-A merchant app presents a resolved recipient identity, accepted token, amount, fee and expiry; obtains the sender wallet's message and deposit approvals; submits the canonical request; and reconciles funding/settlement signatures. Keep the merchant order ID separate from settlement proof. The [payment guide](/sdk/payment-guide) provides typed preparation helpers; application UX, wallet callbacks and reconciliation storage remain application responsibilities.
+1. **Show the recipient and price.** Resolve your merchant TIN on a trusted backend. Show the TIN, owner-provided display name, accepted token, order amount, and fee before requesting approval. Use the [recipient guide](/developers/private-tin-issuance) for lookup.
+2. **Collect and store the approval.** Keep an application order ID and a stable TSN payment ID. Follow [Accept a wallet-to-TIN payment](/sdk/payment-guide) to preserve the approved intent, then store the funding work ID returned by TSN. Protect the private note and signed material.
+3. **Offer a separate funding action.** Ask for the exact deposit signature after TSN reports `FUNDING_READY`. Use the same work ID to attach the signed deposit.
+4. **Fulfill after settlement.** Check the funding and settlement signatures on the configured Solana cluster before marking the order paid. Make fulfillment idempotent for the order ID, including when a status poll repeats. See [Track a payment](/developers/payment-intent-lifecycle).
 
-## Payment service providers
+## Handle a customer returning to checkout
 
-A provider protects trusted identity lookup material and service credentials, selects a consistent cluster/RPC context, implements bounded transport timeouts and reconciles idempotent work. Display identity is not legal verification, and storing a payment status does not create settlement finality. Providers must not treat Node verification as permission to alter the sender's approved amount, recipient or deposit bytes.
+Resume from the original work ID. If funding confirmed and settlement is still pending, show that the deposit was received and keep polling the existing settlement. After a timeout or uncertain submission, look up the original result before requesting another deposit. Follow [safe retries](/developers/replay-and-retries).
 
-## Node integrations
+## Connect the application
 
-The inspected Node service performs work verification and proof preparation behind authenticated Receiver leases. An integrator must implement the exact execution projection/attestation contract, protected keys, current chain checks and proof/witness bindings. Node authorization remains an explicit trusted boundary; no permissionless consensus Node API is established by this handbook. Use the [Node role guide](/operators/tsn-node) and internal implementation record.
-
-## Cranker integrations
-
-The daemon and separate Cranker SDK implement worker registration, wallet session authorization, leased execution and reports. A worker verifies the Node attestation and submits the permitted transaction using the correct signers. It cannot replace owner approval. [Cranker responsibilities](/operators/tsn-cranker) link the operational contracts and current setup runbook.
-
-## Advanced and cross-chain integrations
-
-Device/session/recovery/private-view exports and GPRU record helpers support specific privacy/owner-access tasks; some require a configured provider or complete external history. Lit components and Lit Protocol threshold actions have distinct roles. [The API catalog](/sdk/api-reference) exposes their real signatures without promising all providers are live.
-
-Cross-chain, exit and liquidity APIs require route-specific contracts, authorization, accepted assets, liquidity proofs and source/destination confirmations. The current native-credit tutorial does not establish confidential debit/exit or arbitrary EVM delivery end to end. Base, Arbitrum and Polygon are planned lower-fee destinations, with Ethereum mainnet outside the present scope; follow [the cross-network roadmap](/overview/cross-network-roadmap) and preserve source and destination transaction evidence separately.
-
-## Hosted application transport
-
-Use the configured Receiver URL plus `/node` as `TsnHttpClient` base when the verifier runs locally. Node initiates outbound claims and existing owner checks remain in its handlers. Do not expose Node service credentials to the browser. Pending relay retries reuse exact request identity; uncertain operations require reconciliation before replacement.
+Point the public Node client at your Receiver URL plus `/node`. Keep service credentials and recipient lookup secrets on the backend. Configure request timeouts and keep the Receiver and RPC on the same Solana cluster. The [service API reference](/api-reference/services) covers request identity and status fields. For service responsibilities, see [Node](/operators/tsn-node) and [Cranker](/operators/tsn-cranker).

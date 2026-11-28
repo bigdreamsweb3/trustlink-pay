@@ -8,6 +8,8 @@ The runtime starts two event-driven workers. The signed worker claims only `AUTH
 
 [claim_receiver_work](claim_receiver_work.py) accepts explicit Receiver/request/verification ports, client and headers, plus `funding_phase` (`AUTHORIZATION`, `SIGNED_DEPOSIT` or `None`). Phase requests restrict supported kinds to funding; the nonfunding request excludes `AUTHORIZED_FUNDING`, so signed work cannot be consumed by the slower worker. It returns whether work was processed. Invalid phases fail before HTTP; Receiver rechecks persisted phase atomically. Claim, verification and decision-report durations are logged with bounded identifiers. `tests/test_funding_queue.py` covers ordinary fairness, phase separation, draining, idle wakes, failures, cancellation and funding arriving during blocked ordinary work.
 
+The signed-deposit worker starts exact-wire verification on its Receiver claim when the work and lease IDs, owner and version agree and the lease has more than 25 seconds remaining with default settings. This leaves time for the existing 15-second heartbeat interval and 10-second renewal request. Other work and claims without that headroom still renew immediately. Receiver checks the active owner, version and lease expiry when accepting a decision. The receiver lease renewal suite covers both paths and verifies that the scheduled heartbeat retains the same generation.
+
 ## Public components
 
 - [_renew_receiver_node_lease](renew_receiver_node_lease.py): Renew receiver node lease. See the named validation/return operations in its dedicated implementation.

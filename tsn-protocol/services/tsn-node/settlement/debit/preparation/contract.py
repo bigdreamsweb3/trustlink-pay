@@ -1,5 +1,6 @@
 """Canonical private preparation constants and cryptographic scalar pins."""
 from security.cryptography.gpru_contract import BABYJUB_SUBORDER
+import hashlib
 
 MAX_U64 = (1 << 64) - 1
 MAX_BALANCE = (1 << 128) - 1
@@ -8,7 +9,7 @@ VALUE_DOMAIN = int.from_bytes(b"TSN_TIN_DEBIT_VALUE_V1", "big")
 NULLIFIER_DOMAIN = int.from_bytes(b"TSN_TIN_DEBIT_NULLIFIER_V1", "big")
 AUTH_DOMAIN = int.from_bytes(b"TSN_TIN_DEBIT_AUTH_V1", "big")
 CONTEXT_DOMAIN = int.from_bytes(b"TSN_TIN_DEBIT_CONTEXT_V1", "big")
-SIGNATURE_DOMAIN = b"TSN_TIN_DEBIT_APPROVAL_V1\0"
+CANONICAL_DOMAIN_DISPLAY = "..." + hashlib.sha256(b"trustlink-pay:tsn:canonical-signing:v1").hexdigest()[-8:]
 PUBLIC_FIELDS = (
     "oldGlobalRoot", "newGlobalRoot", "tipRouteRoot", "rootSequence",
     "deploymentCommitment", "assetId", "validAfterSlot", "expiresAtSlot",
@@ -20,7 +21,6 @@ RESERVE_CATEGORIES = (
     "pendingLiabilities", "settledConfidentialLiabilities",
     "authorizedWithdrawalLiabilities", "reservedRefundLiabilities", "transferPending",
 )
-OPENING_DOMAIN = b"TSN_TIN_DEBIT_OPENING_V1\0"
 OPENING_FIELDS = (
     "leg", "authorizationCommitment",
     "routeKeyCommitment", "tokenId", "sequence", "previousMemoCommitment", "balance", "blinding",

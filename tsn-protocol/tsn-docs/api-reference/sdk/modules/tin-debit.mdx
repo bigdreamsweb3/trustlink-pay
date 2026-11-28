@@ -11,7 +11,7 @@ This reference is generated from the checked-out TypeScript exports. Types and s
 
 Approve a private sender debit and recipient credit with local owner recovery.
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tin-debit`. [Implementation, line 23](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-debit.ts#L23).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tin-debit`. [Implementation, line 26](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-debit.ts#L26).
 
 ```ts
 sendTinDebitV1(params: SendTinDebitV1Params): Promise<TinDebitResultV1>
@@ -39,6 +39,9 @@ Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tin-debit`. [Implementat
 ```ts
 export type SendTinDebitV1Params = LoadTinOwnerBalanceV1Params & {
   recipientTin: string;
+  recipientDisplayName: string;
+  recipientDisplayNameSource: "owner-provided" | "not provided";
+  recipientVerifiedCredentials: readonly VerifiedRecipientCredential[];
   tokenMintAddress: string;
   amount: string;
   debitClient: TinDebitClientV1;

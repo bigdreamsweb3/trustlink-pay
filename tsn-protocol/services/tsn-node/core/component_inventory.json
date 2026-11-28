@@ -2982,14 +2982,14 @@
       "functions": [
         {
           "name": "post_complete_funding",
-          "line": 28,
+          "line": 40,
           "async": true,
           "verification": {
             "status": "DIRECT_TEST_CALL_SOURCE_REFERENCES",
             "testReferences": [
               {
                 "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-                "line": 5,
+                "line": 6,
                 "kind": "symbol-import",
                 "expression": "api.handlers.post_complete_funding.post_complete_funding",
                 "newComponentTest": {
@@ -2999,7 +2999,7 @@
               },
               {
                 "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-                "line": 17,
+                "line": 23,
                 "kind": "direct-call",
                 "expression": "post_complete_funding",
                 "newComponentTest": {
@@ -3009,7 +3009,7 @@
               },
               {
                 "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-                "line": 21,
+                "line": 32,
                 "kind": "direct-call",
                 "expression": "post_complete_funding",
                 "newComponentTest": {
@@ -3019,7 +3019,7 @@
               },
               {
                 "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-                "line": 24,
+                "line": 39,
                 "kind": "direct-call",
                 "expression": "post_complete_funding",
                 "newComponentTest": {
@@ -3029,7 +3029,57 @@
               },
               {
                 "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-                "line": 26,
+                "line": 44,
+                "kind": "direct-call",
+                "expression": "post_complete_funding",
+                "newComponentTest": {
+                  "component": "cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                  "provenance": "Post-extraction source; current AST reference, no original test hash or historical line."
+                }
+              },
+              {
+                "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                "line": 49,
+                "kind": "direct-call",
+                "expression": "post_complete_funding",
+                "newComponentTest": {
+                  "component": "cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                  "provenance": "Post-extraction source; current AST reference, no original test hash or historical line."
+                }
+              },
+              {
+                "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                "line": 57,
+                "kind": "direct-call",
+                "expression": "post_complete_funding",
+                "newComponentTest": {
+                  "component": "cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                  "provenance": "Post-extraction source; current AST reference, no original test hash or historical line."
+                }
+              },
+              {
+                "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                "line": 61,
+                "kind": "direct-call",
+                "expression": "post_complete_funding",
+                "newComponentTest": {
+                  "component": "cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                  "provenance": "Post-extraction source; current AST reference, no original test hash or historical line."
+                }
+              },
+              {
+                "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                "line": 73,
+                "kind": "direct-call",
+                "expression": "post_complete_funding",
+                "newComponentTest": {
+                  "component": "cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                  "provenance": "Post-extraction source; current AST reference, no original test hash or historical line."
+                }
+              },
+              {
+                "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
+                "line": 77,
                 "kind": "direct-call",
                 "expression": "post_complete_funding",
                 "newComponentTest": {
@@ -3048,6 +3098,30 @@
         {
           "module": "__future__",
           "symbol": "annotations",
+          "alias": null,
+          "localFile": null,
+          "localImport": false,
+          "relativeImport": false
+        },
+        {
+          "module": "asyncio",
+          "symbol": "Event",
+          "alias": null,
+          "localFile": null,
+          "localImport": false,
+          "relativeImport": false
+        },
+        {
+          "module": "logging",
+          "symbol": "Logger",
+          "alias": null,
+          "localFile": null,
+          "localImport": false,
+          "relativeImport": false
+        },
+        {
+          "module": "time",
+          "symbol": "monotonic",
           "alias": null,
           "localFile": null,
           "localImport": false,
@@ -3098,6 +3172,22 @@
           "symbol": "CompleteFundingRequest",
           "alias": null,
           "localFile": "core/schemas/complete_funding_request.py",
+          "localImport": true,
+          "relativeImport": false
+        },
+        {
+          "module": "networking.solana.funding_blockhash_height",
+          "symbol": "funding_blockhash_height",
+          "alias": null,
+          "localFile": "networking/solana/funding_blockhash_height.py",
+          "localImport": true,
+          "relativeImport": false
+        },
+        {
+          "module": "networking.solana.funding_blockhash_issuance",
+          "symbol": "FUNDING_BLOCKHASH_READ_TIMEOUT_SECONDS",
+          "alias": null,
+          "localFile": "networking/solana/funding_blockhash_issuance.py",
           "localImport": true,
           "relativeImport": false
         },
@@ -25694,7 +25784,7 @@
       "functions": [
         {
           "name": "_process_receiver_work_with_lease",
-          "line": 21,
+          "line": 24,
           "async": true,
           "verification": {
             "status": "FULL_SUITE_ONLY_INDIVIDUAL_COVERAGE_UNMEASURED",
@@ -25719,6 +25809,30 @@
           "relativeImport": false
         },
         {
+          "module": "datetime",
+          "symbol": "datetime",
+          "alias": null,
+          "localFile": null,
+          "localImport": false,
+          "relativeImport": false
+        },
+        {
+          "module": "datetime",
+          "symbol": "timedelta",
+          "alias": null,
+          "localFile": null,
+          "localImport": false,
+          "relativeImport": false
+        },
+        {
+          "module": "datetime",
+          "symbol": "timezone",
+          "alias": null,
+          "localFile": null,
+          "localImport": false,
+          "relativeImport": false
+        },
+        {
           "module": "functools",
           "symbol": "partial",
           "alias": null,
@@ -25731,6 +25845,14 @@
           "symbol": "process_receiver_work_with_lease_keep_lease",
           "alias": null,
           "localFile": "core/worker/process_receiver_work_with_lease_keep_lease.py",
+          "localImport": true,
+          "relativeImport": true
+        },
+        {
+          "module": "core.worker.renew_receiver_node_lease",
+          "symbol": "RECEIVER_NODE_LEASE_RENEW_TIMEOUT",
+          "alias": null,
+          "localFile": "core/worker/renew_receiver_node_lease.py",
           "localImport": true,
           "relativeImport": true
         },
@@ -26125,7 +26247,7 @@
       "functions": [
         {
           "name": "_renew_receiver_node_lease",
-          "line": 19,
+          "line": 21,
           "async": true,
           "verification": {
             "status": "FULL_SUITE_ONLY_INDIVIDUAL_COVERAGE_UNMEASURED",
@@ -26215,7 +26337,8 @@
         }
       ],
       "importedBy": [
-        "core/worker/__init__.py"
+        "core/worker/__init__.py",
+        "core/worker/process_receiver_work_with_lease.py"
       ],
       "verification": {
         "status": "FULL_SUITE_ONLY_INDIVIDUAL_COVERAGE_UNMEASURED",
@@ -29736,6 +29859,7 @@
       ],
       "importedBy": [
         "api/handlers/get_network_recent_blockhash.py",
+        "api/handlers/post_complete_funding.py",
         "networking/solana/__init__.py"
       ],
       "verification": {
@@ -29753,6 +29877,7 @@
       "imports": [],
       "importedBy": [
         "api/handlers/get_network_recent_blockhash.py",
+        "api/handlers/post_complete_funding.py",
         "networking/solana/funding_blockhash_height.py",
         "networking/solana/funding_blockhash_validity.py"
       ],
@@ -34236,7 +34361,7 @@
       "functions": [
         {
           "name": "prepare_debit_work",
-          "line": 34,
+          "line": 38,
           "async": true,
           "verification": {
             "status": "SCOPED_OFFLINE_CHECKS_SEE_VERIFICATION_RECORD",
@@ -34257,6 +34382,14 @@
           "symbols": []
         },
         {
+          "module": "time",
+          "symbols": []
+        },
+        {
+          "module": "logging",
+          "symbols": ["Logger"]
+        },
+        {
           "module": "pathlib",
           "symbols": [
             "Path"
@@ -34272,12 +34405,6 @@
           "module": ".preparation.prepare_sender_tin_debit",
           "symbols": [
             "prepare_sender_tin_debit"
-          ]
-        },
-        {
-          "module": ".contract",
-          "symbols": [
-            "PUBLIC_FIELDS"
           ]
         },
         {
@@ -34311,6 +34438,10 @@
           ]
         },
         {
+          "module": ".witness_strings",
+          "symbols": ["witness_strings"]
+        },
+        {
           "module": "settlement.witness._read_snapshot",
           "symbols": [
             "_read_snapshot"
@@ -34337,7 +34468,7 @@
       "functions": [
         {
           "name": "prove_debit",
-          "line": 11,
+          "line": 13,
           "async": true,
           "verification": {
             "status": "SCOPED_OFFLINE_CHECKS_SEE_VERIFICATION_RECORD",
@@ -34364,11 +34495,26 @@
           "symbols": []
         },
         {
+          "module": "time",
+          "symbols": []
+        },
+        {
+          "module": "logging",
+          "symbols": ["Logger"]
+        },
+        {
+          "module": "settlement.proving.resource_limits",
+          "symbols": ["LOCAL_PROVER_LOCK"]
+        },
+        {
+          "module": "settlement.proving.prover_node_args",
+          "symbols": ["prover_node_args"]
+        },
+        {
           "module": ".contract",
           "symbols": [
             "CIRCUIT",
-            "PUBLIC_FIELDS",
-            "PROVER_LOCK"
+            "PUBLIC_FIELDS"
           ]
         }
       ],
@@ -38033,7 +38179,7 @@
       "functions": [
         {
           "name": "decode_registry",
-          "line": 11,
+          "line": 10,
           "async": false,
           "verification": {
             "status": "FULL_SUITE_ONLY_INDIVIDUAL_COVERAGE_UNMEASURED",
@@ -38072,14 +38218,6 @@
           "symbol": "TIP",
           "alias": null,
           "localFile": "settlement/tip/tip_contract.py",
-          "localImport": true,
-          "relativeImport": false
-        },
-        {
-          "module": "settlement.witness._point",
-          "symbol": "_point",
-          "alias": null,
-          "localFile": "settlement/witness/_point.py",
           "localImport": true,
           "relativeImport": false
         },

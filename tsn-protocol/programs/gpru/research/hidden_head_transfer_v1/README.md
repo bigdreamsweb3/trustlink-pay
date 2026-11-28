@@ -52,7 +52,7 @@ This runs host tests, compiles when source/artifact hashes do not match, checks 
 Create the separate development key using an existing verified prepared Powers of Tau file of sufficient capacity:
 
 ```powershell
-node tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/tools/setup-dev.mjs --ptau C:/path/to/prepared-development.ptau
+node tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/tools/setup-dev.mjs --ptau C:/path/to/prepared-development.ptau
 npm run gpru:transfer:prove:dev
 ```
 
@@ -60,12 +60,7 @@ Replace the Ptau placeholder with an actual retained file. Invoke the setup scri
 
 For a standalone protocol checkout, run `node tools/test.mjs` here with an explicitly selected interpreter/native library. Direct `node tools/prove.mjs` takes one canonical decimal-string witness over bounded stdin and emits only a verified standard proof/public-signal object, with sanitized failures. Keep real openings out of command arguments, logs and versioned files.
 
-The offline-recipient round trip requires the current SDK build and matching corrected transfer development artifacts. From the parent workspace, run:
-
-```powershell
-npm run tsn:sdk:build
-npm run gpru:transfer:roundtrip
-```
+The archived owner round-trip script requires the matching November 23 SDK build with `dist/gpru/transfer-opening.js` and `dist/gpru/transfer-record.js`, plus the matching transfer development artifacts. The current SDK build omits those research modules. [Archived script](tools/owner-roundtrip.mjs)
 
 This exercises synthetic sender credit-history recovery, sender approval/disclosure, recipient point credit and later independent owner recovery. Recipient secret keys, openings or signatures are not supplied to the preparation step. The [current checkpoint](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261123-offline-recipient-transfer.md) records exact circuit/proof/recovery results and their runtime boundary. The tool keeps private fixture data on subprocess pipes and writes only summary results under the ignored `build/sender-only/` directory.
 

@@ -1,44 +1,25 @@
 ---
-title: "TSN FAQ"
-description: "Answers about TSN, TIP, TIN, GPRU, TCAP, settlement status, and privacy boundaries."
+title: "Integration FAQ"
+sidebarTitle: "FAQ"
+description: "Common questions about TINs, wallet approvals, settlement, and Devnet availability."
 ---
 
-## What is TSN?
+## What does the sender enter at checkout?
 
-TSN (Transfer Settlement Network) is hybrid Internet of Value infrastructure organized around a decentralized settlement protocol. TSNP is its on-chain Transfer Settlement Network Protocol; TIP, GPRU and TCAP are distinct protocol layers. Off-chain coordination and verification connect to on-chain settlement enforcement, with [current development on Solana](/overview/solana-integration).
+Ask for a ten-digit Transfer Identity Number (TIN), then show the owner-provided name, accepted token, amount, fee, and expiry. The Transfer Identity Protocol (TIP) manages the registered identity. See [Resolve a recipient TIN](/developers/private-tin-issuance).
 
-## Is TIP the same as TIN?
+## How many times does the wallet ask the sender to approve?
 
-No. TIP is the Transfer Identity Protocol. A TIN is one 10-digit Transfer Identity Number managed within TIP.
+A wallet-to-TIN payment uses two approvals. The first signs the payment details. After TSN returns `FUNDING_READY`, the second signs the Solana deposit. See [Accept a wallet-to-TIN payment](/sdk/payment-guide). A transfer from a TIN balance uses the separate [TIN-to-TIN flow](/sdk/tin-debit).
 
-## What does GPRU guard?
+## When can the merchant fulfill the order?
 
-GPRU guards the integrity and privacy of the user's private state presented to TCAP for a balance-changing action. Its proof is intended to establish that the hidden state is current and that the proposed transition follows from it. TCAP governs the funds and applies valid authorized changes atomically.
+Wait for the funding and settlement transactions to finalize successfully on the configured Solana cluster. The [tracking guide](/developers/payment-intent-lifecycle) shows which fields to read when only the deposit has confirmed.
 
-## Does a GPRU proof move funds?
+## What can the public see?
 
-No. A proof is one check in the settlement process. It does not grant custody or replace sender authorization, accepted-asset checks, or TCAP's reserve and liquidity rules.
+Solana wallet deposits and their amounts are public. The credit hides the recipient TIN and individual amount in the settlement instruction. Public timing, account and transaction metadata can still link activity. A trusted Node processes private verification inputs. See [the threat model](/security/threat-model).
 
-## Is the hidden-head proof flow available end to end?
+## Which networks can I use?
 
-The [current capability record](/about/current-technology) links finalized Devnet evidence for two native private credits and complete accounting of their shared epoch. That bounded result does not establish confidential debit/exit, owner-history completeness or public-observer action unlinkability. Check the selected network and applicable transaction result before relying on a feature.
-
-## How does privacy differ between TIN and wallet transfers?
-
-The primary privacy target is to hide TIN participation from public observers and prevent linking TCAP actions, including intended TIN-to-TIN transfers. Trusted Node access to verification routes, amounts and openings is accepted, as is public wallet funding for the mobile-money flow. Native credit omits the plaintext recipient TIN and private predecessor pointer, but public fields, timing and registration history can still support action correlation. TIP registration publicly associates registries with registration owner keys; current-source dictionary and cross-asset controls remain conditional on known-genesis or maintained-history assumptions. The two latest real credits were not matched to owners. See [the security boundary](/security/threat-model).
-
-## When is a payment complete?
-
-A request being accepted, verified, or submitted is not the same as settlement. A payment is confirmed only after the relevant Solana transaction succeeds. If funding and credit use separate transactions, check both stages.
-
-## Where are integration and operations details?
-
-Mintlify explains protocol roles and application SDK usage. Source-level design, proof setup, deployment, and service runbooks are in the [repository documentation](https://github.com/bigdreamsweb3/trustlink-pay/tree/main/docs).
-
-## App downloads and free trials
-
-TSN is developing its experimental first release, and TSN XP is its reference application. This handbook does not announce an app-store download, production hosted payment service or free-trial offer. Developers can inspect [the SDK](/sdk/getting-started) and [current capabilities](/about/current-technology); an experimental application demonstration is not a production availability claim.
-
-## Planned EVM networks and verified names
-
-Base, Arbitrum and Polygon are planned lower-fee destinations, with Ethereum mainnet outside the current integration scope. Their naming does not announce an operational route or fee-free settlement; [the roadmap](/overview/cross-network-roadmap) explains the missing implementation and evidence. TIN display names are currently owner-provided, while [issuer-backed credentials](/overview/identity-attestations) remain a proposed extension.
+The developer guides use Solana Devnet with a configured TSN integration. See [supported flows and networks](/about/current-technology).

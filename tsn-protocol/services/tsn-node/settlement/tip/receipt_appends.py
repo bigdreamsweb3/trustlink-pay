@@ -35,9 +35,13 @@ def receipt_appends(receipt: dict, signature: str, slot: int, tip_program: Pubke
         raise ValueError("TIP history receipt logs are truncated")
     if not indices:
         return []
-    transaction = receipt.get("transaction") or {}
-    if receipt.get("version", "legacy") not in ("legacy", 0) or (transaction.get("signatures") or [None])[0] != signature:
-        raise ValueError("TIP creation transaction version or signature is invalid")
+    version = receipt.get("version", "legacy")
+    if version != "legacy" and (type(version) is not int or version not in (0, 1)):
+        raise ValueError("TIP creation transaction version is unsupported")
+    transaction = receipt.get("transaction")
+    signatures = transaction.get("signatures") if isinstance(transaction, dict) else None
+    if not isinstance(signatures, list) or not signatures or signatures[0] != signature:
+        raise ValueError("TIP creation transaction signature does not match history")
     creations = []
     for instruction in (transaction.get("message") or {}).get("instructions", []):
         if instruction.get("programId") != str(tip_program):

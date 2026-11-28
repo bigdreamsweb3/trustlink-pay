@@ -1,6 +1,7 @@
 """Private sender-approved TIN-Debit ingress fields."""
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
+from typing import Any
 
 
 class TinDebitIdentityRequest(BaseModel):
@@ -11,6 +12,9 @@ class TinDebitIdentityRequest(BaseModel):
 
 
 class TinDebitPrepareRequest(TinDebitIdentityRequest):
+    recipientDisplayName: str = Field(max_length=100)
+    recipientDisplayNameSource: Literal["owner-provided", "not provided"]
+    recipientVerifiedCredentials: list[dict[str, Any]] = Field(max_length=16)
     ownerPublicKey: str = Field(pattern=r"^[0-9a-f]{64}$")
     signature: str = Field(pattern=r"^[0-9a-f]{128}$", repr=False)
     expiresAt: str = Field(pattern=r"^[1-9][0-9]{0,12}$")

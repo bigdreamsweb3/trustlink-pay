@@ -2,9 +2,17 @@
 
 GPRU (Guarded Privacy Routing Unit) derives transaction-specific routing material and verifies hidden balance-head proofs. It does not hold tokens or regulate reserve liabilities. TIP manages TIN identity and route discovery; TCAP governs accepted assets, reserve liquidity, authorization, and atomic settlement state.
 
+## Active circuits
+
+- [Hidden-head credit](circuits/hidden_head_v1/README.md) uses 13 public inputs and 14 IC points. Node invokes `circuits/hidden_head_v1/scripts/node-prove.mjs` with its base `GPRU_` artifact settings.
+- [TCAP epoch accounting](circuits/tcap_epoch_v1/main.circom) uses five public inputs and six IC points. Its adapter reads `GPRU_EPOCH_` settings.
+- [TIN debit](circuits/hidden_head_tin_debit_v1/README.md) uses 26 public inputs and 27 IC points. Its adapter reads `GPRU_TIN_DEBIT_` settings.
+
+The circuits share the tool installation in `circuits/hidden_head_v1` and keep separate proving artifacts. The [offline transfer experiment](research/hidden_head_transfer_v1/README.md) is kept under research.
+
 ## Balance proof and Memo format
 
-The hidden-head circuit commits to a single per-TIN portfolio root. That root is a nested map of TCAP token IDs to BabyJubjub Pedersen balance commitments. The Groth16 proof validates a selected token's credit, debit, or exit transition, advances the hidden TIN head, and inserts a fresh nullifier under the shared protocol root.
+The hidden-head circuit commits to a per-TIN portfolio root, a map of TCAP token IDs to BabyJubjub Pedersen balance commitments. A wallet-funded credit proves membership for the funded amount and asset, advances the hidden TIN head and consumes the funding nullifier under the shared protocol root. The separate TIN debit proof updates both payment participants' hidden heads under the debit authorization.
 
 The balance points are homomorphic commitments, not ciphertexts and not decryptable values. The Solana Memo prefix carries the successor portfolio root, selected-token point, action commitment, and a one-time encryption of the exact Pedersen blinding delta, followed by a DBrix Ledger stream. The Ledger stream contains the Secretbox-encrypted action record without a duplicate delta. Groth16 proves the published one-time ciphertext encrypts the same private delta used in the Pedersen transition; the owner decrypts the record, recovers that delta from the Memo ciphertext, and replays actions to reconstruct numeric balances.
 
@@ -12,7 +20,7 @@ This removes the previous Ristretto-ElGamal portfolio vector from the Memo contr
 
 ## Settlement status and security boundary
 
-GPRU's on-chain verifier checks the proof's twelve public inputs, the current shared TCAP root, TIP route root, proof-bound Memo prefix, and complete Memo commitment. TCAP remains responsible for accepted-token checks, confirmed funding or owner authorization, reserve/liquidity checks, and atomic root advancement.
+For wallet-to-TIN credit, GPRU verifies the 13-input proof and binds it to the TCAP and TIP roots, an authenticated funding root and the proof-bound Memo. TCAP remains responsible for accepted-token checks, funding or owner authorization, reserve and liquidity checks, and atomic root advancement.
 
 The Node's settlement builder remains fail-closed. A trusted source for the current hidden TIN head, predecessor portfolio root, and token-map witness is still required before it can create a valid proof. An owner-recovered Memo action must match the on-chain action kind, token, amount, action commitment, authorization commitment, and nullifier before it is included in reconstructed history. The owner balance-history SDK also checks its private predecessor sequence; it does not substitute for that witness source or establish RPC scan completeness. No credit, debit, or exit should be described as enabled solely because the circuit, verifier, Memo builder, or SDK helper exists.
 
@@ -37,4 +45,4 @@ npm run gpru:program:build:devnet
 npm run gpru:program:deploy:devnet
 ```
 
-This circuit change alters the proof ABI and verifying-key shape. Recompile the circuit and regenerate matching setup artifacts before initializing or using the on-chain verifier. A source build is not evidence of deployment or live settlement support.
+Use the artifact set that matches the enrolled verifier for the selected circuit. A change to the proving relation requires a matching artifact build and verifier enrollment.

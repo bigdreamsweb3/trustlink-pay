@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { createHash, createPublicKey, randomBytes, verify as verifySignature, webcrypto } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { PublicKey, Keypair } from "@solana/web3.js";
+import { build } from "esbuild";
 import nacl from "tweetnacl";
 import ts from "../../tsn-protocol/sdks/tsn-sdk/node_modules/typescript/lib/typescript.js";
 import * as sdk from "../../tsn-protocol/sdks/tsn-sdk/dist/index.js";
@@ -67,6 +69,27 @@ test("XP displays failed SDK reads as unavailable without orchestrating identity
 test("XP formats balances using integer base units beyond JavaScript's safe integer range", () => {
   const format = vm.runInNewContext(`${browserFormat}\nformatTinTokenBalance`);
   assert.equal(format({ mint: usdc, tokenId: 1, decimals: 6, balanceBaseUnits: "18446744073709551615" }), "18446744073709.551615 USDC");
+});
+
+test("XP's browser runtime decodes debit memos and rejects noncanonical encodings", async () => {
+  const sdkRoot = new URL("../../tsn-protocol/sdks/tsn-sdk/", import.meta.url);
+  const { outputFiles } = await build({ entryPoints: [fileURLToPath(new URL("src/tcap-gpru-tin-debit.ts", sdkRoot))], bundle: true,
+    platform: "browser", target: "es2022", format: "iife", globalName: "DebitSdk", write: false,
+    alias: { "@solana/zk-sdk": fileURLToPath(new URL("node_modules/@solana/zk-sdk/dist/web/index.js", sdkRoot)) } });
+  const browser = vm.createContext({ TextEncoder, TextDecoder, atob, btoa });
+  vm.runInContext(outputFiles[0].text, browser);
+  const { decodeGpruTinDebitMemoBytesV1: decode, GPRU_TIN_DEBIT_MEMO_PREFIX_V1: prefix } = browser.DebitSdk;
+  const bytes = Buffer.alloc(416, 255);
+  bytes[0] = 1;
+  bytes[1] = 0;
+  bytes[3] = 0xfb;
+  bytes[415] = 0;
+  const encoded = bytes.toString("base64url");
+  assert.match(encoded, /-/);
+  assert.match(encoded, /_/);
+  const memo = prefix + encoded;
+  assert.deepEqual(Buffer.from(decode(memo)), bytes);
+  assert.throws(() => decode(`${memo.slice(0, -1)}B`), /TIN_DEBIT_MEMO_ENCODING_INVALID/);
 });
 
 function serverHarness() {

@@ -173,6 +173,9 @@ export function isCanonicalTsnMessage(message: string) {
 export function buildTinDebitPreparationMessage(params: {
   senderTin: string;
   recipientTin: string;
+  recipientDisplayName: string;
+  recipientDisplayNameSource: "owner-provided" | "not provided";
+  recipientVerifiedCredentials: readonly VerifiedRecipientCredential[];
   tokenMintAddress: string;
   expiresAt: string;
 }) {
@@ -187,6 +190,10 @@ export function buildTinDebitPreparationMessage(params: {
   return buildMessage("TIN Balance Payment Preparation", [
     ["Sender TIN", params.senderTin],
     ["Recipient TIN", params.recipientTin],
+    ["Recipient Name", canonicalDisplayName(params.recipientDisplayName)],
+    ["Recipient Name Source", params.recipientDisplayName.trim() ? "owner-provided" : "not provided"],
+    ["Recipient Verified Credentials", params.recipientVerifiedCredentials.length
+      ? canonicalRecipientCredentials(params.recipientVerifiedCredentials) : "None attached"],
     ["Token Mint", params.tokenMintAddress],
     ["Expires", new Date(Number(params.expiresAt) * 1000)],
   ]);

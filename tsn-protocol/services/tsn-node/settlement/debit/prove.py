@@ -3,17 +3,25 @@ import asyncio
 import hashlib
 import json
 import os
+import time
+from logging import Logger
 from settlement.proving.resource_limits import LOCAL_PROVER_LOCK
 from settlement.proving.prover_node_args import prover_node_args
 from .contract import CIRCUIT, PUBLIC_FIELDS
 
 
-async def prove_debit(witness: dict, verifier: bytes, bump: int, existing_proof: dict | None = None) -> dict:
+async def prove_debit(witness: dict, verifier: bytes, bump: int, existing_proof: dict | None = None, *,
+                      timing_logger: Logger | None = None, work_id: str = "") -> dict:
     required = ("GPRU_TIN_DEBIT_CIRCUIT_BUILD_DIR", "GPRU_TIN_DEBIT_CIRCUIT_WASM_PATH", "GPRU_TIN_DEBIT_PROVING_KEY_PATH", "GPRU_TIN_DEBIT_VERIFICATION_KEY_PATH", "GPRU_TIN_DEBIT_PROVER_METADATA_PATH", "GPRU_TIN_DEBIT_PROVER_METADATA_SHA256")
     if any(not os.environ.get(name) for name in required):
         raise RuntimeError("GPRU_TIN_DEBIT_PROVER_NOT_CONFIGURED")
     payload = existing_proof if existing_proof is not None else witness
+    lock_started = time.monotonic()
     async with LOCAL_PROVER_LOCK:
+        child_started = time.monotonic()
+        if timing_logger:
+            timing_logger.info("TIN-Debit verification: work_id=%s prover_lock_wait_ms=%d",
+                               work_id, int((child_started - lock_started) * 1000))
         process = await asyncio.create_subprocess_exec(*prover_node_args(), str(CIRCUIT / "tools/node-prove.mjs"),
             *(["--verify"] if existing_proof is not None else []), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
         try:
@@ -23,6 +31,10 @@ async def prove_debit(witness: dict, verifier: bytes, bump: int, existing_proof:
                 process.kill()
             await process.wait()
             raise
+        finally:
+            if timing_logger:
+                timing_logger.info("TIN-Debit verification: work_id=%s prover_child_ms=%d",
+                                   work_id, int((time.monotonic() - child_started) * 1000))
     if process.returncode or len(stdout) > 20000:
         raise ValueError("GPRU_TIN_DEBIT_LOCAL_PROOF_FAILED")
     result = json.loads(stdout)

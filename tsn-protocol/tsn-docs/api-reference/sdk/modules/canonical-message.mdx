@@ -13,7 +13,7 @@ Cross-chain payment intent. This is intentionally separate from the legacy
 Solana-only Payment Intent format so existing Solana flows are not changed.
 Every destination-sensitive field is inside the user signature.
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 294](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L294).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 301](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L301).
 
 ```ts
 buildCrossChainPaymentIntentMessage(params: { fundingNoteCommitment: string; intentId: string; amountBaseUnits: bigint | string | number; destinationToken: string; recipientTin: string; feeBaseUnits: bigint | string | number; sender: string; nonce: string; expires: string | Date; destinationNetwork: string; destinationExecutor: string; settlementRouteId: string; }): string
@@ -28,7 +28,7 @@ new CanonicalMessageError("Destination Executor must be a 20-byte EVM address")
 
 ## buildPaymentIntentMessage
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 235](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L235).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 242](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L242).
 
 ```ts
 buildPaymentIntentMessage(params: { fundingNoteCommitment: string; amountBaseUnits: bigint | string | number; tokenMintAddress: string; tokenDecimals: number; recipientTin: string; recipientDisplayName?: string; recipientDisplayNameSource?: "owner-provided" | "not provided"; recipientVerifiedCredentials?: readonly VerifiedRecipientCredential[]; feeBaseUnits: bigint | string | number; sender: string; nonce: string; expires: string | Date; }): string
@@ -42,7 +42,7 @@ new CanonicalMessageError("Token Mint is required")
 
 ## buildTinCreationMessage
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 352](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L352).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 359](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L359).
 
 ```ts
 buildTinCreationMessage(params: { tin: string; displayName: string; privacy?: string; nonce: string; expires: string | Date; }): string
@@ -55,7 +55,7 @@ Wallet-readable consent to resolve the current context for a TIN balance payment
 Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 173](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L173).
 
 ```ts
-buildTinDebitPreparationMessage(params: { senderTin: string; recipientTin: string; tokenMintAddress: string; expiresAt: string; }): string
+buildTinDebitPreparationMessage(params: { senderTin: string; recipientTin: string; recipientDisplayName: string; recipientDisplayNameSource: "owner-provided" | "not provided"; recipientVerifiedCredentials: readonly VerifiedRecipientCredential[]; tokenMintAddress: string; expiresAt: string; }): string
 ```
 
 Direct failure expressions:
@@ -67,7 +67,7 @@ new CanonicalMessageError("TIN debit preparation mint or expiry is invalid")
 
 ## buildTinWalletBindingMessage
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 368](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L368).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 375](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L375).
 
 ```ts
 buildTinWalletBindingMessage(params: { tin: string; walletPublicKey: string; identityPublicKey: string; programId: string; issuedAt: string | Date; }): string
@@ -91,7 +91,7 @@ isCanonicalTsnMessage(message: string): boolean
 
 ## parseCrossChainPaymentIntentMessage
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 330](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L330).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 337](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L337).
 
 ```ts
 parseCrossChainPaymentIntentMessage(message: string): { intentId: string; fundingNoteCommitment: string; amountBaseUnits: bigint; destinationToken: string; recipientTin: string; feeBaseUnits: bigint; sender: string; nonce: string; expires: Date; destinationNetwork: string; destinationExecutor: string; settlementRouteId: string; }
@@ -105,7 +105,7 @@ new CanonicalMessageError("Destination Executor must be a 20-byte EVM address")
 
 ## parsePaymentIntentMessage
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 267](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L267).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 274](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L274).
 
 ```ts
 parsePaymentIntentMessage(message: string): { tokenMintAddress: string; fundingNoteCommitment: string; tokenDecimals: number; amountBaseUnits: bigint; recipientTin: string; recipientDisplayName: string; recipientDisplayNameSource: string; recipientVerifiedCredentials: VerifiedRecipientCredential[]; feeBaseUnits: bigint; sender: string; nonce: string; expires: Date; }
@@ -119,7 +119,7 @@ new CanonicalMessageError("Token Decimals must be an integer from 0 through 18")
 
 ## parseTinCreationMessage
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 394](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L394).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 401](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L401).
 
 ```ts
 parseTinCreationMessage(message: string): { tin: string; displayName: string; privacy: string; nonce: string; expires: Date; }
@@ -127,7 +127,7 @@ parseTinCreationMessage(message: string): { tin: string; displayName: string; pr
 
 ## parseTinWalletBindingMessage
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 384](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L384).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 391](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L391).
 
 ```ts
 parseTinWalletBindingMessage(message: string): { tin: string; walletPublicKey: string; identityPublicKey: string; programId: string; issuedAt: Date; }
@@ -170,7 +170,7 @@ string
 
 ## VerifiedRecipientCredential
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 195](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L195).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/canonical-message`. [Implementation, line 202](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L202).
 
 ```ts
 export type VerifiedRecipientCredential = {

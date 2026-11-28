@@ -6,7 +6,8 @@ Dependencies are explicit imports; no service state or RPC is accessed.
 from __future__ import annotations
 from typing import Any
 import re
-from .contract import BABYJUB_SUBORDER, OPENING_DOMAIN, OPENING_FIELDS, OPENING_TAG
+import hashlib
+from .contract import BABYJUB_SUBORDER, CANONICAL_DOMAIN_DISPLAY, OPENING_FIELDS, OPENING_TAG
 from .hex_scalar import hex_scalar
 from .uint import uint
 from ._decimal import _decimal
@@ -34,4 +35,11 @@ def opening_message(packet: dict[str, Any]) -> bytes:
         raise ValueError("Transfer opening blinding is noncanonical")
     if (sequence == 0) != (packet["previousMemoCommitment"] == "0" * 64):
         raise ValueError("Transfer opening predecessor does not match its sequence")
-    return OPENING_DOMAIN + "\n".join(str(packet[name]) for name in OPENING_FIELDS).encode("ascii")
+    digest = hashlib.sha256("\n".join(str(packet[name]) for name in OPENING_FIELDS).encode("ascii")).hexdigest()
+    return "\n".join([
+        "TSN Sender Balance Verification", "---",
+        "Purpose: Share my sender balance opening with TSN Node to verify this payment",
+        f"Payment Commitment: {packet['authorizationCommitment']}",
+        f"Asset ID: {packet['tokenId']}", f"Sender Head Sequence: {packet['sequence']}",
+        f"Opening Digest: {digest}", f"Domain: {CANONICAL_DOMAIN_DISPLAY}",
+    ]).encode("ascii")

@@ -9,7 +9,7 @@ This reference is generated from the checked-out TypeScript exports. Types and s
 
 ## TsnHttpClient
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/client`. [Implementation, line 7](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L7).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/client`. [Implementation, line 8](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L8).
 
 ```ts
 new TsnHttpClient(options: TsnHttpClientOptions): TsnHttpClient
@@ -17,7 +17,7 @@ new TsnHttpClient(options: TsnHttpClientOptions): TsnHttpClient
 
 ### TsnHttpClient.post
 
-[Source, line 26](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L26).
+[Source, line 27](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L27).
 
 ```ts
 post<TRequest, TResponse>(path: string, body: TRequest): Promise<TResponse>
@@ -25,7 +25,7 @@ post<TRequest, TResponse>(path: string, body: TRequest): Promise<TResponse>
 
 ### TsnHttpClient.get
 
-[Source, line 40](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L40).
+[Source, line 41](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L41).
 
 ```ts
 get<TResponse>(path: string): Promise<TResponse>
@@ -33,7 +33,7 @@ get<TResponse>(path: string): Promise<TResponse>
 
 ### TsnHttpClient.patch
 
-[Source, line 52](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L52).
+[Source, line 53](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L53).
 
 ```ts
 patch<TRequest, TResponse>(path: string, body: TRequest): Promise<TResponse>
@@ -41,7 +41,7 @@ patch<TRequest, TResponse>(path: string, body: TRequest): Promise<TResponse>
 
 ### TsnHttpClient.postIntent
 
-[Source, line 66](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L66).
+[Source, line 67](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L67).
 
 ```ts
 postIntent<TRequest, TResponse>(body: TRequest): Promise<TResponse>
@@ -49,7 +49,7 @@ postIntent<TRequest, TResponse>(body: TRequest): Promise<TResponse>
 
 ### TsnHttpClient.listPendingIntentWork
 
-[Source, line 71](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L71).
+[Source, line 72](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L72).
 
 ```ts
 listPendingIntentWork<TResponse>(limit?: number): Promise<TResponse>
@@ -57,7 +57,7 @@ listPendingIntentWork<TResponse>(limit?: number): Promise<TResponse>
 
 ### TsnHttpClient.updateIntentStatus
 
-[Source, line 75](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L75).
+[Source, line 76](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L76).
 
 ```ts
 updateIntentStatus<TRequest, TResponse>(id: string, body: TRequest): Promise<TResponse>
@@ -71,7 +71,7 @@ new Error(`TSN request failed (${response.status}): ${await response.text()}`)
 
 ## TsnHttpClientOptions
 
-Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/client`. [Implementation, line 1](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L1).
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/client`. [Implementation, line 2](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/client.ts#L2).
 
 ```ts
 export type TsnHttpClientOptions = {

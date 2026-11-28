@@ -2990,10 +2990,10 @@
       "status": "EXPERIMENTAL",
       "reason": "Current sender-only transfer preparation, authenticated recipient-point credit and later owner recovery; existing deposit credit is unchanged, and the u128 lifetime bound requires canonical-lineage review.",
       "evidence": [
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/main.circom",
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/primitives.circom",
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/offline/core.py",
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/offline/sender.py",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/main.circom",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/primitives.circom",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/offline/core.py",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/offline/sender.py",
         "tsn-protocol/sdks/tsn-sdk/src/gpru/transfer-opening.ts",
         "tsn-protocol/sdks/tsn-sdk/src/gpru/transfer-record.ts",
         "tsn-protocol/sdks/tsn-sdk/src/tin-owner-balance.ts"
@@ -3029,10 +3029,10 @@
       "status": "HISTORICAL",
       "reason": "Preserves dated verification of the original two-opening transfer prototype; superseded for operational design by sender-only offline-recipient transfer. Referenced source paths now select the replacement.",
       "evidence": [
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/main.circom",
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/primitives.circom",
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/offline/core.py",
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/offline/test_core.py"
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/main.circom",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/primitives.circom",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/offline/core.py",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/offline/test_core.py"
       ],
       "statusStatements": [
         {
@@ -4361,16 +4361,16 @@
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/README.md",
+      "path": "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/README.md",
       "title": "Offline private TIN-to-TIN transfer core",
       "sha256": "69a6aa920704d855464508b8785fe3d850b318f0a7407681cc3212e7fb456698",
       "lines": 74,
       "status": "EXPERIMENTAL",
       "reason": "Current sender-only offline-recipient transfer contract; existing deposit credit is unchanged and no live runtime or audited-lineage guarantee is claimed.",
       "evidence": [
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/main.circom",
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/offline/core.py",
-        "tsn-protocol/programs/gpru/circuits/hidden_head_transfer_v1/offline/sender.py"
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/main.circom",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/offline/core.py",
+        "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/offline/sender.py"
       ],
       "statusStatements": [
         {

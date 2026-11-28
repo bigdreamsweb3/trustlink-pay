@@ -6,6 +6,7 @@ import { GPRU_PROGRAM_ID, GPRU_TCAP_PROGRAM_ID } from "./tcap-gpru-credit.js";
 import { DEFAULT_TIP_PROGRAM_ID } from "./tins.js";
 import { GPRU_TIN_DEBIT_FIELD_V1 as FIELD, GPRU_TIN_DEBIT_SUBORDER_V1 as ORDER, tinDebitHexV1 } from "./gpru/tin-debit-opening.js";
 import { isValidBabyJubPointV1 } from "./gpru/babyjub-delta-cipher.js";
+import { base64UrlToBytes, bytesToBase64Url } from "./receipts/internal/encoding.js";
 
 export const GPRU_TIN_DEBIT_PUBLIC_INPUT_COUNT_V1 = 26;
 export const GPRU_TIN_DEBIT_INSTRUCTION_BYTES_V1 = 1128;
@@ -97,9 +98,9 @@ export function decodeGpruTinDebitMemoBytesV1(payload: string): Uint8Array {
   if (typeof payload !== "string" || payload.length !== GPRU_TIN_DEBIT_MEMO_TEXT_BYTES_V1 || !payload.startsWith(GPRU_TIN_DEBIT_MEMO_PREFIX_V1)) throw new Error("TIN_DEBIT_MEMO_LENGTH_OR_PREFIX_INVALID");
   const encoded = payload.slice(GPRU_TIN_DEBIT_MEMO_PREFIX_V1.length);
   if (!/^[A-Za-z0-9_-]{555}$/.test(encoded)) throw new Error("TIN_DEBIT_MEMO_BASE64URL_INVALID");
-  const binary = Buffer.from(encoded, "base64url");
-  if (binary.length !== 416 || binary.toString("base64url") !== encoded || binary[0] !== 1 || (binary[1] !== 0 && binary[1] !== 1)) throw new Error("TIN_DEBIT_MEMO_ENCODING_INVALID");
-  return Uint8Array.from(binary);
+  const binary = base64UrlToBytes(encoded);
+  if (binary.length !== GPRU_TIN_DEBIT_MEMO_BINARY_BYTES_V1 || bytesToBase64Url(binary) !== encoded || binary[0] !== 1 || (binary[1] !== 0 && binary[1] !== 1)) throw new Error("TIN_DEBIT_MEMO_ENCODING_INVALID");
+  return binary;
 }
 
 export function createGpruTinDebitMemoInstructionV1(params: { authority: PublicKey; payload: string; publicInputs: readonly string[]; expectedLeg: 0 | 1 }): TransactionInstruction {

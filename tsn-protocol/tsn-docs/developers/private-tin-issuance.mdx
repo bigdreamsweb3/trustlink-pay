@@ -1,36 +1,56 @@
 ---
-title: "TIN Identity and Wallet Recovery"
-sidebarTitle: "TIN Identity"
-description: "How applications resolve a TIN and how its owner recovers it with the TSN SDK."
+title: "Resolve a recipient TIN"
+sidebarTitle: "Resolve a recipient TIN"
+description: "Show the recipient’s display name before a payment, or issue a TIN through the reference app."
 ---
 
-A TIN is a 10-digit transfer identity managed by TIP. The owner shares the TIN with a sender, who can resolve and review its owner-provided display name before authorizing a payment. A display name is a confirmation aid, not legal identity verification.
+Resolve a ten-digit Transfer Identity Number (TIN) on your application backend. Use the returned display name to help the sender review the recipient and use the owner hash when building the payment request. If the recipient needs a TIN, they can [issue one in TSN XP](#issue-a-tin-in-tsn-xp).
 
-The TIP registry keeps identity data encrypted. The owner's recovery record lives in a separate on-chain PDA owned by the TIN Registrar program; it is not a field in the main registry account. When the owner reconnects their wallet, the SDK locates the recovery record and decrypts the envelope locally.
+## Prerequisites
 
-## Resolve a TIN
+- Access to the [TSN TypeScript workspace SDK](/sdk/getting-started).
+- A Solana RPC connection and TIP program ID for the deployment where the TIN was registered.
+- The issuer’s high-entropy lookup secret, available only to your trusted backend. Keep it out of browser bundles, wallet prompts, and public configuration.
 
-TIN resolution uses a protected lookup secret and should run only in an application environment that can keep that secret private. Never put it in browser code, wallet messages, or publicly accessible configuration.
+## 1. Resolve the TIN on your backend
 
-This snippet is illustrative; caller variables and credentials must come from the application's configured environment. Complete typed examples and their checks are linked in the [SDK handbook](/sdk/getting-started).
+Use the [typed resolver example](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/tsn-docs/sdk/examples/tin-recipient.ts) in a trusted backend handler. Pass the TIN as a string so any leading zero is preserved. The example calls `resolveTinV1Identity` from `@trustlink/tsn-sdk/tins` and returns only the fields needed for recipient review and payment preparation.
 
 ```ts
-import { Connection } from "@solana/web3.js";
-import { resolveTinV1Identity } from "@trustlink/tsn-sdk/tins";
+import { getConnection } from "@trustlink/tsn-sdk";
+import { resolvePaymentRecipient } from "./tin-recipient.js";
 
-const recipient = await resolveTinV1Identity({
-  connection: new Connection(process.env.TSN_RPC_URL!, "confirmed"),
-  tin: recipientTin,
-  lookupSecret: process.env.TINS_LOOKUP_SECRET!,
-  programId,
-});
-
-if (!recipient) throw new Error("TIN could not be resolved");
-console.log(recipient.displayName);
+export function createRecipientLookup(config: {
+  rpcUrl: string;
+  tipProgramId: string;
+  lookupSecret: string;
+}) {
+  const connection = getConnection(config.rpcUrl);
+  return (tin: string) => resolvePaymentRecipient({
+    tin,
+    connection,
+    programId: config.tipProgramId,
+    lookupSecret: config.lookupSecret,
+  });
+}
 ```
 
-For creation, the connected owner authorizes a TIN identity and recovery envelope through the SDK. The wallet's secret key remains in the wallet; the application handles the returned encrypted data and follows the SDK's request flow. Current TIN V1 requests also carry the owner SDK's versioned GPRU ElGamal key commitment and BabyJubjub balance scan public key, including its version and both coordinates. These public fields are bound into the owner creation intent; private key material stays in the owner runtime.
+The SDK derives the registry account address from the TIN and lookup secret, validates the account and its route fields, and decrypts the identity. A missing account returns `null`. An invalid account or envelope throws an error. Keep the payment action unavailable until lookup succeeds, and use your application’s access controls and rate limits for callers.
 
-The SDK reference documents the creation and recovery helpers. Issuer-side configuration, request validation, and on-chain staging details are maintained in the [repository documentation](https://github.com/bigdreamsweb3/trustlink-pay/tree/main/docs).
+## 2. Show the recipient before requesting approval
 
-Creation is complete only after the final TIP transaction is confirmed and its registry account is verified. Oversized requests upload encrypted data through staging transactions before finalization. If finalization fails, those uploads can remain on chain while the registry and recovery records remain absent. After correcting the failure, an expired approval requires a fresh owner-signed creation request.
+Display the resolved TIN and `displayName` together. The SDK returns `displayNameSource` as `owner-provided` or `not provided`, and `verifiedCredentials` is currently empty. Treat the display name as a review aid. When the sender confirms the recipient, use `ownerPubkeyHash` as the `recipientHash` in the [wallet payment guide](/sdk/payment-guide).
+
+## Issue a TIN in TSN XP
+
+Use a configured instance of [TSN XP, the reference application](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/public/index.html), with a connected browser wallet that supports message signing. The XP backend issues the TIN and prepares the request. The wallet authorizes the owner data and the exact creation intent.
+
+1. Open **Create TIN**, enter a display name, and select **Prepare owner creation**.
+2. Approve the wallet prompts for local seed encryption, local TIN recovery encryption, and the creation intent when requested. XP keeps the recovery signature on the owner’s device and sends the encrypted recovery envelope.
+3. Wait for the confirmed creation result and Solana signature before sharing the TIN. Receiver first accepts the signed request, Node verifies it, and Cranker checks the resulting registry after submission. Oversized creation requests upload encrypted chunks before finalization, so a staging transaction alone is insufficient. If the original approval expires, check the operation and registry before signing a new request.
+
+For an app that implements its own issuer, the [TIN V1 SDK reference](/api-reference/sdk/tins) documents `createTinV1IdentityEnvelope`, `buildTinV1Creation`, and `submitTinV1Creation`. The [issuance sequence](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/protocol-flows/tin-creation/README.md) covers trusted issuer preparation, the public key fields bound into the owner approval, and direct and staged transactions.
+
+## Recover an existing TIN
+
+Reconnect the registration wallet in TSN XP and approve the recovery message. XP fetches the separate owner-indexed TIP account and decrypts the TIN identity locally. The main registry stores the encrypted identity separately. For your own owner interface, use the [wallet recovery helpers](/api-reference/sdk/tins#local-owner-recovery), then [read the owner balance](/sdk/owner-balance) when the application needs finalized token history.

@@ -1,0 +1,10 @@
+__pycache__/
+!tools/
+tools/*
+!tools/compile.mjs
+!tools/export-verifier.mjs
+!tools/node-prove.mjs
+!tools/owner-roundtrip.mjs
+!tools/prove.mjs
+!tools/setup-dev.mjs
+!tools/test.mjs

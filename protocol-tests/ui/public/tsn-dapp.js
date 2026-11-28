@@ -579,6 +579,9 @@
         commitment: "finalized", httpHeaders: { "x-trustlink-session": session.sessionId, "x-trustlink-csrf": session.csrfToken },
       });
       const result = await sdk.sendTinDebitV1({ connection, tin: identity.tin, recipientTin,
+        recipientDisplayName: resolvedDebitTin?.displayName ?? "",
+        recipientDisplayNameSource: resolvedDebitTin?.displayNameSource ?? "not provided",
+        recipientVerifiedCredentials: resolvedDebitTin?.verifiedCredentials ?? [],
         tokenMintAddress: $("debitMint").value.trim(), amount: $("debitAmount").value.trim(),
         paymentId: pendingTinDebitId, retryState: tinDebitRetryState, identityClient: ownerIdentityClient, ownerWallet: wallet, cacheAuthorization: true,
         debitClient: { post: (path, body) => api(path.endsWith("/prepare") ? "/api/tsn/sdk/prepare-tin-debit" : "/api/tsn/sdk/submit-tin-debit", { method: "POST", body: JSON.stringify(body) }) },
@@ -858,7 +861,19 @@
         clearTinFundingReadinessTimer();
       }
       stage = "attaching the approved funding to the same intent";
-      await api("/api/tsn/sdk/complete-tin-credit", { method: "POST", body: JSON.stringify({ completion: pending.completion }) });
+      try {
+        await api("/api/tsn/sdk/complete-tin-credit", { method: "POST", body: JSON.stringify({ completion: pending.completion }) });
+      } catch (error) {
+        if (error?.message !== "TIN_CREDIT_FUNDING_APPROVAL_TOO_OLD") throw error;
+        requireCurrentTinFunding(pending, generation);
+        pending.completion = null;
+        const message = hasCurrentTinFundingReadiness(pending)
+          ? "The transaction grew too old before it was attached. Select Ready to approve funding to sign a fresh transaction."
+          : "The funding approval expired. Cancel this approval to start a fresh authorization.";
+        $("tinCreditResult").textContent = message;
+        log("TIN FUNDING APPROVAL TOO OLD", message);
+        return;
+      }
       requireCurrentTinFunding(pending, generation);
       pending.attached = true;
       clearTinFundingReadinessTimer();

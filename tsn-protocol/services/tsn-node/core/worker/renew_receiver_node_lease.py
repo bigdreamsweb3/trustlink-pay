@@ -11,6 +11,8 @@ import asyncio
 import httpx
 from typing import Any, Callable, Protocol
 
+RECEIVER_NODE_LEASE_RENEW_TIMEOUT = 10.0
+
 class Dependencies(Protocol):
     TSN_NODE_ID: Any
     receiver_request: Callable[..., Any]
@@ -24,7 +26,7 @@ async def _renew_receiver_node_lease(node: Dependencies, client: httpx.AsyncClie
             "leaseId": lease.get("leaseId") or work["id"],
             "leaseVersion": lease.get("version") or work["stateVersion"],
         },
-    ), timeout=10)
+    ), timeout=RECEIVER_NODE_LEASE_RENEW_TIMEOUT)
     if response.status_code != 200:
         raise RuntimeError(f"TSN_RECEIVER_NODE_LEASE_LOST: renewal returned HTTP {response.status_code}")
     renewed = response.json()

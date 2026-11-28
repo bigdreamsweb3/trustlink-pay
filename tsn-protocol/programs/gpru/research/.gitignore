@@ -1,0 +1,8 @@
+/local-builds/
+!hidden_head_transfer_v1/tools/
+hidden_head_transfer_v1/tools/*
+!hidden_head_transfer_v1/tools/compile.mjs
+!hidden_head_transfer_v1/tools/owner-roundtrip.mjs
+!hidden_head_transfer_v1/tools/prove.mjs
+!hidden_head_transfer_v1/tools/setup-dev.mjs
+!hidden_head_transfer_v1/tools/test.mjs

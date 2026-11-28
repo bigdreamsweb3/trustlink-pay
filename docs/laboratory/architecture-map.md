@@ -59,6 +59,7 @@ sequenceDiagram
   N->>R: Attested encrypted reply, Receiver returns it to app
   A->>A: Explicit funding approval with fresh blockhash and wallet signature
   A->>R: Complete original intent through durable relay
+  N->>P: Check confirmed height for first attachment
   N->>R: Atomic attachment creates RECEIVED settlement reference
   N->>N: Reuse verified authorization to validate and simulate exact deposit
   N->>R: Signed VERIFIED decision
@@ -87,7 +88,7 @@ sequenceDiagram
 
 The sequence is a source description. Receiver creates the settlement reference at signed funding attachment, and its verification requires confirmed funding. Readiness reserves no funds and does not authorize Cranker execution. Node cannot prepare a usable settlement without pinned proving artifacts, root-matching witness snapshots and a matching initialized verifier; funding confirmation alone does not confer settlement authorization.
 
-Node's authorization response binds the exact verified transition to Receiver's current lease ID/version/expiry and includes Cranker's required kind. The earlier incomplete envelope was corrected and tested locally. Node automatically reconstructs missing TIP membership snapshots from confirmed, indexed creation history before proving. Missing TCAP state snapshots or unavailable TIP history still stop preparation; a guarded authenticated retry can requeue an unsubmitted settlement rejected for missing snapshots or the exact repaired TCAP asset-preflight reason while preserving confirmed funding and requiring fresh Node verification. The diagram describes the source contract; the November 5 finalized reference receipt verifies one credit, with owner recovery still a separate check.
+Node's authorization response binds the exact verified transition to Receiver's current lease ID/version/expiry and includes Cranker's required kind. The earlier incomplete envelope was corrected and tested locally. Node automatically reconstructs missing TIP membership snapshots from confirmed, indexed creation history before proving. Missing TCAP state snapshots or unavailable TIP history still stop preparation. For an admitted rejection after a Node repair, Receiver can requeue an unsubmitted settlement under version and execution-state checks while retaining confirmed funding for fresh verification. The diagram describes the source contract. The November 5 finalized reference receipt verifies one credit, with owner recovery still a separate check. [Operator recovery](../RUN-YOUR-OWN-TSN.md#12-diagnose-failures-without-repeating-uncertain-payments)
 
 Signed funding now uses independent event-driven Node verification and independent Cranker submission, avoiding waits behind ordinary proofs or native authorization. Receiver atomically separates message-only `AUTHORIZATION` and completed `SIGNED_DEPOSIT` claims. The ordinary Node worker and native Cranker loop retain their serialized work and existing shared-root/lease checks; Cranker uses independent session counters and shares the existing thirty-per-minute lease budget. This changes scheduling without changing TCAP instructions, wallet-signed bytes or the twenty-block send guard. The [November 25 record](../references/FUNDING-ISOLATION-20261125.md) separates offline regressions from unverified loaded-service timing.
 

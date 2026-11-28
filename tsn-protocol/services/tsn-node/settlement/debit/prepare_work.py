@@ -1,15 +1,17 @@
 """Verify sender approval and prepare the paired confidential debit transition."""
 import asyncio
 import os
+import time
+from logging import Logger
 from pathlib import Path
 from .read_context import read_debit_context
 from .preparation.prepare_sender_tin_debit import prepare_sender_tin_debit
-from .contract import PUBLIC_FIELDS
 from .digest import debit_digest
 from .accounts import debit_accounts
 from .prove import prove_debit
 from .publish_candidate import publish_debit_candidate
 from .wire import debit_instructions
+from .witness_strings import witness_strings
 from settlement.witness._read_snapshot import _read_snapshot
 
 
@@ -23,6 +25,8 @@ class Dependencies(Protocol):
     TINS_PROGRAM_ID: str
     TOKEN_PROGRAM_ID: Any
     TOKEN_2022_PROGRAM_ID: Any
+    TSN_LOCAL_FLOW_LOGS: bool
+    logger: Logger
     solana_rpc: Callable[..., Any]
     get_mother_escrow_pda: Callable[..., Any]
     read_onchain_tin_tip_route: Callable[..., Any]
@@ -33,11 +37,20 @@ class Dependencies(Protocol):
 
 async def prepare_debit_work(node: Dependencies, work: dict) -> dict:
     payload = work["payload"]
+    timing_logger = node.logger if node.TSN_LOCAL_FLOW_LOGS else None
+    work_id = str(work.get("id") or "")
+    phase_started = time.monotonic()
     context = await read_debit_context(node, payload["tokenMintAddress"])
-    sender = await node.read_onchain_tin_tip_route(payload["senderTin"])
-    recipient = await node.read_onchain_tin_tip_route(payload["recipientTin"])
+    sender, recipient = await asyncio.gather(
+        node.read_onchain_tin_tip_route(payload["senderTin"]),
+        node.read_onchain_tin_tip_route(payload["recipientTin"]),
+    )
     if not sender or not recipient or sender["tin"] == recipient["tin"]:
         raise ValueError("TIN_DEBIT_ROUTES_UNAVAILABLE")
+    if timing_logger:
+        timing_logger.info("TIN-Debit verification: work_id=%s context_routes_ms=%d",
+                           work_id, int((time.monotonic() - phase_started) * 1000))
+    phase_started = time.monotonic()
     directory_text = node.clean_env(os.environ.get("GPRU_HIDDEN_HEAD_WITNESS_DIR"))
     if not directory_text:
         raise RuntimeError("GPRU_HIDDEN_HEAD_WITNESS_UNAVAILABLE")
@@ -54,10 +67,13 @@ async def prepare_debit_work(node: Dependencies, work: dict) -> dict:
         "valid_after_slot": int(payload["validAfterSlot"]), "expires_at_slot": int(payload["expiresAtSlot"]),
         "current_slot": context["slot"], "approval": payload["approval"], "sender_owner_commitment": sender["ownerPubkeyHash"], "reserve": context["reserve"]}
     prepared = await asyncio.to_thread(prepare_sender_tin_debit, args=args, sender_opening_packet=payload["senderOpening"])
+    if timing_logger:
+        timing_logger.info("TIN-Debit verification: work_id=%s witness_ms=%d",
+                           work_id, int((time.monotonic() - phase_started) * 1000))
     witness = prepared["witness"]
-    # Nested Merkle paths are converted by JSON's explicit recursive serializer.
-    from .witness_strings import witness_strings
-    proof = await prove_debit(witness_strings(witness), context["verifier"], context["verifierBump"])
+    proof = await prove_debit(witness_strings(witness), context["verifier"], context["verifierBump"],
+                              timing_logger=timing_logger, work_id=work_id)
+    phase_started = time.monotonic()
     inputs = proof["publicInputs"]
     digest = debit_digest(context["accounts"], inputs)
     accounts = debit_accounts(node, context["asset"]["assetEntry"], context["accounts"]["authority"], digest)
@@ -71,4 +87,7 @@ async def prepare_debit_work(node: Dependencies, work: dict) -> dict:
     if current["oldRoot"] != context["oldRoot"] or current["rootSequence"] != context["rootSequence"] or current["tipRoot"] != context["tipRoot"] or current["verifier"] != context["verifier"]:
         raise ValueError("TCAP_SHARED_REPLAY_ROOT_CHANGED_BEFORE_SETTLEMENT")
     await asyncio.to_thread(publish_debit_candidate, directory, inputs[1], prepared["candidate"])
+    if timing_logger:
+        timing_logger.info("TIN-Debit verification: work_id=%s post_proof_ms=%d",
+                           work_id, int((time.monotonic() - phase_started) * 1000))
     return {"verifiedPayload": {"tcapTinDebitTransition": transition}, "verificationType": "TSN_TIN_DEBIT_V1"}

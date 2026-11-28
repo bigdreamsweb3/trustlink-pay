@@ -101,7 +101,7 @@
         },
         {
           "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-          "line": 16,
+          "line": 18,
           "kind": "patch-target",
           "expression": "node.receiver_request",
           "newComponentTest": {
@@ -111,7 +111,7 @@
         },
         {
           "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-          "line": 23,
+          "line": 54,
           "kind": "patch-target",
           "expression": "node.receiver_request",
           "newComponentTest": {
@@ -763,7 +763,7 @@
         },
         {
           "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-          "line": 15,
+          "line": 17,
           "kind": "patch-target",
           "expression": "node._node_verification_signing_key",
           "newComponentTest": {
@@ -4646,19 +4646,21 @@
     "dependencies": [
       "RECEIVER_NODE_LEASE_RENEW_INTERVAL",
       "RECEIVER_NODE_WORK_TIMEOUT",
+      "TSN_NODE_ID",
       "_renew_receiver_node_lease",
       "_verify_and_report_receiver_work"
     ],
     "originalLine": 3217,
     "async": true,
     "runtimeRequired": true,
-    "responsibility": "Process receiver work with lease. See the named validation/return operations in its dedicated implementation.",
+    "responsibility": "Process a Receiver claim with lease renewal and cancellation. A matching signed-deposit claim with time for the scheduled renewal can start verification immediately.",
     "errors": [
       "TimeoutError"
     ],
     "dependencyTypes": {
       "RECEIVER_NODE_LEASE_RENEW_INTERVAL": "Any",
       "RECEIVER_NODE_WORK_TIMEOUT": "Any",
+      "TSN_NODE_ID": "str",
       "_renew_receiver_node_lease": "Callable[..., Any]",
       "_verify_and_report_receiver_work": "Callable[..., Any]"
     },
@@ -4828,7 +4830,7 @@
         },
         {
           "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-          "line": 15,
+          "line": 17,
           "kind": "patch-target",
           "expression": "node._receiver_work_by_id",
           "newComponentTest": {
@@ -4838,7 +4840,7 @@
         },
         {
           "source": "tests/cases/staged_funding/functions/test_completion_retry_and_fences.py",
-          "line": 23,
+          "line": 53,
           "kind": "patch-target",
           "expression": "node._receiver_work_by_id",
           "newComponentTest": {

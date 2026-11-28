@@ -1,54 +1,17 @@
 ---
-title: "Build with the TSN SDK"
-sidebarTitle: "SDK Overview"
-description: "Use TypeScript helpers for TIN identity, network readiness, wallet authorization, and payment status."
+title: "TSN SDK overview"
+sidebarTitle: "SDK overview"
+description: "TypeScript entry points for recipient lookup, wallet payments, TIN transfers, and owner balances."
 ---
 
-The TSN TypeScript SDK helps an application connect to configured TSN services, work with TIP identities, prepare wallet-authorized payment intents, and follow their status. The application supplies its service endpoints and wallet integration; the SDK does not start or manage TSN infrastructure.
+Use the TypeScript SDK with your wallet adapter, trusted TIN lookup, and configured TSN endpoints. [Install the private workspace package](/sdk/getting-started) and run the [quickstart](/developers/getting-started) to check connectivity.
 
-The SDK is maintained as a private workspace package and is not currently available through the public npm registry. Workspace build and service-operation instructions belong in the [repository documentation](https://github.com/bigdreamsweb3/trustlink-pay/tree/main/docs). The pages here focus on application-facing functions and expected request behavior.
+| Task | Start with |
+| --- | --- |
+| Connect to Node through Receiver | [`TsnHttpClient`](/api-reference/sdk/modules/client) and [SDK configuration](/sdk/configuration) |
+| Find a recipient TIN | [Recipient resolution](/developers/private-tin-issuance) and [`resolveTinV1Identity`](/api-reference/sdk/tins) |
+| Accept a wallet payment | [Wallet-to-TIN guide](/sdk/payment-guide) and [funding authorization](/api-reference/sdk/modules/funding-authorization) |
+| Send from an existing TIN balance | [TIN-to-TIN guide](/sdk/tin-debit) and [debit API](/api-reference/sdk/modules/tin-debit) |
+| Recover an owner's balances | [Owner balance guide](/sdk/owner-balance) and [`loadTinOwnerBalanceV1`](/api-reference/sdk/modules/tin-owner-balance) |
 
-## Developer handbook
-
-Start with [installation and initialization](/sdk/getting-started), then [configuration](/sdk/configuration), [payment preparation](/sdk/payment-guide), [integration roles](/sdk/integrations), [troubleshooting](/sdk/troubleshooting) and the [complete source-derived API](/sdk/api-reference). The handbook preserves the existing Mintlify routes and links internal engineering evidence.
-
-## Check configured network services
-
-The application chooses the endpoints and passes them to the SDK. Keep environment-specific URLs in the application configuration rather than hard-coding them into shared package code.
-
-```ts
-import { getTsnNetworkStatus } from "@trustlink/tsn-sdk";
-
-const status = await getTsnNetworkStatus({
-  live: {
-    node: process.env.TSN_RECEIVER_URL ? process.env.TSN_RECEIVER_URL + "/node" : undefined,
-    receiver: process.env.TSN_RECEIVER_URL,
-    rpc: process.env.TSN_RPC_URL,
-  },
-});
-
-if (!status.readyForNativeTransactions) {
-  throw new Error("TSN is not ready for native transactions");
-}
-```
-
-Network readiness only reports whether configured dependencies respond. It does not authorize a payment or confirm settlement.
-
-## Application guides
-
-<CardGroup cols={2}>
-  <Card title="TIN identity" icon="fingerprint" href="/developers/private-tin-issuance">
-    Resolve a recipient identity and understand wallet recovery.
-  </Card>
-  <Card title="Payment lifecycle" icon="diagram-project" href="/developers/payment-intent-lifecycle">
-    Follow a signed intent through verification and chain confirmation.
-  </Card>
-  <Card title="Network status" icon="signal" href="/developers/network-status">
-    Configure endpoint selection and interpret readiness results.
-  </Card>
-  <Card title="SDK reference" icon="code" href="/api-reference/sdk/tsn-sdk">
-    Browse the application-facing TypeScript functions.
-  </Card>
-</CardGroup>
-
-For a code-level API reference, see [TSN SDK](/api-reference/sdk/tsn-sdk) and [TIN SDK](/api-reference/sdk/tins). For implementation decisions and service operations, use the repository's [root documentation](https://github.com/bigdreamsweb3/trustlink-pay/tree/main/docs).
+Use the [SDK reference](/sdk/api-reference) for exact TypeScript signatures and the [service API reference](/api-reference/services) for HTTP requests, status codes, and public response fields.

@@ -1,6 +1,8 @@
 # TIP route snapshot synchronization
 
-This package reconstructs the existing append-only TIP route tree from confirmed, indexed creation history. It validates registry/account ownership, route and point commitments, invocation-bound append logs, transaction layout, complete indices and exact selected root/count equality. Cached prefixes remain usable only when reconstruction reaches the chain-selected root. Snapshot publication preserves its existing immutable hard-link behavior and conflict checks.
+This package reconstructs the existing append-only TIP route tree from confirmed, indexed creation history. It validates registry/account ownership, invocation-bound append logs, transaction layout, complete indices and exact selected root/count equality. Cached prefixes remain usable only when reconstruction reaches the chain-selected root. Snapshot publication preserves its existing immutable hard-link behavior and conflict checks.
+
+`receipt_appends` validates the selected slot and first signature for parsed legacy, version 0 and version 1 creation receipts. `decode_registry` uses Poseidon3 for the exact earlier V1 layout whose ElGamal key commitment is immediately followed by the policy commitment. Registries with scan coordinates use Poseidon5 with the stored canonical scalars. Both layouts require the canonical registry PDA and key binding. Selected routes undergo curve validation before proof generation. The snapshot suite tests a mixed tree with an off-curve sibling, a modified historical leaf and noncanonical coordinates.
 
 `registry_take` implements the bounded decoder cursor previously nested in `decode_registry`; `decode_registries` supplies the same ordered batch decoding to `asyncio.to_thread`. Each helper has one implementation file. `snapshot_size` is shared with funding snapshot prefix selection and preserves the original maximum-prefix ordering.
 

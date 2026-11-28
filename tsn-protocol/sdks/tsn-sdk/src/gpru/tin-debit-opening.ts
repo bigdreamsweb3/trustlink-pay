@@ -1,7 +1,9 @@
 import { poseidon5 } from "poseidon-lite/poseidon5";
 import { poseidon3 } from "poseidon-lite/poseidon3";
 import { poseidon2 } from "poseidon-lite/poseidon2";
-import { bytesToHex, hexToBytes } from "@noble/hashes/utils";
+import { bytesToHex } from "@noble/hashes/utils";
+import { sha256 } from "@noble/hashes/sha256";
+import { TSN_CANONICAL_DOMAIN_DISPLAY } from "../canonical-message.js";
 import { PublicKey } from "@solana/web3.js";
 import nacl from "tweetnacl";
 import type { TinBalanceWallet } from "../tin-owner-balance.js";
@@ -71,8 +73,12 @@ function tinDebitCommitments(params: Parameters<typeof deriveGpruTinDebitCommitm
 }
 
 export function buildTinDebitApprovalMessageV1(authorizationCommitment: string): Uint8Array {
-  return new Uint8Array([...encoder.encode("TSN_TIN_DEBIT_APPROVAL_V1\0"),
-    ...hexToBytes(tinDebitHexV1(authorizationCommitment, "Transfer authorization", true, true))]);
+  return encoder.encode([
+    "TSN TIN Balance Payment Approval", "---",
+    "Purpose: Approve the amount and recipient bound to this payment commitment",
+    `Payment Commitment: ${tinDebitHexV1(authorizationCommitment, "Transfer authorization", true, true)}`,
+    `Domain: ${TSN_CANONICAL_DOMAIN_DISPLAY}`,
+  ].join("\n"));
 }
 
 /** Accumulated balances are u128; individual transfer amounts and head sequences remain u64. */
@@ -105,9 +111,18 @@ export function validateTinDebitOpeningPacketV1(value: unknown): TinDebitOpening
 /** Sender consent to disclose this opening for one exact transfer statement. */
 export function buildTinDebitOpeningMessageV1(value: TinDebitOpeningPacketV1): Uint8Array {
   const packet = validateTinDebitOpeningPacketV1(value);
-  return encoder.encode("TSN_TIN_DEBIT_OPENING_V1\0" + [packet.leg, packet.authorizationCommitment,
+  const openingBytes = encoder.encode([packet.leg, packet.authorizationCommitment,
     packet.routeKeyCommitment, packet.tokenId,
     packet.sequence, packet.previousMemoCommitment, packet.balance, packet.blinding].join("\n"));
+  const digest = bytesToHex(sha256(openingBytes));
+  openingBytes.fill(0);
+  return encoder.encode([
+    "TSN Sender Balance Verification", "---",
+    "Purpose: Share my sender balance opening with TSN Node to verify this payment",
+    `Payment Commitment: ${packet.authorizationCommitment}`,
+    `Asset ID: ${packet.tokenId}`, `Sender Head Sequence: ${packet.sequence}`,
+    `Opening Digest: ${digest}`, `Domain: ${TSN_CANONICAL_DOMAIN_DISPLAY}`,
+  ].join("\n"));
 }
 
 /** Recover the sender's opening before consent; the recipient supplies no opening or approval. */

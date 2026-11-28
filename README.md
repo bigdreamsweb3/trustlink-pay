@@ -76,7 +76,7 @@ flowchart TB
     subgraph NODE["3. TSN Node — funding verification"]
         direction TB
         G["Verify signed intent, recipient and asset<br/>Read advisory wallet balance; sign FUNDING_READY"]
-        GD["Attach same-intent signed deposit atomically<br/>Create settlement; verify unchanged deposit"]
+        GD["Check remaining block height and attach signed deposit<br/>Receiver creates settlement; Node verifies unchanged wire"]
         H["Return final signed VERIFIED projection<br/>Cranker receives permitted execution fields"]
         G --> C --> GD --> H
     end

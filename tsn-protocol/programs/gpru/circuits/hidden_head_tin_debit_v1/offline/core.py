@@ -29,7 +29,7 @@ import copy
 import hashlib
 import re
 import secrets
-from settlement.debit.preparation.contract import MAX_U64, MAX_BALANCE, ACTION_KIND, VALUE_DOMAIN, NULLIFIER_DOMAIN, AUTH_DOMAIN, CONTEXT_DOMAIN, SIGNATURE_DOMAIN, PUBLIC_FIELDS, RESERVE_CATEGORIES, BABYJUB_SUBORDER, OPENING_DOMAIN, OPENING_FIELDS, OPENING_TAG
+from settlement.debit.preparation.contract import MAX_U64, MAX_BALANCE, ACTION_KIND, VALUE_DOMAIN, NULLIFIER_DOMAIN, AUTH_DOMAIN, CONTEXT_DOMAIN, PUBLIC_FIELDS, RESERVE_CATEGORIES, BABYJUB_SUBORDER, OPENING_FIELDS, OPENING_TAG
 from settlement.debit.preparation.scalar import scalar
 from settlement.debit.preparation.hex_scalar import hex_scalar
 from settlement.debit.preparation.uint import uint

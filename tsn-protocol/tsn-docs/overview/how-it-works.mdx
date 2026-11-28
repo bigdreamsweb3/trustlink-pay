@@ -1,65 +1,54 @@
 ---
-title: "How a TSN Transfer Works"
-description: "How TSN's hybrid settlement infrastructure resolves a TIN, obtains wallet approval and enforces private credit on Solana."
+title: "How a wallet payment works"
+description: "Recipient lookup, wallet approvals, funding, and TIN settlement."
 ---
 
-A TSN transfer begins with an identity the recipient can share and ends with an on-chain settlement governed by TCAP. The sender reviews the resolved recipient and authorizes the payment; protocol services verify the request and prepare it for execution.
+A wallet-to-TIN payment credits a recipient's private TSN balance using an accepted token from the sender's Solana wallet. Your application presents the recipient and payment details, collects two approvals, and follows the resulting work through funding and settlement.
 
-This is TSN's hybrid model: applications and protocol services coordinate the request off chain, while TSNP and TCAP enforce applicable authorization, asset, and settlement rules on chain. This model is intended to connect value transfer across the Internet of Value, while the status of each cross-network route remains specific to its verified deployment.
+<Steps>
+  <Step title="Review the recipient and amount">
+    Resolve the recipient TIN in a trusted backend. Show the owner-provided name, token, amount, fee, and expiry before requesting a signature.
+  </Step>
+  <Step title="Approve the payment message">
+    The sender signs the canonical message. Submit that message and its matching private funding note; Node verifies the recipient, asset, authorization, and advisory wallet balance.
+  </Step>
+  <Step title="Approve funding">
+    Once the request is ready, show a separate funding action. Fetch current preparation and a fresh blockhash, then ask the wallet to sign the exact reserve deposit.
+  </Step>
+  <Step title="Track funding and settlement">
+    Cranker submits the unchanged signed deposit. After funding confirms, Node prepares the private credit and Cranker submits its authorized settlement. Read both transaction results before showing payment success.
+  </Step>
+</Steps>
+
+## Application and service interaction
 
 ```mermaid
 sequenceDiagram
-    participant S as Sender and wallet
-    participant A as Application and SDK
-    participant N as Node
-    participant R as Receiver
-    participant K as Cranker
-    participant P as TSNP
-    participant T as TCAP
-    participant G as GPRU
-
-    S->>A: Choose recipient TIN and payment details
-    A->>A: Resolve display identity through trusted lookup
-    A->>S: Present payment for review
-    S->>A: Sign canonical payment message
-    A->>N: Submit message-only intent
-    N->>R: Persist AUTHORIZATION funding work
-    N->>R: Lease initial authorization
-    N->>N: Check authorization, recipient, asset and advisory wallet balance
-    N->>R: Signed FUNDING_READY with encrypted preparation
-    A->>N: Request owner-authenticated readiness
-    N-->>A: Deposit accounts, amount and version/commitment/expiry
-    A->>S: Enable explicit Approve funding action
-    S->>A: Approve exact deposit with freshly obtained blockhash
-    A->>N: Complete original intent with signed wire/context
-    N->>R: Atomic attachment and linked settlement creation
-    N->>N: Reuse preparation to validate and simulate exact signed deposit
-    N->>R: Signed final VERIFIED funding
-    K->>R: Claim verified funding
-    K->>T: Submit unchanged wallet-signed deposit
-    K->>R: Report confirmed funding
-    N->>T: Read authenticated global funding root and current private state
-    N->>N: Prepare private-amount proof from confirmed funding
-    N->>R: Signed verified settlement projection
-    K->>P: Submit Mother-authorized call followed by Memo
-    P->>T: Invoke governed credit
-    T->>G: Verify hidden-head proof and Memo
-    G-->>T: Valid transition relation
-    T->>T: Advance shared root and blinded epoch transcript atomically
-    K->>R: Report confirmed settlement signature
-    A->>R: Reconcile funding and settlement status
-    N->>R: Prepare complete proof when credit epoch is eligible
-    K->>T: Submit Mother-authorized epoch accounting
-    T->>G: Verify ordered commitments and aggregate
-    T->>T: Reclassify aggregate liabilities once and advance epoch
+  participant A as Application and wallet
+  participant R as Receiver /node API
+  participant N as Local Node
+  participant K as Cranker
+  participant S as Solana
+  A->>R: Submit signed payment message
+  N->>R: Pull request and verify authorization
+  N-->>R: Funding readiness
+  A->>R: Read owner-authenticated preparation
+  A->>A: Approve and sign exact deposit
+  A->>R: Attach signed funding to same request
+  N->>R: Verify deposit
+  K->>S: Submit unchanged funding transaction
+  K->>R: Report funding confirmation
+  N->>R: Verify funded credit and prepare proof
+  K->>S: Submit authorized TIN settlement
+  K->>R: Report settlement confirmation
+  A->>R: Read funding and settlement status
+  A->>S: Verify transaction results
 ```
 
-GPRU protects the integrity and privacy of the user's private state presented to TCAP: its proof is intended to show that the hidden state is current and that the proposed change follows from it. TCAP remains responsible for the funds and applies a valid authorized change atomically.
+The Receiver's public Node facade accepts application requests while the local Node pulls work over outbound connections. Your app uses the configured Receiver URL plus `/node`; worker credentials stay with the services.
 
-## What confirmation means
+## What changes on chain
 
-An accepted request means the application delivered the intent. `FUNDING_READY` means Node checked its initial authorization and deposit prerequisites; the advisory balance read reserves no funds and enables no Cranker execution. The user then explicitly approves funding, and final `VERIFIED` permits submission of that exact signed deposit. A submitted transaction is not yet confirmed. Settlement is confirmed only when the relevant Solana transaction succeeds; separate funding and credit signatures represent separate stages.
+Funding transfers tokens into the accepted asset reserve and records a funded note. Credit consumes that note once, advances the shared private-state root, and appends a blinded credit record. Separate [credit-epoch accounting](/layers/tcap#native-credit-epoch-lifecycle) groups credits for reserve liability accounting; an individual credit does not need to wait for another depositor.
 
-The experimental sequence separates funding, private credit and aggregate accounting. Credit omits plaintext TIN, private predecessor and amount, using a blinded commitment and secret-derived nullifier; it leaves reserve assets/liabilities unchanged. TCAP owns the complete 2–64-credit epoch accounting and invokes GPRU's proof verifier. Node considers 2–63 credits eligible after 120 slots from the first credit, or 64 immediately; a singleton stays open, and 64 blocks further credit until accounting succeeds. These are scheduling and capacity rules, not epoch expiry. Receiver coordinates work and Cranker submits the transaction. See [the TCAP lifecycle](/layers/tcap#native-credit-epoch-lifecycle).
-
-The [November 16 Devnet record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md) establishes two confirmed private credits and complete accounting of that epoch. Trusted Node access to verification routes/openings and public wallet funding are accepted boundaries. Public epoch totals, metadata, timing and registry/head history can still correlate TCAP actions. Owner recovery, confidential debit/exit and public-observer unlinkability require separate evidence; see [the security boundary](/security/threat-model).
+The owner reconstructs their balance from encrypted action Memos and validated finalized history. Follow [wallet payments](/sdk/payment-guide) for implementation and [owner balances](/sdk/owner-balance) for recovery. The [privacy guide](/security/threat-model) explains what remains visible on chain.

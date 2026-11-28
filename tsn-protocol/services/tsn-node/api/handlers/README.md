@@ -4,7 +4,11 @@
 
 `post_funding_readiness` authenticates the original privately stored wallet message signature and returns `{workId,stateVersion,authorizationPayloadCommitment,expiresAt,depositAccounts,amountBaseUnits}` only for current `FUNDING_READY` authorization. `post_complete_funding` takes those identity/version/commitment fences plus the original authorization signature, exact signed wire and tuple; it checks the deposit locally before forwarding Receiver's atomic internal attachment. Exact signed retries retain the same work, while a changed wire or stale fence is refused. These handlers depend on explicit Receiver transport, signature verification and immutable deposit validators; no service credentials reach browser callers.
 
+Once Receiver acknowledges the exact signed deposit in `RECEIVED`, the handler signals the local signed-funding worker. Receiver's durable wake still handles missed responses and other Nodes. With `TSN_LOCAL_FLOW_LOGS` enabled, completion records the work ID, owner lookup and authentication time (`owner_lookup_ms`), and the Receiver attachment request and response time (`receiver_attach_ms`). No signed bytes or owner data enter those logs.
+
 Malformed payment/readiness/completion schemas return a generic 422 error without echoing private input. Owner failures return 403, readiness/version conflicts return 409, invalid signed deposits return 422, and an unavailable attachment response returns 503 with an unknown-outcome reconciliation instruction. The staged ASGI/component tests exercise these projections and fences without starting services.
+
+Before the first attachment, Node reads confirmed block height with the signed wire's `minContextSlot`. A margin below 40 blocks returns `409 FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT`; an unavailable height returns `503 FUNDING_BLOCK_HEIGHT_UNAVAILABLE_BEFORE_ATTACHMENT`. Both return before Node calls Receiver to attach the wire. A matching deposit already attached to Receiver skips this freshness check so exact retries can recover its receipt.
 
 ## Funding blockhash issuance
 

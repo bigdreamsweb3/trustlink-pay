@@ -147,7 +147,14 @@ test("opening consent signs canonical statement context and rejects noncanonical
   const message = buildTinDebitOpeningMessageV1(packet);
   const signed = await signTinDebitOpeningV1(packet, wallet);
   assert.ok(nacl.sign.detached.verify(message, Buffer.from(signed.signature, "hex"), keypair.publicKey));
-  assert.equal(new TextDecoder().decode(message), "TSN_TIN_DEBIT_OPENING_V1\0" + [0, commitments.authorizationCommitment, hex(111), 1, "2", hex(101), "100", "17"].join("\n"));
+  const text = new TextDecoder().decode(message);
+  assert.ok(text.startsWith("TSN Sender Balance Verification\n---\n"));
+  assert.match(text, /Share my sender balance opening with TSN Node/);
+  assert.doesNotMatch(text, /[\u0000-\u0009\u000b-\u001f\u007f]/);
+  assert.ok(text.includes(`Opening Digest: ${bytesHex(sha256(new TextEncoder().encode([0, commitments.authorizationCommitment, hex(111), 1, "2", hex(101), "100", "17"].join("\n"))))}`));
+  for (const changed of [{ balance: "101" }, { blinding: "18" }, { authorizationCommitment: hex(1) }]) {
+    assert.equal(nacl.sign.detached.verify(buildTinDebitOpeningMessageV1({ ...packet, ...changed }), Buffer.from(signed.signature, "hex"), keypair.publicKey), false);
+  }
   for (const field of ["oldGlobalRoot", "tipRouteRoot", "rootSequence"]) assert.throws(() => validateTinDebitOpeningPacketV1({ ...packet, [field]: hex(1) }), /field set/);
   assert.throws(() => validateTinDebitOpeningPacketV1({ ...packet, balance: "0100" }), /canonical decimal/);
   for (const suffix of ["\n", "\r\n"]) {

@@ -1,4 +1,4 @@
-import { Connection, PublicKey, type Transaction } from "@solana/web3.js";
+import { PublicKey } from "@solana/web3.js";
 import { Buffer } from "buffer";
 import {
   createTcapAssetPaymentAuthorization, createFundingNoteV1, buildPaymentAuthorizationIntentRequest,
@@ -8,12 +8,15 @@ import {
   type TcapGpruDepositAccounts, type VerifiedRecipientCredential,
 } from "@trustlink/tsn-sdk";
 
+type AssetAuthorizationInput = Parameters<typeof createTcapAssetPaymentAuthorization>[0];
+type FundingTransaction = ReturnType<typeof buildTcapGpruWalletDepositTransaction>;
+
 // Resolve registered metadata and sign only the canonical message. Submit the
 // returned request to Node /intents, then wait for Receiver FUNDING_READY.
 export async function prepareWalletCredit(input: {
-  connection: Connection;
-  sender: PublicKey;
-  mint: PublicKey;
+  connection: AssetAuthorizationInput["connection"];
+  sender: AssetAuthorizationInput["depositor"];
+  mint: AssetAuthorizationInput["mint"];
   paymentId: string;
   recipientTin: string;
   recipientOwnerHash: string;
@@ -53,9 +56,9 @@ export async function approveFunding(input: {
   request: CreateIntentRequest;
   workId: string;
   readiness: TsnFundingReadiness;
-  sender: PublicKey;
+  sender: AssetAuthorizationInput["depositor"];
   readFundingBlockhashContext: () => Promise<SenderFundingBlockhashContext>;
-  signTransaction: (transaction: Transaction) => Promise<Transaction>;
+  signTransaction: (transaction: FundingTransaction) => Promise<Uint8Array>;
 }) {
   if (input.sender.toBase58() !== input.request.senderWallet) throw new Error("Funding approval wallet differs from the original intent");
   const readiness = assertTsnFundingReadiness(input.readiness, input.request, input.workId);
@@ -65,7 +68,7 @@ export async function approveFunding(input: {
     fundingNoteCommitment: input.request.fundingNote.commitment });
   deposit.recentBlockhash = context.blockhash;
   deposit.lastValidBlockHeight = context.lastValidBlockHeight;
-  const signed = await input.signTransaction(deposit);
+  const signedWire = await input.signTransaction(deposit);
   return buildCompleteTsnFundingRequest({ request: input.request, readiness, workId: input.workId,
-    senderFundingDepositTxB64: Buffer.from(signed.serialize()).toString("base64"), senderFundingBlockhashContext: context });
+    senderFundingDepositTxB64: Buffer.from(signedWire).toString("base64"), senderFundingBlockhashContext: context });
 }

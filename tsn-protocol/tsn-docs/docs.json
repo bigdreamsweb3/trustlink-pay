@@ -1,4 +1,5 @@
 {
+  "$schema": "https://mintlify.com/docs.json",
   "theme": "palm",
   "name": "TSN",
   "logo": {
@@ -11,110 +12,108 @@
     "light": "#C9A96A",
     "dark": "#1F5A3D"
   },
-  "topbarLinks": [
-    {
-      "name": "TrustLink Labs",
-      "url": "about/trustlink-labs"
-    },
-    {
-      "name": "GitHub",
-      "url": "https://github.com/bigdreamsweb3/trustlink-pay"
+  "navbar": {
+    "links": [
+      {
+        "label": "TrustLink Labs",
+        "href": "/about/trustlink-labs"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/bigdreamsweb3/trustlink-pay"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Quickstart",
+      "href": "/developers/getting-started"
     }
-  ],
-  "topbarCtaButton": {
-    "name": "Get Started",
-    "url": "developers/getting-started"
   },
-  "topAnchor": {
-    "name": "TrustLink Labs",
-    "icon": "book-open",
-    "url": "about/trustlink-labs"
-  },
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/overview/introduction"
-    }
-  ],
   "navigation": {
     "tabs": [
       {
-        "tab": "Documentation",
+        "tab": "Guides",
         "groups": [
           {
-            "group": "Overview",
+            "group": "Get started",
             "pages": [
               "overview/introduction",
-              "overview/how-it-works",
-              "overview/architecture",
-              "get-started/faq",
-              "glossary/index"
+              "developers/getting-started",
+              "sdk/getting-started",
+              "about/current-technology"
             ]
           },
           {
-            "group": "Protocol Layers",
+            "group": "Payments",
             "pages": [
-              "layers/tsnp",
-              "layers/tin",
-              "layers/gpru",
-              "layers/tcap",
-              "layers/dip"
+              "sdk/payment-guide",
+              "sdk/integrations",
+              "sdk/tin-debit",
+              "developers/payment-intent-lifecycle",
+              "developers/replay-and-retries"
             ]
           },
           {
-            "group": "Security",
+            "group": "TIN identity",
             "pages": [
-              "security/invariants",
-              "security/threat-model",
-              "security/authority-and-keys",
-              "security/fail-closed",
-              "security/replay-protection",
-              "security/operator-boundaries"
+              "developers/private-tin-issuance",
+              "sdk/owner-balance"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "developers/network-status",
+              "sdk/troubleshooting",
+              "get-started/faq"
             ]
           }
         ]
       },
       {
-        "tab": "SDK",
+        "tab": "SDK & API",
         "groups": [
           {
-            "group": "Start Here",
+            "group": "Reference",
             "pages": [
               "sdk/index",
-              "sdk/getting-started",
               "sdk/configuration",
-              "developers/getting-started"
-            ]
-          },
-          {
-            "group": "Identity and Network",
-            "pages": [
-              "developers/private-tin-issuance",
-              "developers/network-status"
-            ]
-          },
-          {
-            "group": "Integration Guides",
-            "pages": [
-              "sdk/payment-guide",
-              "developers/payment-intent-lifecycle",
-              "developers/confidential-settlement",
-              "sdk/integrations",
-              "sdk/troubleshooting",
-              "developers/replay-and-retries"
-            ]
-          },
-          {
-            "group": "SDK Reference",
-            "pages": [
               "sdk/api-reference",
+              "api-reference/services"
+            ]
+          },
+          {
+            "group": "SDK entry points",
+            "pages": [
               "api-reference/sdk/tsn-sdk",
               "api-reference/sdk/tins/index",
               "api-reference/sdk/tins/createTinV1IdentityEnvelope"
             ]
           },
           {
-            "group": "Source Modules",
+            "group": "Payments and clients",
+            "pages": [
+              "api-reference/sdk/modules/canonical-message",
+              "api-reference/sdk/modules/client",
+              "api-reference/sdk/modules/contracts",
+              "api-reference/sdk/modules/cross-chain",
+              "api-reference/sdk/modules/funding-authorization",
+              "api-reference/sdk/modules/mempool",
+              "api-reference/sdk/modules/network-status",
+              "api-reference/sdk/modules/payment-authorization",
+              "api-reference/sdk/modules/payment-authorization-server",
+              "api-reference/sdk/modules/payment-jobs",
+              "api-reference/sdk/modules/program",
+              "api-reference/sdk/modules/quote",
+              "api-reference/sdk/modules/send-estimate",
+              "api-reference/sdk/modules/settlement-economics",
+              "api-reference/sdk/modules/token-registry",
+              "api-reference/sdk/modules/tsn-exit",
+              "api-reference/sdk/modules/wallet-transfer"
+            ]
+          },
+          {
+            "group": "Identity and access",
             "pages": [
               "api-reference/sdk/modules/authorization-device-authorization",
               "api-reference/sdk/modules/authorization-device-authorization-client",
@@ -125,84 +124,105 @@
               "api-reference/sdk/modules/authorization-server-device-registration-verifier",
               "api-reference/sdk/modules/authorization-server-tins-owner-verifier",
               "api-reference/sdk/modules/authorization-server-transient-owner-authorization",
-              "api-reference/sdk/modules/blockchain-solana-core",
-              "api-reference/sdk/modules/blockchain-solana-tsn",
-              "api-reference/sdk/modules/canonical-message",
-              "api-reference/sdk/modules/client",
-              "api-reference/sdk/modules/contracts",
-              "api-reference/sdk/modules/cross-chain",
               "api-reference/sdk/modules/device-key-fingerprints",
               "api-reference/sdk/modules/device-non-exportable-credentials",
+              "api-reference/sdk/modules/lit-threshold-provider",
+              "api-reference/sdk/modules/lit-tin-action-configuration",
+              "api-reference/sdk/modules/lit-tin-action-contract",
+              "api-reference/sdk/modules/recovery-history-recovery",
+              "api-reference/sdk/modules/sessions-private-session-request",
+              "api-reference/sdk/modules/sessions-proof-of-possession",
+              "api-reference/sdk/modules/sessions-server-private-request-verifier",
+              "api-reference/sdk/modules/tin-debit",
+              "api-reference/sdk/modules/tin-device-access",
+              "api-reference/sdk/modules/tin-device-key-envelope",
+              "api-reference/sdk/modules/tin-device-key-provider",
+              "api-reference/sdk/modules/tin-envelopes",
+              "api-reference/sdk/modules/tin-local-master-seed",
+              "api-reference/sdk/modules/tin-owner-balance",
+              "api-reference/sdk/modules/tin-private-controller",
+              "api-reference/sdk/modules/tin-threshold-nonce-receipt",
+              "api-reference/sdk/modules/tins"
+            ]
+          },
+          {
+            "group": "Protocol and privacy",
+            "pages": [
+              "api-reference/sdk/modules/blockchain-solana-core",
+              "api-reference/sdk/modules/blockchain-solana-tsn",
               "api-reference/sdk/modules/gpru",
               "api-reference/sdk/modules/gpru-babyjub-delta-cipher",
               "api-reference/sdk/modules/gpru-balance-history",
               "api-reference/sdk/modules/gpru-chain-history",
               "api-reference/sdk/modules/gpru-funding-note",
               "api-reference/sdk/modules/gpru-stealth-keys",
+              "api-reference/sdk/modules/gpru-tin-debit-opening",
+              "api-reference/sdk/modules/gpru-tin-debit-record",
               "api-reference/sdk/modules/gpru-transaction-record",
-              "api-reference/sdk/modules/lit-threshold-provider",
-              "api-reference/sdk/modules/lit-tin-action-configuration",
-              "api-reference/sdk/modules/lit-tin-action-contract",
-              "api-reference/sdk/modules/mempool",
-              "api-reference/sdk/modules/network-status",
-              "api-reference/sdk/modules/payment-authorization",
-              "api-reference/sdk/modules/payment-authorization-server",
-              "api-reference/sdk/modules/payment-jobs",
               "api-reference/sdk/modules/private-view-private-value-element",
-              "api-reference/sdk/modules/program",
-              "api-reference/sdk/modules/quote",
               "api-reference/sdk/modules/receipts-internal-receipt-envelope",
               "api-reference/sdk/modules/receipts-types",
-              "api-reference/sdk/modules/recovery-history-recovery",
-              "api-reference/sdk/modules/send-estimate",
-              "api-reference/sdk/modules/sessions-private-session-request",
-              "api-reference/sdk/modules/sessions-proof-of-possession",
-              "api-reference/sdk/modules/sessions-server-private-request-verifier",
-              "api-reference/sdk/modules/settlement-economics",
               "api-reference/sdk/modules/tcap-gpru-credit",
-              "api-reference/sdk/modules/tcap-one-time-credit",
-              "api-reference/sdk/modules/tin-device-access",
-              "api-reference/sdk/modules/tin-device-key-envelope",
-              "api-reference/sdk/modules/tin-device-key-provider",
-              "api-reference/sdk/modules/tin-envelopes",
-              "api-reference/sdk/modules/tin-local-master-seed",
-              "api-reference/sdk/modules/tin-private-controller",
-              "api-reference/sdk/modules/tin-threshold-nonce-receipt",
-              "api-reference/sdk/modules/tins",
-              "api-reference/sdk/modules/token-registry",
-              "api-reference/sdk/modules/tsn-exit",
-              "api-reference/sdk/modules/wallet-transfer"
+              "api-reference/sdk/modules/tcap-gpru-tin-debit",
+              "api-reference/sdk/modules/tcap-one-time-credit"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Protocol",
+        "groups": [
+          {
+            "group": "How TSN works",
+            "pages": [
+              "overview/how-it-works",
+              "overview/architecture",
+              "layers/tin",
+              "layers/tsnp",
+              "layers/tcap",
+              "layers/gpru",
+              "developers/confidential-settlement",
+              "developers/groth16-hidden-head",
+              "layers/dip",
+              "glossary/index"
             ]
           },
           {
-            "group": "Testing and Service Interfaces",
-            "pages": ["testing/verification", "api-reference/services"]
-          }
-        ]
-      },
-      {
-        "tab": "Operators",
-        "groups": [
-          {
-            "group": "Responsibilities and Integration",
+            "group": "Security and privacy",
             "pages": [
+              "security/threat-model",
+              "security/invariants",
+              "security/authority-and-keys",
+              "security/replay-protection",
+              "security/operator-boundaries",
+              "security/fail-closed"
+            ]
+          },
+          {
+            "group": "Service roles",
+            "pages": [
+              "operators/receiver",
               "operators/tsn-node",
-              "operators/tsn-cranker",
-              "operators/receiver"
+              "operators/tsn-cranker"
             ]
           }
         ]
       },
       {
-        "tab": "About",
+        "tab": "Resources",
         "groups": [
+          {
+            "group": "Integration testing",
+            "pages": [
+              "testing/verification"
+            ]
+          },
           {
             "group": "TrustLink Labs",
             "pages": [
               "about/trustlink-labs",
               "about/what-were-building",
               "about/engineering-principles",
-              "about/current-technology",
               "about/contribute",
               "about/community-and-governance"
             ]
@@ -211,10 +231,24 @@
       }
     ]
   },
-  "footerSocials": {
-    "x": "https://x.com/0xbigdream",
-    "github": "https://github.com/bigdreamsweb3/trustlink-pay"
-  },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/overview/introduction"
+    },
+    {
+      "source": "/overview/solana-integration",
+      "destination": "/about/current-technology#solana-devnet"
+    },
+    {
+      "source": "/overview/cross-network-roadmap",
+      "destination": "/about/current-technology#other-networks"
+    },
+    {
+      "source": "/overview/identity-attestations",
+      "destination": "/about/current-technology#identity-and-privacy"
+    }
+  ],
   "footer": {
     "socials": {
       "github": "https://github.com/Trustlink-Labs",

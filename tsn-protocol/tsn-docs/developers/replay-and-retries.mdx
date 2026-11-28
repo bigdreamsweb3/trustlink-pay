@@ -1,19 +1,19 @@
 ---
-title: "Replay Protection and Safe Retries"
-description: "How an application should handle repeated requests and uncertain transaction outcomes."
+title: "Retry a payment safely"
+sidebarTitle: "Safe retries"
+description: "Recover the original payment after a timeout, stale approval, or settlement failure."
 ---
 
-TSN settlement is designed to bind an authorized action to its funding context and to apply state changes through an atomic predecessor check. When the expected state has already advanced, a duplicate settlement cannot apply as though it were new.
+Keep the payment ID, returned funding work ID, and any signed deposit until the payment is reconciled. Use the original request and signature when a timeout leaves the result uncertain.
 
-For a balance-changing action, GPRU is intended to prove that the hidden user state is current and that the proposed transition follows from it. TCAP checks the relevant authorization and asset conditions and applies the transition atomically. The [current capability record](/about/current-technology) links bounded Devnet credit/accounting evidence; an application must still reconcile its own transaction and retry context.
+## Retry from the last known step
 
-## Handling an uncertain result
+| What happened | Next action |
+| --- | --- |
+| The payment intent response was lost | Retry the same message, note, and payment ID. Save the work ID when TSN returns it. |
+| The first funding completion returned `FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT` and no earlier attachment request is uncertain | Read current readiness and request a new wallet signature with a fresh blockhash for the same intent. |
+| The funding completion timed out or returned an uncertain result | Preserve the exact signed bytes and blockhash context. Check the work and original signature, then use the same completion for a retry. |
+| Funding confirmed and settlement is pending or failed | Keep the existing deposit. Inspect the linked settlement status and ask the operator to recover that settlement if required. |
+| A funding signature is reported after a submission failure | Check that signature on the configured Solana cluster before starting another deposit. Follow [funding troubleshooting](/sdk/troubleshooting#stale-signed-funding). |
 
-1. Keep the original request identifier and any transaction signature.
-2. Query the SDK or configured service for the latest request status.
-3. If a transaction signature exists, check its result on the intended Solana cluster before resubmitting.
-4. If the sender's signed transaction expired or its blockhash is stale, prepare a fresh transaction and ask the sender to authorize it again.
-
-Do not let an operator edit the payment amount, destination, or other sender-approved terms to make a retry succeed. A service timeout is not proof that a transaction failed; rely on the chain result and current protocol state.
-
-For the full replay/nullifier contract and source-level behavior, see the [repository's security and protocol documentation](https://github.com/bigdreamsweb3/trustlink-pay/tree/main/docs).
+A change to the recipient, asset, or amount requires a new signed payment message. The wallet private key stays with the owner. Read [Track a wallet-to-TIN payment](/developers/payment-intent-lifecycle) for the public work fields and [request contracts](/api-reference/services#owner-funding-readiness-and-completion) for completion errors.

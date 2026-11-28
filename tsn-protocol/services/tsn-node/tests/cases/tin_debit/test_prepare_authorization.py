@@ -15,23 +15,27 @@ async def test_prepare_authorization(self):
     key = SigningKey(bytes([73])*32)
     public = bytes(key.verify_key).hex()
     body = {"senderTin":"1234567890","recipientTin":"2345678901","tokenMintAddress":"11111111111111111111111111111111",
+        "recipientDisplayName":"Bob", "recipientDisplayNameSource":"owner-provided", "recipientVerifiedCredentials":[],
         "ownerPublicKey":public,"expiresAt":str(int(time.time())+240)}
     domain = "..." + hashlib.sha256(b"trustlink-pay:tsn:canonical-signing:v1").hexdigest()[-8:]
     node = SimpleNamespace(TSN_CANONICAL_DOMAIN_DISPLAY=domain)
     expires = datetime.fromtimestamp(int(body["expiresAt"]), timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     message = _build_canonical_message(node, "TIN Balance Payment Preparation", [
         ("Sender TIN", body["senderTin"]), ("Recipient TIN", body["recipientTin"]),
+        ("Recipient Name", "Bob"), ("Recipient Name Source", "owner-provided"), ("Recipient Verified Credentials", "None attached"),
         ("Token Mint", body["tokenMintAddress"]), ("Expires", expires),
     ]).encode("utf-8")
     body["signature"] = key.sign(message).signature.hex()
     route = {"ownerPubkeyHash":hashlib.sha256(bytes(key.verify_key)).hexdigest(),"gpruElgamalKeyCommitment":"01"*32}
     node.read_onchain_tin_tip_route = AsyncMock(return_value=route)
+    node.resolve_tin_identity_for_verification = AsyncMock(return_value={"displayName":"Bob", "ownerPubkeyHash":route["ownerPubkeyHash"], "verifiedCredentials":[]})
     context = {"asset":{"tokenId":1,"decimals":6},"oldRoot":"02"*32,"tipRoot":"03"*32,"rootSequence":4,"deploymentCommitment":"04"*32,"slot":10}
     with patch("api.handlers.prepare_tin_debit.read_debit_context",AsyncMock(return_value=context)) as read:
         result = await prepare_tin_debit_request(node,TinDebitPrepareRequest(**body))
         self.assertEqual(result["tokenId"],1)
         self.assertEqual(read.await_count,1)
-        for field,value in (("signature","00"*64),("recipientTin","3456789012"),("expiresAt",str(int(time.time())+1000))):
+        for field,value in (("signature","00"*64),("recipientTin","3456789012"),("expiresAt",str(int(time.time())+1000)),
+                            ("recipientDisplayName", "Mallory"), ("recipientVerifiedCredentials", [{"credentialType":"government-id", "issuer":"untrusted", "claims":{}}])):
             read.reset_mock()
             with self.subTest(field=field),self.assertRaises(HTTPException):
                 await prepare_tin_debit_request(node,TinDebitPrepareRequest(**{**body,field:value}))

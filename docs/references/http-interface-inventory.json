@@ -167,7 +167,7 @@
       "path": "/network/funding/complete",
       "function": "post_complete_funding",
       "file": "tsn-protocol/services/tsn-node/api/handlers/post_complete_funding.py",
-      "line": 28,
+      "line": 40,
       "signature": "request: CompleteFundingRequest",
       "implementationSignature": "node: Dependencies, request: CompleteFundingRequest",
       "returns": "dict[str, Any]",

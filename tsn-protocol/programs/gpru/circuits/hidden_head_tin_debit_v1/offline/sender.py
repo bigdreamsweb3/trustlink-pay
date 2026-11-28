@@ -10,4 +10,4 @@ from settlement.debit.preparation.validate_opening import validate_opening
 from settlement.debit.preparation._route_record_key import _route_record_key
 from settlement.debit.preparation._encrypt_memo import _encrypt_memo
 from settlement.debit.preparation.prepare_sender_tin_debit import prepare_sender_tin_debit
-from settlement.debit.preparation.contract import OPENING_TAG, OPENING_FIELDS, OPENING_DOMAIN
+from settlement.debit.preparation.contract import OPENING_TAG, OPENING_FIELDS

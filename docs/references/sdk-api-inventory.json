@@ -2110,8 +2110,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 294,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L294"
+            "line": 301,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L301"
           }
         },
         {
@@ -2143,8 +2143,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 235,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L235"
+            "line": 242,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L242"
           }
         },
         {
@@ -2167,8 +2167,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 352,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L352"
+            "line": 359,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L359"
           }
         },
         {
@@ -2179,7 +2179,7 @@
           ],
           "docs": "Wallet-readable consent to resolve the current context for a TIN balance payment.",
           "signatures": [
-            "(params: { senderTin: string; recipientTin: string; tokenMintAddress: string; expiresAt: string; }): string"
+            "(params: { senderTin: string; recipientTin: string; recipientDisplayName: string; recipientDisplayNameSource: \"owner-provided\" | \"not provided\"; recipientVerifiedCredentials: readonly VerifiedRecipientCredential[]; tokenMintAddress: string; expiresAt: string; }): string"
           ],
           "constructors": [],
           "methods": [],
@@ -2193,6 +2193,9 @@
             "/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test",
             "/^[1-9]\\d{0,10}$/.test",
             "buildMessage",
+            "canonicalDisplayName",
+            "params.recipientDisplayName.trim",
+            "canonicalRecipientCredentials",
             "Number"
           ],
           "source": {
@@ -2221,8 +2224,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 368,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L368"
+            "line": 375,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L375"
           }
         },
         {
@@ -2302,8 +2305,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 330,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L330"
+            "line": 337,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L337"
           }
         },
         {
@@ -2335,8 +2338,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 267,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L267"
+            "line": 274,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L274"
           }
         },
         {
@@ -2361,8 +2364,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 394,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L394"
+            "line": 401,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L401"
           }
         },
         {
@@ -2387,8 +2390,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 384,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L384"
+            "line": 391,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L391"
           }
         },
         {
@@ -2483,8 +2486,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
-            "line": 195,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L195"
+            "line": 202,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts#L202"
           }
         }
       ]
@@ -5230,13 +5233,13 @@
           "directThrowExpressions": [],
           "directCalls": [
             "encoder.encode",
-            "hexToBytes",
+            "[\n    \"TSN TIN Balance Payment Approval\", \"---\",\n    \"Purpose: Approve the amount and recipient bound to this payment commitment\",\n    `Payment Commitment: ${tinDebitHexV1(authorizationCommitment, \"Transfer authorization\", true, true)}`,\n    `Domain: ${TSN_CANONICAL_DOMAIN_DISPLAY}`,\n  ].join",
             "tinDebitHexV1"
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 73,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L73"
+            "line": 75,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L75"
           }
         },
         {
@@ -5256,12 +5259,16 @@
           "directCalls": [
             "validateTinDebitOpeningPacketV1",
             "encoder.encode",
-            "[packet.leg, packet.authorizationCommitment,\n    packet.routeKeyCommitment, packet.tokenId,\n    packet.sequence, packet.previousMemoCommitment, packet.balance, packet.blinding].join"
+            "[packet.leg, packet.authorizationCommitment,\n    packet.routeKeyCommitment, packet.tokenId,\n    packet.sequence, packet.previousMemoCommitment, packet.balance, packet.blinding].join",
+            "bytesToHex",
+            "sha256",
+            "openingBytes.fill",
+            "[\n    \"TSN Sender Balance Verification\", \"---\",\n    \"Purpose: Share my sender balance opening with TSN Node to verify this payment\",\n    `Payment Commitment: ${packet.authorizationCommitment}`,\n    `Asset ID: ${packet.tokenId}`, `Sender Head Sequence: ${packet.sequence}`,\n    `Opening Digest: ${digest}`, `Domain: ${TSN_CANONICAL_DOMAIN_DISPLAY}`,\n  ].join"
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 106,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L106"
+            "line": 112,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L112"
           }
         },
         {
@@ -5289,8 +5296,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 37,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L37"
+            "line": 39,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L39"
           }
         },
         {
@@ -5318,8 +5325,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 45,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L45"
+            "line": 47,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L47"
           }
         },
         {
@@ -5337,8 +5344,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 9,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L9"
+            "line": 11,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L11"
           }
         },
         {
@@ -5356,8 +5363,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 10,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L10"
+            "line": 12,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L12"
           }
         },
         {
@@ -5375,8 +5382,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 79,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L79"
+            "line": 85,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L85"
           }
         },
         {
@@ -5394,8 +5401,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 86,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L86"
+            "line": 92,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L92"
           }
         },
         {
@@ -5428,8 +5435,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 114,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L114"
+            "line": 129,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L129"
           }
         },
         {
@@ -5456,8 +5463,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 17,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L17"
+            "line": 19,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L19"
           }
         },
         {
@@ -5483,8 +5490,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 24,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L24"
+            "line": 26,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L26"
           }
         },
         {
@@ -5502,8 +5509,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 82,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L82"
+            "line": 88,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L88"
           }
         },
         {
@@ -5538,8 +5545,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts",
-            "line": 89,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L89"
+            "line": 95,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/gpru/tin-debit-opening.ts#L95"
           }
         }
       ]
@@ -10903,6 +10910,7 @@
             "nacl.sign.detached.verify",
             "new PublicKey(walletAddress).toBytes",
             "prepareMessage.fill",
+            "params.recipientDisplayName.trim",
             "bytesToHex",
             "prepareSignature.fill",
             "parseTokenAmountToBaseUnits(params.amount, ready.decimals).toString",
@@ -10924,8 +10932,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tin-debit.ts",
-            "line": 23,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-debit.ts#L23"
+            "line": 26,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-debit.ts#L26"
           }
         },
         {
@@ -10938,7 +10946,7 @@
           "signatures": [],
           "constructors": [],
           "methods": [],
-          "declaredType": "export type SendTinDebitV1Params = LoadTinOwnerBalanceV1Params & {\r\n  recipientTin: string;\r\n  tokenMintAddress: string;\r\n  amount: string;\r\n  debitClient: TinDebitClientV1;\r\n  paymentId: string;\r\n  retryState: TinDebitRetryStateV1;\r\n};",
+          "declaredType": "export type SendTinDebitV1Params = LoadTinOwnerBalanceV1Params & {\r\n  recipientTin: string;\r\n  recipientDisplayName: string;\r\n  recipientDisplayNameSource: \"owner-provided\" | \"not provided\";\r\n  recipientVerifiedCredentials: readonly VerifiedRecipientCredential[];\r\n  tokenMintAddress: string;\r\n  amount: string;\r\n  debitClient: TinDebitClientV1;\r\n  paymentId: string;\r\n  retryState: TinDebitRetryStateV1;\r\n};",
           "directThrowExpressions": [],
           "directCalls": [],
           "source": {

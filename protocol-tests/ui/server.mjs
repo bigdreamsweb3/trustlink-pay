@@ -728,9 +728,15 @@ async function handleApi(req, res, url) {
     if (!prepared?.request || !prepared.readiness || prepared.senderWallet !== session.wallet || !completion) {
       return json(res, 409, { error: "TIN_CREDIT_FUNDING_PREPARATION_UNAVAILABLE" });
     }
-    if (prepared.completion && JSON.stringify(prepared.completion) !== JSON.stringify(completion)) {
+    const serialized = JSON.stringify(completion);
+    const completionHash = createHash("sha256").update(serialized).digest("hex");
+    if (prepared.expiredCompletionHash === completionHash) {
+      return json(res, 409, { error: "TIN_CREDIT_FUNDING_APPROVAL_TOO_OLD" });
+    }
+    if (prepared.completion && JSON.stringify(prepared.completion) !== serialized) {
       return json(res, 409, { error: "TIN_CREDIT_SIGNED_ATTEMPT_ALREADY_SAVED" });
     }
+    if (prepared.completionInFlight) return json(res, 409, { error: "TIN_CREDIT_FUNDING_COMPLETION_IN_PROGRESS" });
     if (!prepared.completion) {
       const issued = prepared.senderFundingBlockhashContext, supplied = completion.senderFundingBlockhashContext;
       if (!issued || supplied?.blockhash !== issued.blockhash || supplied?.lastValidBlockHeight !== issued.lastValidBlockHeight
@@ -739,19 +745,36 @@ async function handleApi(req, res, url) {
         const checked = tsnSdk.buildCompleteTsnFundingRequest({ request: prepared.request, readiness: prepared.readiness, workId: prepared.workId,
           senderFundingDepositTxB64: completion.senderFundingDepositTxB64, senderFundingBlockhashContext: supplied,
           tcapProgramId: new PublicKey(prepared.tcapProgramId) });
-        if (JSON.stringify(checked) !== JSON.stringify(completion)) return json(res, 409, { error: "TIN_CREDIT_COMPLETION_DIFFERS_FROM_APPROVAL" });
+        if (JSON.stringify(checked) !== serialized) return json(res, 409, { error: "TIN_CREDIT_COMPLETION_DIFFERS_FROM_APPROVAL" });
       } catch { return json(res, 422, { error: "SIGNED_FUNDING_TRANSACTION_DIFFERS_FROM_APPROVAL" }); }
       // A lost response never permits a replacement wire or blockhash.
       prepared.completion = completion;
     }
     const nodeUrl = configuredNodeUrl();
     if (!nodeUrl) return json(res, 503, { error: "TSN_NODE_URL_NOT_CONFIGURED_FOR_LIVE_MODE" });
-    const response = await fetchNodeResponse(fetch, `${nodeUrl}/network/funding/complete`, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify(prepared.completion), signal: AbortSignal.timeout(90_000) });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) return json(res, response.status, result);
-    prepared.attached = true;
-    return json(res, 200, result);
+    const priorOutcomeUnknown = prepared.completionOutcomeUnknown;
+    prepared.completionInFlight = true;
+    prepared.completionOutcomeUnknown = true;
+    try {
+      const response = await fetchNodeResponse(fetch, `${nodeUrl}/network/funding/complete`, { method: "POST", headers: { "content-type": "application/json" },
+        body: serialized, signal: AbortSignal.timeout(90_000) });
+      const result = await response.json().catch(() => ({}));
+      if (!priorOutcomeUnknown && response.status === 409 && result?.detail === "FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT") {
+        // Keep the same refusal available if the browser lost this response.
+        prepared.expiredCompletionHash = completionHash;
+        prepared.completion = null;
+        prepared.completionOutcomeUnknown = false;
+        return json(res, 409, { error: "TIN_CREDIT_FUNDING_APPROVAL_TOO_OLD" });
+      }
+      if (!priorOutcomeUnknown && response.status === 503 && result?.detail === "FUNDING_BLOCK_HEIGHT_UNAVAILABLE_BEFORE_ATTACHMENT") {
+        prepared.completionOutcomeUnknown = false;
+      }
+      if (!response.ok) return json(res, response.status, result);
+      prepared.attached = true;
+      return json(res, 200, result);
+    } finally {
+      prepared.completionInFlight = false;
+    }
   }
 
   if (req.method === "POST" && url.pathname === "/api/tsn/sdk/cancel-tin-credit") {

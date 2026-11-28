@@ -98,6 +98,7 @@ test("funding refuses a signed wire below the 20-block margin and permits its ex
       assert.equal(error.evidence.signature, trace.expectedSignature);
       assert.deepEqual(trace.attempts[0], { endpoint: "PRIMARY", phase: "BLOCK_HEIGHT", observedBlockHeight: height,
         remainingBlocks: 1100 - height, sendInvoked: false, outcome: "BLOCKHASH_TOO_OLD_FOR_SUBMISSION" });
+      assert.ok(error.message.includes(`observedBlockHeight=${height} remainingBlocks=${1100 - height} minimumRemainingBlocks=20`));
       assert.doesNotMatch(error.message, /nonexecution|not executed|expired/i);
       return true;
     });

@@ -19,7 +19,7 @@ evidence limits below.
 
 Planned lower-fee EVM evaluation prioritizes Base, Arbitrum and Polygon; gas still applies, Ethereum Layer 1 is outside the current scope, and no enabled cross-network destination is claimed. Resolved TIN names are owner-provided; issuer-backed attestations remain planned. See the [public integration guidance](tsn-docs/sdk/integrations.mdx) and [canonical integration plan](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/CROSS-NETWORK-PAYMENTS-BUILD-PLAN.md).
 
-The [offline private-transfer core](programs/gpru/circuits/hidden_head_transfer_v1/README.md) uses the sender's approval/opening and atomically credits the recipient's authenticated balance point with a separate twenty-input circuit. The recipient supplies no opening or signature and can remain offline; encrypted records support later recovery. It has no deployed instruction, payment API or XP flow, and existing wallet deposit/credit behavior and the following credit diagram are unchanged.
+The [offline private-transfer core](programs/gpru/research/hidden_head_transfer_v1/README.md) uses the sender's approval/opening and atomically credits the recipient's authenticated balance point with a separate twenty-input circuit. The recipient supplies no opening or signature and can remain offline; encrypted records support later recovery. It has no deployed instruction, payment API or XP flow, and existing wallet deposit/credit behavior and the following credit diagram are unchanged.
 
 ## Wallet-to-TIN credit flow and data boundaries
 
@@ -44,7 +44,7 @@ flowchart TB
     subgraph NODE["3. TSN Node — funding verification"]
         direction TB
         G["Verify signed intent, recipient and asset<br/>Read advisory wallet balance; sign FUNDING_READY"]
-        GD["Attach same-intent signed deposit atomically<br/>Create settlement; verify unchanged deposit"]
+        GD["Check remaining block height and attach signed deposit<br/>Receiver creates settlement; Node verifies unchanged wire"]
         H["Return final signed VERIFIED projection<br/>Cranker receives permitted execution fields"]
         G --> C --> GD --> H
     end

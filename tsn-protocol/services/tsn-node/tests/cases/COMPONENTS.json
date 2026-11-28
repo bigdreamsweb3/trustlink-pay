@@ -1971,6 +1971,22 @@
   ],
   "newComponents": [
     {
+      "component": "cases/receiver_lease_renewal/functions/test_fresh_signed_deposit_uses_claim.py",
+      "name": "test_fresh_signed_deposit_uses_claim",
+      "definitionLine": 8,
+      "async": true,
+      "kind": "test",
+      "provenance": "Added November 26 for exact signed funding claim reuse and its scheduled lease renewal."
+    },
+    {
+      "component": "cases/receiver_lease_renewal/functions/test_signed_deposit_reuse_requires_active_claim.py",
+      "name": "test_signed_deposit_reuse_requires_active_claim",
+      "definitionLine": 7,
+      "async": true,
+      "kind": "test",
+      "provenance": "Added November 26 for short, mismatched and malformed claim fallback to immediate renewal."
+    },
+    {
       "component": "cases/deposit_rpc/functions/f008_setUp.py",
       "name": "setUp",
       "definitionLine": 6,
@@ -2205,7 +2221,7 @@
     {
       "component": "cases/staged_funding/functions/test_completion_retry_and_fences.py",
       "name": "test_completion_retry_and_fences",
-      "definitionLine": 9,
+      "definitionLine": 10,
       "async": true,
       "kind": "test",
       "provenance": "Added after the original extraction; current source location only, no original test hash or historical line is assigned."
@@ -2331,6 +2347,14 @@
       "async": true,
       "kind": "test",
       "provenance": "Added November 24 for TIN-Debit; scoped synthetic tests, no historical extraction provenance."
+    },
+    {
+      "component": "cases/tin_debit/test_prepare_work_timing.py",
+      "name": "test_prepare_work_timing",
+      "definitionLine": 13,
+      "async": true,
+      "kind": "test",
+      "provenance": "Added November 26 for TIN-Debit overlapping route reads and phase timings; synthetic offline regression."
     },
     {
       "component": "cases/tin_debit/test_wire.py",
@@ -2499,6 +2523,22 @@
       "async": true,
       "kind": "test",
       "provenance": "Added November 25 for local outbound relay/cache/resource controls; synthetic offline checks only."
+    },
+    {
+      "component": "cases/tip_snapshot_auto_sync/functions/test_creation_receipt_version_and_signature.py",
+      "name": "test_creation_receipt_version_and_signature",
+      "definitionLine": 6,
+      "async": false,
+      "kind": "test",
+      "provenance": "Added November 28 for transaction version and first-signature validation in TIP history."
+    },
+    {
+      "component": "cases/tip_snapshot_auto_sync/functions/test_cold_rebuild_mixed_registry_layouts.py",
+      "name": "test_cold_rebuild_mixed_registry_layouts",
+      "definitionLine": 15,
+      "async": true,
+      "kind": "test",
+      "provenance": "Added November 28 for mixed TIP route leaf reconstruction and scan-field validation."
     }
   ],
   "mappingBoundary": "Original 231 components and originalTests hashes retain their extraction provenance. newComponents separately records later authored test and fixture functions; source references do not measure execution or branch coverage.",

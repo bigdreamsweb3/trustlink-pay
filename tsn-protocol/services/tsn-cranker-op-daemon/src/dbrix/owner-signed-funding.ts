@@ -52,7 +52,11 @@ export class OwnerFundingSubmissionError extends Error {
   readonly evidence: Record<string, unknown>;
 
   constructor(readonly reason: string, trace: FundingSubmissionTrace) {
-    super(`TCAP funding submission failed phase=${trace.attempts.at(-1)?.phase ?? "BLOCK_HEIGHT"} reason=${reason}; reconcile signature ${trace.expectedSignature}`);
+    const attempt = trace.attempts.at(-1);
+    const height = attempt?.phase === "BLOCK_HEIGHT" && attempt.observedBlockHeight !== null
+      ? ` observedBlockHeight=${attempt.observedBlockHeight} remainingBlocks=${attempt.remainingBlocks} minimumRemainingBlocks=${trace.minimumRemainingBlocks}`
+      : "";
+    super(`TCAP funding submission failed phase=${attempt?.phase ?? "BLOCK_HEIGHT"} reason=${reason}${height}; reconcile signature ${trace.expectedSignature}`);
     this.name = "OwnerFundingSubmissionError";
     this.evidence = {
       signature: trace.expectedSignature,

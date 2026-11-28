@@ -5872,8 +5872,8 @@
     {
       "path": "tsn-protocol/tsn-docs/about/engineering-principles.mdx",
       "title": "TrustLink Labs Design Principles",
-      "sha256": "decc630987caf069e2f0e8447df75710014f13edd9e699dbef221c0a8c2c6f6a",
-      "lines": 23,
+      "sha256": "888efe2009197c5a2efae51011b507c144695fce17f49e55ef94d5be4314a3f4",
+      "lines": 25,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled private credit and complete aggregate epoch accounting, reviewed November 7. Offline checks remain separate from unverified SBF, matching activation, live flow and full privacy.",
       "evidence": [
@@ -5883,11 +5883,11 @@
       ],
       "statusStatements": [
         {
-          "line": 15,
+          "line": 17,
           "text": "GPRU is designed to guard the integrity and privacy of a user's private state as it is presented to TCAP. Its proof should show that the hidden state is current and that the proposed transition follows from it. TCAP governs accepted assets and liquidity, then applies authorized changes atomically. GPRU does not hold funds or replace TCAP's checks."
         },
         {
-          "line": 21,
+          "line": 23,
           "text": "Experimental native credit uses a private-secret nullifier and fresh blinded amount commitment, with no individual reserve-liability change. TCAP publishes complete 2–64-credit epoch totals after GPRU proof verification. The November 16 test deployment confirmed two credits and their epoch accounting. Offline proofs and owner-history recovery have "
         }
       ]
@@ -5919,7 +5919,7 @@
     {
       "path": "tsn-protocol/tsn-docs/about/what-were-building.mdx",
       "title": "What TrustLink Labs Builds",
-      "sha256": "438851164e7a1d9a692db55cb6974465cc17620952d94f575d391152e3a21779",
+      "sha256": "22c96f8760fcd6e2b46f274322ae95a9e58ce5b691a8819bdef78b70d9cc892f",
       "lines": 15,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -7314,9 +7314,9 @@
     },
     {
       "path": "tsn-protocol/tsn-docs/overview/introduction.mdx",
-      "title": "Build confidential payments with TSN",
-      "sha256": "3a52a3f9dc41b84e71e35dff803f19e36891b082b6a293897c7b37ece9e1156d",
-      "lines": 46,
+      "title": "TSN: Hybrid settlement infrastructure for identity-first, privacy-preserving, and confidential on-chain payments",
+      "sha256": "73cdac5f47390af941837a25dd67f4f70b96fd890b9ca4bb49eb6c9bae30356b",
+      "lines": 52,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [

@@ -6,9 +6,11 @@ description: "The protocol principles behind identity separation, private-state 
 
 TSN separates transfer identity, private-state verification, and asset settlement so that each has a clear authority boundary.
 
-## Identity stays separate from custody
+## Wallet keys and on-chain reserves
 
-TIP manages registered transfer identities. The sender enters the recipient's 10-digit TIN at checkout. Each owner keeps the signing key for their non-custodial wallet and uses it to approve payments. Deposited assets are held in protocol reserves governed by TCAP's on-chain rules.
+TIP manages registered transfer identities. At checkout, the sender enters the recipient's 10-digit TIN and signs the payment approval with their own wallet. The signing key stays with the wallet owner.
+
+For deposited assets, TCAP sets the token authority of each reserve vault to an address controlled by the program. TCAP's on-chain instructions govern when funds can move.
 
 ## Private state is checked before settlement
 

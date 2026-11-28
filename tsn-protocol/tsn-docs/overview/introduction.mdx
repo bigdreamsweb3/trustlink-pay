@@ -1,15 +1,21 @@
 ---
-title: "Build confidential payments with TSN"
+title: "TSN: Hybrid settlement infrastructure for identity-first, privacy-preserving, and confidential on-chain payments"
 sidebarTitle: "Overview"
-description: "Add confidential payments to your app with 10-digit payment identities and wallet-controlled approvals."
+description: "Let users get paid with their TIN, a 10-digit on-chain identity that keeps their receiving wallet address out of checkout."
 mode: "wide"
 ---
 
-Give customers the familiarity of mobile money with a 10-digit **Transfer Identity Number (TIN)**. Use it for checkout, invoices, or person-to-person payments. The recipient shares their TIN and keeps their wallet address out of the payment form.
+Give your users a **Transfer Identity Number (TIN)** they can share like a mobile money number. Resolve the TIN before requesting payment approval so the sender can confirm the intended recipient using the number and name on the TIN record. TSN plans to let recipients choose whether to share a legal name verified against a government-issued ID. [Recipient lookup](/developers/private-tin-issuance)
 
-Customers approve payments from non-custodial wallets and keep their signing keys. TSN enforces settlement on a decentralized chain while keeping TIN balances and individual settlement amounts confidential. [Privacy and data handling](/security/threat-model)
+Anyone with a public wallet address can look up its public transactions and follow new activity. TSN keeps TIN balances and individual settlement amounts confidential. Users can view their TIN balance after approving access with their wallet and use it to pay other TINs. [Privacy and data handling](/security/threat-model)
+
+TSN payments are non-custodial. Your users keep their wallet keys and authorize outgoing payments. TSN coordinates and verifies payments off-chain. Programs on a decentralized blockchain enforce settlement and govern how deposited funds move through protocol vaults.
+
+TSN is also building a way to pay a wallet address from a TIN balance. [Supported flows and networks](/about/current-technology)
 
 ## Get started
+
+Use the TSN SDK to add TIN creation, payment approvals, and status checks to your dApp, wallet, or crypto payment system.
 
 <CardGroup cols={2}>
   <Card title="Install the TSN SDK" icon="download" href="/sdk/getting-started">

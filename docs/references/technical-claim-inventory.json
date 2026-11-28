@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "scope": "Prose paragraphs/list groups and fenced code review units across every inventoried document. Paragraphs may contain multiple technical assertions; this is conservative review coverage, not a proof of exhaustive semantic verification.",
   "classificationPolicy": "Explicit claim rules override document disposition. CURRENT describes source matching; VERIFIED is bounded to attributed observations. Generated comments and unexecuted code default UNVERIFIED. Page links cannot certify live deployment.",
-  "documentsCovered": 380,
-  "unitCount": 7524,
+  "documentsCovered": 381,
+  "unitCount": 7532,
   "statuses": {
-    "CURRENT": 2302,
+    "CURRENT": 2308,
     "EXPERIMENTAL": 1163,
     "HISTORICAL": 607,
     "PROPOSED": 91,
     "RETIRED": 6,
-    "UNVERIFIED": 3341,
+    "UNVERIFIED": 3343,
     "VERIFIED": 14
   },
   "explicitRuleMatches": {
@@ -11216,6 +11216,29 @@
       "unitKind": "prose",
       "sha256": "5443acf24b39040eb977b7528707f58e2e2bdc73a861350522086d6488c68000",
       "excerpt": "`verify-sdk-examples.mjs` typechecked eight examples and passed 13 offline scenarios. The connection, wallet approval and payment status snippets typechecked, and five isolated mock cases checked work identity and transaction finality. MDX compilation passed for 108 pages and Mermaid parsed 35 diagrams. The repository-wide link audit reported four existing links in the November 22 positioning record and one existing operator-guide policy finding. Theme rendering and live payments were outside this validation.",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Records the full TSN product vision, source retirement, bounded verification and outstanding publication/fixture limits; not a claim of completed production capabilities.",
+      "evidence": [
+        "docs/laboratory/architecture-map.md",
+        "docs/laboratory/credit-abi.md",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/sdks/tsn-sdk/src/canonical-message.ts",
+        "tsn-protocol/services/tsn-node/verification/identity/resolve_tin_identity_for_verification.py",
+        "tsn-protocol/services/tsn-node/app/networking/cross_chain/ready_destination_networks.py",
+        "tsn-protocol/services/tsn-node/app/networking/cross_chain/verify_destination_route.py",
+        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
+        "docs/references/FUNDING-ISOLATION-20261125.md"
+      ]
+    },
+    {
+      "id": "docs/DOCUMENTATION_STATUS.md::1023db57761c3520",
+      "path": "docs/DOCUMENTATION_STATUS.md",
+      "line": 487,
+      "section": "TSN documentation reconstruction status and continuation record > Public integration guides — November 28, 2026",
+      "unitKind": "prose",
+      "sha256": "1023db57761c3520b2c9e6bf65601574845fb5bcd06749193ea696a55fa16f2c",
+      "excerpt": "The [Create a TIN guide](../tsn-protocol/tsn-docs/developers/create-tin.mdx) now appears before payment setup. Navigation checks resolved the header, sidebar, homepage, and payment guide links. The SDK example typechecked and a mocked Receiver verified the exact signed message submission. With this guide, all 109 MDX pages compiled.",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Records the full TSN product vision, source retirement, bounded verification and outstanding publication/fixture limits; not a claim of completed production capabilities.",
@@ -66899,12 +66922,12 @@
       "evidence": []
     },
     {
-      "id": "docs/protocol-flows/tin-creation/README.md::3ce72da14bdcc6ed",
+      "id": "docs/protocol-flows/tin-creation/README.md::80c38f6dd71c7fb4",
       "path": "docs/protocol-flows/tin-creation/README.md",
       "line": 52,
       "section": "TIN V1 Creation Flow > Documents",
       "unitKind": "prose",
-      "sha256": "3ce72da14bdcc6eda9d63ac140008d1d49fa890d1aa0deb6bf4752adf9c478c0",
+      "sha256": "80c38f6dd71c7fb4ca46fdf48416463ab5010cfb0cf09c1e43f237f13576681d",
       "excerpt": "- [01 Receiver ingress](01-receiver-ingress.md) describes the exact payload\n  and Receiver responsibility.\n- [02 Node verification](02-node-verification.md) identifies the retired\n  program-assigned schema as historical and documents the current signed V1\n  verification receipt.\n- [03 Cranker lease](03-cranker-lease.md) documents receipt validation and\n  authorized work leasing.\n- [04 On-chain finalization](04-onchain-finalization.md) describes direct and\n  staged creation transactions.\n- [05 Evidence](05-evidence.md) records the observed Devnet completion and the\n  evidence needed for future ",
       "status": "UNVERIFIED",
       "reviewOrigin": "document-disposition",
@@ -90458,13 +90481,13 @@
       "evidence": []
     },
     {
-      "id": "tsn-protocol/tsn-docs/README.md::0aa29c5277c93292",
+      "id": "tsn-protocol/tsn-docs/README.md::1977445ef3eee5b2",
       "path": "tsn-protocol/tsn-docs/README.md",
       "line": 3,
-      "section": "TSN public documentation and developer handbook",
+      "section": "TSN developer handbook",
       "unitKind": "prose",
-      "sha256": "0aa29c5277c932922a1aa2f8e15c5f97e0069cee5eb048e19676ed68ea0766ae",
-      "excerpt": "This is the existing Mintlify site. `docs.json` owns routes/navigation; `.mdx` pages contain public protocol and SDK guidance. Internal research, source engineering, operator commands and dated evidence live in the [Laboratory record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/README.md).",
+      "sha256": "1977445ef3eee5b29bbad4ddb946495f108d80693be00221427523c32da7189b",
+      "excerpt": "This Mintlify site covers adding TIN-based Solana Devnet payments to an application. [Create a TIN](developers/create-tin.mdx), [connect to TSN](developers/getting-started.mdx), [accept a wallet payment](sdk/payment-guide.mdx), [track settlement](developers/payment-intent-lifecycle.mdx), [send from a TIN balance](sdk/tin-debit.mdx), and [read an owner balance](sdk/owner-balance.mdx). The [SDK reference](sdk/api-reference.mdx) gives the TypeScript signatures, and the [service reference](api-reference/services.mdx) gives the HTTP contracts.",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -90477,13 +90500,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/README.md::77a69b2adf03dfab",
+      "id": "tsn-protocol/tsn-docs/README.md::db800cf25dc680cb",
       "path": "tsn-protocol/tsn-docs/README.md",
-      "line": 5,
-      "section": "TSN public documentation and developer handbook",
+      "line": 7,
+      "section": "TSN developer handbook > Develop and validate",
       "unitKind": "prose",
-      "sha256": "77a69b2adf03dfab4cc6948aaea51f762661fce4ad125eb3347e06b529dd15dc",
-      "excerpt": "Start with [architecture](overview/architecture.mdx), [payment lifecycle](developers/payment-intent-lifecycle.mdx), [SDK installation](sdk/getting-started.mdx), [configuration](sdk/configuration.mdx), [payment examples](sdk/payment-guide.mdx), [complete API reference](sdk/api-reference.mdx) and [glossary](glossary/index.mdx). Node/Cranker public role guides link the existing internal operational runbooks.",
+      "sha256": "db800cf25dc680cb4fbefcf7a4812a2060e5f5f690e9c2b1d3f162b0c1e01bd4",
+      "excerpt": "`docs.json` defines the navigation, logo, and colors. TypeScript examples live in `sdk/examples`. From the [full development workspace](https://github.com/bigdreamsweb3/trustlink-pay), build and verify examples with the existing commands.",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -90496,69 +90519,12 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/README.md::c59fec42693ad5fc",
+      "id": "tsn-protocol/tsn-docs/README.md::9d43c028d7ebd8d5",
       "path": "tsn-protocol/tsn-docs/README.md",
       "line": 9,
-      "section": "TSN public documentation and developer handbook > Development and validation",
-      "unitKind": "prose",
-      "sha256": "c59fec42693ad5fc39b8a10c30b95be93b5f9395849a1077cc535fe374a2bbd6",
-      "excerpt": "Contributors and agents in any environment follow the [documentation maintenance manual](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/DOCUMENTATION_MAINTENANCE.md) and applicable [repository instructions](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/AGENTS.md). The manual covers both documentation destinations, implementation evidence, examples/diagrams, history and completion reports.",
-      "status": "CURRENT",
-      "reviewOrigin": "document-disposition",
-      "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
-      "evidence": [
-        "tsn-protocol/services/tsn-node/server.py",
-        "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
-        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
-        "tsn-protocol/programs/gpru/src/hidden_head.rs"
-      ]
-    },
-    {
-      "id": "tsn-protocol/tsn-docs/README.md::c6de2d21f51af189",
-      "path": "tsn-protocol/tsn-docs/README.md",
-      "line": 11,
-      "section": "TSN public documentation and developer handbook > Development and validation",
-      "unitKind": "prose",
-      "sha256": "c6de2d21f51af189caa94e0e7235a42155e74fb558a645878dba18b5fa5f7a91",
-      "excerpt": "Use the repository's existing Mintlify tooling (`mintlify dev` from this directory when installed) for local preview. No new site/framework or service is created by documentation reconstruction. The SDK is a private workspace package; build it before using compiled examples.",
-      "status": "CURRENT",
-      "reviewOrigin": "document-disposition",
-      "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
-      "evidence": [
-        "tsn-protocol/services/tsn-node/server.py",
-        "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
-        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
-        "tsn-protocol/programs/gpru/src/hidden_head.rs"
-      ]
-    },
-    {
-      "id": "tsn-protocol/tsn-docs/README.md::a02485c10ed4af07",
-      "path": "tsn-protocol/tsn-docs/README.md",
-      "line": 13,
-      "section": "TSN public documentation and developer handbook > Development and validation",
-      "unitKind": "prose",
-      "sha256": "a02485c10ed4af074f0c50e882d6159e04a664d0445ef8f59ce4ce3ed3d9ea51",
-      "excerpt": "From the full [development workspace](https://github.com/bigdreamsweb3/trustlink-pay), regenerate and verify with:",
-      "status": "CURRENT",
-      "reviewOrigin": "document-disposition",
-      "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
-      "evidence": [
-        "tsn-protocol/services/tsn-node/server.py",
-        "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
-        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
-        "tsn-protocol/programs/gpru/src/hidden_head.rs"
-      ]
-    },
-    {
-      "id": "tsn-protocol/tsn-docs/README.md::d2842edae08c3761",
-      "path": "tsn-protocol/tsn-docs/README.md",
-      "line": 15,
-      "section": "TSN public documentation and developer handbook > Development and validation",
+      "section": "TSN developer handbook > Develop and validate",
       "unitKind": "code",
-      "sha256": "d2842edae08c3761ced34baa08d122d28a2fc719986802aa5f923dca1cd00553",
+      "sha256": "9d43c028d7ebd8d54ae01cbb25fa5ecaececf6e2d9ccbb8060145d27b0bb3a75",
       "excerpt": "Code/diagram body retained at source location; not copied.",
       "status": "UNVERIFIED",
       "reviewOrigin": "code-review-required",
@@ -90566,32 +90532,13 @@
       "evidence": []
     },
     {
-      "id": "tsn-protocol/tsn-docs/README.md::844b93073c55e887",
+      "id": "tsn-protocol/tsn-docs/README.md::9f6e0c1d95ecab31",
       "path": "tsn-protocol/tsn-docs/README.md",
-      "line": 23,
-      "section": "TSN public documentation and developer handbook > Development and validation",
+      "line": 14,
+      "section": "TSN developer handbook > Develop and validate",
       "unitKind": "prose",
-      "sha256": "844b93073c55e887c079b71295ab0bf7d033293684b97fb7e7c85dedfc727187",
-      "excerpt": "The catalog covers actual root/subpath exports, excluding dependency internals. Complete TypeScript examples live in `sdk/examples`; they are thin SDK calls, not a second SDK. Offline verification mocks transport and does not create signatures or submit transactions. Partial inline snippets are illustrative unless a page states otherwise.",
-      "status": "CURRENT",
-      "reviewOrigin": "document-disposition",
-      "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
-      "evidence": [
-        "tsn-protocol/services/tsn-node/server.py",
-        "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
-        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
-        "tsn-protocol/programs/gpru/src/hidden_head.rs"
-      ]
-    },
-    {
-      "id": "tsn-protocol/tsn-docs/README.md::29ea98b166e197ff",
-      "path": "tsn-protocol/tsn-docs/README.md",
-      "line": 25,
-      "section": "TSN public documentation and developer handbook > Development and validation",
-      "unitKind": "prose",
-      "sha256": "29ea98b166e197ff9ec1dcfa434820fa03629d99bfaa9f286fc1521970b2fbde",
-      "excerpt": "Keep current source contracts separate from local build/proof results and dated chain observations. Public capability claims require relevant deployment/transaction evidence. Source links can refer to local changes not yet published on the remote main branch. [Documentation status](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/DOCUMENTATION_STATUS.md) records verification limits and continuation tasks.",
+      "sha256": "9f6e0c1d95ecab31ba3c7b826858d1e5fa99d045a4e70b6612bc88408261e82c",
+      "excerpt": "From this directory, run `mintlify validate` and `mintlify broken-links` with the Mintlify CLI. See the [documentation maintenance guide](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/DOCUMENTATION_MAINTENANCE.md) for source and evidence conventions. The [Laboratory record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/README.md) contains architecture decisions, experiments, and operating records.",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -90928,13 +90875,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/about/current-technology.mdx::c91b9181d2b6aa2d",
+      "id": "tsn-protocol/tsn-docs/about/current-technology.mdx::0edf58ec6b04cf91",
       "path": "tsn-protocol/tsn-docs/about/current-technology.mdx",
       "line": 11,
       "section": "Solana Devnet",
       "unitKind": "prose",
-      "sha256": "c91b9181d2b6aa2d4146ed3c40f147a12b8e2960a1f157f2dc922da244c7146c",
-      "excerpt": "| Use case | Guide | What you need |\n| --- | --- | --- |\n| Accept a token from a Solana wallet into a TIN balance | [Accept a wallet-to-TIN payment](/sdk/payment-guide) | A registered recipient, an accepted mint, the sender's wallet funds, and a deployment with credit enabled. |\n| Pay a recipient from an existing TIN balance | [Send from one TIN to another](/sdk/tin-debit) | Two registered TINs, an available sender balance in the asset, and a deployment with debit enabled. |\n| Show an owner their token balances | [Read a TIN balance](/sdk/owner-balance) | The registered owner wallet, verified ",
+      "sha256": "0edf58ec6b04cf913338fb6cf84c4b239038236a77886c2493434ec369148d64",
+      "excerpt": "| Use case | Guide | What you need |\n| --- | --- | --- |\n| Register a TIN to receive payments | [Create a TIN](/developers/create-tin) | A browser wallet that signs messages and a configured Devnet issuer. |\n| Accept a token from a Solana wallet into a TIN balance | [Accept a wallet-to-TIN payment](/sdk/payment-guide) | A registered recipient, an accepted mint, the sender's wallet funds, and a deployment with credit enabled. |\n| Pay a recipient from an existing TIN balance | [Send from one TIN to another](/sdk/tin-debit) | Two registered TINs, an available sender balance in the asset, and a de",
       "status": "EXPERIMENTAL",
       "reviewOrigin": "document-disposition",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -90952,7 +90899,7 @@
     {
       "id": "tsn-protocol/tsn-docs/about/current-technology.mdx::a68e185cb4316c55",
       "path": "tsn-protocol/tsn-docs/about/current-technology.mdx",
-      "line": 17,
+      "line": 18,
       "section": "Solana Devnet",
       "unitKind": "prose",
       "sha256": "a68e185cb4316c550229b7d3546d11b2b74bae18331db3303cc11a57c4bb320c",
@@ -90974,7 +90921,7 @@
     {
       "id": "tsn-protocol/tsn-docs/about/current-technology.mdx::5dda49418721dbdb",
       "path": "tsn-protocol/tsn-docs/about/current-technology.mdx",
-      "line": 21,
+      "line": 22,
       "section": "Solana Devnet > Other networks",
       "unitKind": "prose",
       "sha256": "5dda49418721dbdb5486369b39b9908f674874e33b34e1ab091fce6ba5f6a644",
@@ -90996,7 +90943,7 @@
     {
       "id": "tsn-protocol/tsn-docs/about/current-technology.mdx::b4a714c645a63d5b",
       "path": "tsn-protocol/tsn-docs/about/current-technology.mdx",
-      "line": 25,
+      "line": 26,
       "section": "Solana Devnet > Identity and privacy",
       "unitKind": "prose",
       "sha256": "b4a714c645a63d5b5ca517a06b09c0179e5ad283ca2fa04ffc309176afcda1b4",
@@ -91018,7 +90965,7 @@
     {
       "id": "tsn-protocol/tsn-docs/about/current-technology.mdx::9048be735407c33e",
       "path": "tsn-protocol/tsn-docs/about/current-technology.mdx",
-      "line": 27,
+      "line": 28,
       "section": "Solana Devnet > Identity and privacy",
       "unitKind": "prose",
       "sha256": "9048be735407c33e45460b54470c88a305358b16dee80b356319424a6f1d4fee",
@@ -117344,13 +117291,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/developers/getting-started.mdx::0e1dcdabfe3cad68",
+      "id": "tsn-protocol/tsn-docs/developers/getting-started.mdx::98df0878ef670784",
       "path": "tsn-protocol/tsn-docs/developers/getting-started.mdx",
       "line": 67,
       "section": "Before you start > Build your first payment",
       "unitKind": "prose",
-      "sha256": "0e1dcdabfe3cad6892ec01e44d5bb95ca3ca760ebfa65d43f8f11e9401a7c59c",
-      "excerpt": "Get a registered recipient TIN and a sender wallet with an accepted Devnet token and SOL for the deposit fee. [Accept a wallet-to-TIN payment](/sdk/payment-guide)",
+      "sha256": "98df0878ef67078415eb7ee777d3d97f9eedcafe06036546f3f50b7dce25a9d4",
+      "excerpt": "If the recipient needs an identifier, [create a TIN](/developers/create-tin) first. Then use a sender wallet with an accepted Devnet token and SOL for the deposit fee. [Accept a wallet-to-TIN payment](/sdk/payment-guide)",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -117888,13 +117835,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::13decf219b74de41",
+      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::a3d8847e0ccdef1e",
       "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
       "line": 7,
       "section": "",
       "unitKind": "prose",
-      "sha256": "13decf219b74de4120f388023587ffc8202f7d2f96750688770ab0bf9fe3a8d1",
-      "excerpt": "A TIN is a 10-digit transfer identity managed by TIP. The owner shares the TIN with a sender, who can resolve and review its owner-provided display name before authorizing a payment. A display name is a confirmation aid, not legal identity verification.",
+      "sha256": "a3d8847e0ccdef1ec1e96fedec11821117ed9ea7c9ff1c43882785ad93431cad",
+      "excerpt": "Resolve a ten-digit Transfer Identity Number (TIN) on your application backend. Use the returned display name to help the sender review the recipient and use the owner hash when building the payment request. [Create a TIN](/developers/create-tin)",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -117905,13 +117852,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::44992417b7a4e480",
+      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::5fa5e30626db4daa",
       "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
-      "line": 9,
-      "section": "",
+      "line": 11,
+      "section": "Prerequisites",
       "unitKind": "prose",
-      "sha256": "44992417b7a4e48022362758b338305342f2d532098f3b7a48a460064d43fac3",
-      "excerpt": "The TIP registry keeps identity data encrypted. The owner's recovery record lives in a separate on-chain PDA owned by the TIN Registrar program; it is not a field in the main registry account. When the owner reconnects their wallet, the SDK locates the recovery record and decrypts the envelope locally.",
+      "sha256": "5fa5e30626db4daab35b4448284d4a5037ea6c8468209861de89f40425a621b7",
+      "excerpt": "- Access to the [TSN TypeScript workspace SDK](/sdk/getting-started).\n- A Solana RPC connection and TIP program ID for the deployment where the TIN was registered.\n- The issuer’s high-entropy lookup secret, available only to your trusted backend. Keep it out of browser bundles, wallet prompts, and public configuration.",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -117922,46 +117869,29 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::e370c2d495fffc1f",
-      "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
-      "line": 13,
-      "section": "Resolve a TIN",
-      "unitKind": "prose",
-      "sha256": "e370c2d495fffc1f6e8617ed58412cade6d784329f0f6da7e025d110a3a0a64e",
-      "excerpt": "TIN resolution uses a protected lookup secret and should run only in an application environment that can keep that secret private. Never put it in browser code, wallet messages, or publicly accessible configuration.",
-      "status": "CURRENT",
-      "reviewOrigin": "document-disposition",
-      "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md",
-        "docs/laboratory/components.md",
-        "docs/laboratory/cryptography.md"
-      ]
-    },
-    {
-      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::70768d738b5568a3",
-      "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
-      "line": 15,
-      "section": "Resolve a TIN",
-      "unitKind": "prose",
-      "sha256": "70768d738b5568a3da9965a4393c5c6e8d1ae8d4186d8abef95dc9481dccf819",
-      "excerpt": "This snippet is illustrative; caller variables and credentials must come from the application's configured environment. Complete typed examples and their checks are linked in the [SDK handbook](/sdk/getting-started).",
-      "status": "CURRENT",
-      "reviewOrigin": "document-disposition",
-      "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md",
-        "docs/laboratory/components.md",
-        "docs/laboratory/cryptography.md"
-      ]
-    },
-    {
-      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::8eb76c905ade0c9f",
+      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::95b88869b2a0c985",
       "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
       "line": 17,
-      "section": "Resolve a TIN",
+      "section": "Prerequisites > 1. Resolve the TIN on your backend",
+      "unitKind": "prose",
+      "sha256": "95b88869b2a0c985f7dada99b8b813f7e44aa95ccef188a4247572f40463b50a",
+      "excerpt": "Use the [typed resolver example](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/tsn-docs/sdk/examples/tin-recipient.ts) in a trusted backend handler. Pass the TIN as a string so any leading zero is preserved. The example calls `resolveTinV1Identity` from `@trustlink/tsn-sdk/tins` and returns only the fields needed for recipient review and payment preparation.",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
+      "evidence": [
+        "docs/laboratory/architecture-map.md",
+        "docs/laboratory/components.md",
+        "docs/laboratory/cryptography.md"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::3934fdbff3555dc4",
+      "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
+      "line": 19,
+      "section": "Prerequisites > 1. Resolve the TIN on your backend",
       "unitKind": "code",
-      "sha256": "8eb76c905ade0c9fa07b867abbf88f2fafdb157fac49142f236ba7087e833f6a",
+      "sha256": "3934fdbff3555dc41ce05ae711e826091850adaf7709435fa557fa2d6dad3b9a",
       "excerpt": "Code/diagram body retained at source location; not copied.",
       "status": "UNVERIFIED",
       "reviewOrigin": "code-review-required",
@@ -117969,13 +117899,13 @@
       "evidence": []
     },
     {
-      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::ac34a793c83c196d",
+      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::789ed517d1ba2f13",
       "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
-      "line": 32,
-      "section": "Resolve a TIN",
+      "line": 38,
+      "section": "Prerequisites > 1. Resolve the TIN on your backend",
       "unitKind": "prose",
-      "sha256": "ac34a793c83c196d766b75665fefc0a47de4d0a57248814be3d43e3410983876",
-      "excerpt": "For creation, the connected owner authorizes a TIN identity and recovery envelope through the SDK. The wallet's secret key remains in the wallet; the application handles the returned encrypted data and follows the SDK's request flow. Current TIN V1 requests also carry the owner SDK's versioned GPRU ElGamal key commitment and BabyJubjub balance scan public key, including its version and both coordinates. These public fields are bound into the owner creation intent; private key material stays in the owner runtime.",
+      "sha256": "789ed517d1ba2f13f9bd04247d0f09aefe74dbf54cf91d010794fcc2acb7b5db",
+      "excerpt": "The SDK derives the registry account address from the TIN and lookup secret, validates the account and its route fields, and decrypts the identity. A missing account returns `null`. An invalid account or envelope throws an error. Keep the payment action unavailable until lookup succeeds, and use your application’s access controls and rate limits for callers.",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -117986,13 +117916,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::443485bde61eec7e",
+      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::ab3c2fb32230292e",
       "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
-      "line": 34,
-      "section": "Resolve a TIN",
+      "line": 42,
+      "section": "Prerequisites > 2. Show the recipient before requesting approval",
       "unitKind": "prose",
-      "sha256": "443485bde61eec7ea57b0b04ba70a5af92752fcf56bfb8af031eeec474458db0",
-      "excerpt": "The SDK reference documents the creation and recovery helpers. Issuer-side configuration, request validation, and on-chain staging details are maintained in the [repository documentation](https://github.com/bigdreamsweb3/trustlink-pay/tree/main/docs).",
+      "sha256": "ab3c2fb32230292e12e3580dc06ce412fcd02e42b9f43fb17818a06c83228acb",
+      "excerpt": "Display the resolved TIN and `displayName` together. The SDK returns `displayNameSource` as `owner-provided` or `not provided`, and `verifiedCredentials` is currently empty. Treat the display name as a review aid. When the sender confirms the recipient, use `ownerPubkeyHash` as the `recipientHash` in the [wallet payment guide](/sdk/payment-guide).",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -118003,13 +117933,30 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::1893021f297e7814",
+      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::b3cf8347b14da4d5",
       "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
-      "line": 36,
-      "section": "Resolve a TIN",
+      "line": 46,
+      "section": "Prerequisites > Issue a TIN in TSN XP",
       "unitKind": "prose",
-      "sha256": "1893021f297e7814e6252b2793f239af54ba35f289e59f30125b3b899f0e5ba3",
-      "excerpt": "Creation is complete only after the final TIP transaction is confirmed and its registry account is verified. Oversized requests upload encrypted data through staging transactions before finalization. If finalization fails, those uploads can remain on chain while the registry and recovery records remain absent. After correcting the failure, an expired approval requires a fresh owner-signed creation request.",
+      "sha256": "b3cf8347b14da4d556c8e9839af21c35b1d8d416e4d29b236a81451447d535ea",
+      "excerpt": "Follow the creation guide for the wallet steps, SDK submission, and confirmation check. [Create a TIN](/developers/create-tin)",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
+      "evidence": [
+        "docs/laboratory/architecture-map.md",
+        "docs/laboratory/components.md",
+        "docs/laboratory/cryptography.md"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx::6a94441df7047ce3",
+      "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
+      "line": 50,
+      "section": "Prerequisites > Recover an existing TIN",
+      "unitKind": "prose",
+      "sha256": "6a94441df7047ce3940a48aecd767e82313c3bacfce37ec2e47e1cf85d001892",
+      "excerpt": "Reconnect the registration wallet in TSN XP and approve the recovery message. XP fetches the separate owner-indexed TIP account and decrypts the TIN identity locally. The main registry stores the encrypted identity separately. For your own owner interface, use the [wallet recovery helpers](/api-reference/sdk/tins#local-owner-recovery), then [read the owner balance](/sdk/owner-balance) when the application needs finalized token history.",
       "status": "CURRENT",
       "reviewOrigin": "document-disposition",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -121024,13 +120971,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/overview/introduction.mdx::6c552a4d12d0e3ba",
+      "id": "tsn-protocol/tsn-docs/overview/introduction.mdx::aa1c4d89f3c794e2",
       "path": "tsn-protocol/tsn-docs/overview/introduction.mdx",
       "line": 12,
-      "section": "Make your first payment",
+      "section": "Create a TIN and receive a payment",
       "unitKind": "prose",
-      "sha256": "6c552a4d12d0e3bac9cea88d1471375ab8d4eb7b8c91155912b46601fa3153f4",
-      "excerpt": "<CardGroup cols={2}>\n  <Card title=\"Set up your app\" icon=\"bolt\" href=\"/developers/getting-started\">\n    Install the SDK and run a connection check on Solana Devnet.\n  </Card>\n  <Card title=\"Accept a test payment\" icon=\"credit-card\" href=\"/sdk/payment-guide\">\n    Connect a wallet, approve a deposit, and verify the TIN credit.\n  </Card>\n</CardGroup>",
+      "sha256": "aa1c4d89f3c794e278f06df053165bb8bba046172f82be0309b0f96f83f83081",
+      "excerpt": "<CardGroup cols={2}>\n  <Card title=\"Create a TIN\" icon=\"address-card\" href=\"/developers/create-tin\">\n    Connect your wallet and get the ten-digit TIN that will receive payments.\n  </Card>\n  <Card title=\"Accept a test payment\" icon=\"credit-card\" href=\"/sdk/payment-guide\">\n    Connect a wallet, approve a deposit, and verify the TIN credit.\n  </Card>\n</CardGroup>",
       "status": "EXPERIMENTAL",
       "reviewOrigin": "document-disposition",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -121046,13 +120993,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/overview/introduction.mdx::d586ad5498907855",
+      "id": "tsn-protocol/tsn-docs/overview/introduction.mdx::9ca198e7652b5a12",
       "path": "tsn-protocol/tsn-docs/overview/introduction.mdx",
       "line": 23,
-      "section": "Make your first payment > Integrate a payment feature",
+      "section": "Create a TIN and receive a payment > Integrate a payment feature",
       "unitKind": "prose",
-      "sha256": "d586ad549890785516fa5f8f235756e2290d7f09047186e3c55d5f9339532272",
-      "excerpt": "<CardGroup cols={2}>\n  <Card title=\"Add a merchant checkout\" icon=\"credit-card\" href=\"/sdk/integrations\">\n    Link a payment to an order and fulfill it once the credit settles.\n  </Card>\n  <Card title=\"Check a payment status\" icon=\"list-check\" href=\"/developers/payment-intent-lifecycle\">\n    Read the deposit and credit results from a funding work ID.\n  </Card>\n  <Card title=\"Send from one TIN to another\" icon=\"arrow-right-arrow-left\" href=\"/sdk/tin-debit\">\n    Request payment approval from the owner of an existing TIN balance.\n  </Card>\n  <Card title=\"Read a TIN balance\" icon=\"wallet\" href=\"/s",
+      "sha256": "9ca198e7652b5a12cefb16941b2c8c54cb3b25ae312dea28f5080d60bd9b8cb8",
+      "excerpt": "<CardGroup cols={2}>\n  <Card title=\"Set up your app\" icon=\"bolt\" href=\"/developers/getting-started\">\n    Install the SDK and run a connection check on Solana Devnet.\n  </Card>\n  <Card title=\"Add a merchant checkout\" icon=\"credit-card\" href=\"/sdk/integrations\">\n    Link a payment to an order and fulfill it once the credit settles.\n  </Card>\n  <Card title=\"Check a payment status\" icon=\"list-check\" href=\"/developers/payment-intent-lifecycle\">\n    Read the deposit and credit results from a funding work ID.\n  </Card>\n  <Card title=\"Send from one TIN to another\" icon=\"arrow-right-arrow-left\" href=\"/",
       "status": "EXPERIMENTAL",
       "reviewOrigin": "document-disposition",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -121070,8 +121017,8 @@
     {
       "id": "tsn-protocol/tsn-docs/overview/introduction.mdx::6efd21d8cd346125",
       "path": "tsn-protocol/tsn-docs/overview/introduction.mdx",
-      "line": 38,
-      "section": "Make your first payment > Integrate a payment feature",
+      "line": 41,
+      "section": "Create a TIN and receive a payment > Integrate a payment feature",
       "unitKind": "prose",
       "sha256": "6efd21d8cd346125b87c249984c17dc1e033207fac17c3307683c7916be160ea",
       "excerpt": "For function signatures, request bodies, and response fields, use the [SDK reference](/sdk/api-reference) and [service API reference](/api-reference/services).",
@@ -121815,13 +121762,13 @@
       ]
     },
     {
-      "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::e56c1e62d597d9e0",
+      "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::a9bf3e11e461bcc6",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
       "line": 10,
       "section": "Before you begin",
       "unitKind": "prose",
-      "sha256": "e56c1e62d597d9e09a766c176b9fb124bd537d2033d420f6142cb6594b5386ac",
-      "excerpt": "- [Install the TSN SDK](/sdk/getting-started). Connect a wallet with `signMessage` and `signTransaction` support.\n- Get the Receiver URL, Solana Devnet RPC URL, and accepted token mint for a wallet-to-TIN deployment. Fund the sender wallet with that token and enough SOL for the deposit transaction fee. [Check your endpoints](/developers/getting-started#check-your-endpoints).\n- Resolve the recipient TIN in your trusted backend. Show the sender the TIN and display name from the lookup. Pass the resolved `ownerPubkeyHash` to the example. [Configure recipient lookup](/sdk/configuration#protected-i",
+      "sha256": "a9bf3e11e461bcc6894c4a92401a7848eff5037e08ffc126653bee9bc9ec494c",
+      "excerpt": "- [Install the TSN SDK](/sdk/getting-started). Connect a wallet with `signMessage` and `signTransaction` support.\n- Get the Receiver URL, Solana Devnet RPC URL, and accepted token mint for a wallet-to-TIN deployment. Fund the sender wallet with that token and enough SOL for the deposit transaction fee. [Check your endpoints](/developers/getting-started#check-your-endpoints).\n- Have a registered recipient TIN. If you need one for your test, [create a TIN](/developers/create-tin) first.\n- Resolve the recipient TIN in your trusted backend. Show the sender the TIN and display name from the lookup.",
       "status": "CURRENT",
       "reviewOrigin": "C-008",
       "reason": "Recipient hash is the resolved owner commitment, not TIN.",
@@ -121833,7 +121780,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::f5be2cd5c86f6449",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 14,
+      "line": 15,
       "section": "Before you begin",
       "unitKind": "prose",
       "sha256": "f5be2cd5c86f644947af7baee1c7b1d46da5602ea61121b2f6b480a151ac0475",
@@ -121852,7 +121799,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::9203bd1dc1b68c8d",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 18,
+      "line": 19,
       "section": "Before you begin > 1. Submit the payment intent",
       "unitKind": "prose",
       "sha256": "9203bd1dc1b68c8d4ded48bfd783a8b34f51e865bffdcaf2dd41843354dc8cec",
@@ -121871,7 +121818,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::dcfd5d9a3d75fe35",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 20,
+      "line": 21,
       "section": "Before you begin > 1. Submit the payment intent",
       "unitKind": "code",
       "sha256": "dcfd5d9a3d75fe3595cbb3a41c2f005686e13d09d76f645dae970448cd5e958c",
@@ -121884,7 +121831,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::ad4fe34f7d2a12bb",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 71,
+      "line": 72,
       "section": "Before you begin > 1. Submit the payment intent",
       "unitKind": "prose",
       "sha256": "ad4fe34f7d2a12bbcbdb43d4197d80d1d3cf6eb3d2e77e6b5a16d3fb494132eb",
@@ -121903,7 +121850,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::cfa69eb255f10cc2",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 75,
+      "line": 76,
       "section": "Before you begin > 2. Approve and submit funding",
       "unitKind": "prose",
       "sha256": "cfa69eb255f10cc2c7f762be1e9abc35dc62bf3ac85e193d5d43a658c93bb4fc",
@@ -121922,7 +121869,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::c8c599a33badda02",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 77,
+      "line": 78,
       "section": "Before you begin > 2. Approve and submit funding",
       "unitKind": "code",
       "sha256": "c8c599a33badda0200be5aa93c5c4fad5eeb83a99ed293c81c01b71b854e5e61",
@@ -121935,7 +121882,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::033d7f47801d5987",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 104,
+      "line": 105,
       "section": "Before you begin > 2. Approve and submit funding",
       "unitKind": "prose",
       "sha256": "033d7f47801d598737871e58b745038ec1b9e9bab994216091ee80aaf881f7b6",
@@ -121954,7 +121901,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::aecf29c3178f12b5",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 108,
+      "line": 109,
       "section": "Before you begin > 3. Confirm the credit",
       "unitKind": "prose",
       "sha256": "aecf29c3178f12b53240cbe9dd8b9ede4d387ab58329754be12fbdfd8e5fcadd",
@@ -121973,7 +121920,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::485ba5804618f127",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 110,
+      "line": 111,
       "section": "Before you begin > 3. Confirm the credit",
       "unitKind": "code",
       "sha256": "485ba5804618f127bce18968a978523c3f626f26ab83a1a89da4eef8a0ecd540",
@@ -121986,7 +121933,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::e1521174bfde4d67",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 125,
+      "line": 126,
       "section": "Before you begin > 3. Confirm the credit",
       "unitKind": "prose",
       "sha256": "e1521174bfde4d67252f850d39933ea3e57746ddef5ada63fcd9c14c53166e7a",
@@ -122005,7 +121952,7 @@
     {
       "id": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx::bfc4dd9dc614711c",
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
-      "line": 129,
+      "line": 130,
       "section": "Before you begin > Recover an interrupted payment",
       "unitKind": "prose",
       "sha256": "bfc4dd9dc614711caf8af160b9b12e09ada6465d319d99e175f7ccd11fa35eef",
@@ -123679,6 +123626,194 @@
       "reviewOrigin": "document-disposition",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": []
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::8af51b5f25f034a3",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 6,
+      "section": "",
+      "unitKind": "prose",
+      "sha256": "8af51b5f25f034a3ca48719778922ff930e24cd6079e491671088ef27bca679b",
+      "excerpt": "Create a ten-digit **Transfer Identity Number (TIN)** for the wallet that will own it. Once registration confirms, use the TIN as the recipient for a Devnet test payment.",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::185feaf65538732d",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 10,
+      "section": "Before you start",
+      "unitKind": "prose",
+      "sha256": "185feaf65538732de6d81f8f77502f847a5d63470744410ae9c59c6b12bc0943",
+      "excerpt": "- Open your configured Solana Devnet instance of TSN XP, the TSN reference app.\n- Connect the wallet you want to keep using for owner access. The wallet must support signing messages.",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::41006aa237ba6c8f",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 15,
+      "section": "Before you start > Register in TSN XP",
+      "unitKind": "prose",
+      "sha256": "41006aa237ba6c8f290d0c651dd2d94890d5035221f1dd664b2a8908e82da02c",
+      "excerpt": "<Steps>\n  <Step title=\"Open Create TIN\">\n    Choose **Create TIN**, enter your display name, and select **Prepare owner creation**.\n  </Step>\n  <Step title=\"Approve creation with your wallet\">\n    Review the prompts for local seed encryption, local TIN recovery encryption, and approval of the creation request.\n  </Step>\n  <Step title=\"Copy the confirmed TIN\">\n    Wait for XP to display your new TIN and the Solana signature. Copy the TIN as a ten-character string so any leading zero is preserved.\n  </Step>\n</Steps>",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::246b7b1144c68832",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 27,
+      "section": "Before you start > Register in TSN XP",
+      "unitKind": "prose",
+      "sha256": "246b7b1144c68832eb75a8188c2813335925c12af9cff6eb06b85c863d575266",
+      "excerpt": "If the wallet already owns a TIN, use wallet recovery to retrieve it. If submission stalls, check the original operation before requesting another approval. [Recover an existing TIN](/developers/private-tin-issuance#recover-an-existing-tin)",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::abfc8d62fe73932c",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 31,
+      "section": "Before you start > Add creation to your app",
+      "unitKind": "prose",
+      "sha256": "abfc8d62fe73932c0fac940fcf5fef4948cac7e3ae74683e668cda8dda0a8148",
+      "excerpt": "Follow the XP implementation to allocate the TIN in a trusted issuer and prepare the owner's encrypted recovery data in their browser. The issuer builds the request with `buildTinV1Creation` and generates the issuance proof for that exact request. Keep the lookup secret on the trusted backend and the recovery signature on the owner's device. [Issuer implementation](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/server.mjs) · [Wallet prompts](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/public/tsn-dapp.js)",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::53f99d84d963b12d",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 33,
+      "section": "Before you start > Add creation to your app",
+      "unitKind": "prose",
+      "sha256": "53f99d84d963b12dab1d1f0f0ed31dc7283ff3fe47338768b8d1c9ecc5bb3804",
+      "excerpt": "Create the exact message on the issuer's backend and send it to the owner to sign. After the owner signs its UTF-8 bytes with their wallet, submit using the saved request and proof.",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::4e19bdcb39a506c0",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 35,
+      "section": "Before you start > Add creation to your app",
+      "unitKind": "code",
+      "sha256": "4e19bdcb39a506c0cf86822fac3ad06f161e5b4f8f396cab8896735fe8667a86",
+      "excerpt": "Code/diagram body retained at source location; not copied.",
+      "status": "UNVERIFIED",
+      "reviewOrigin": "code-review-required",
+      "reason": "Code/diagram review unit requires the separate example, syntax or source evidence; page status alone does not execute a snippet.",
+      "evidence": []
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::a499ea0bf6444706",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 67,
+      "section": "Before you start > Add creation to your app",
+      "unitKind": "prose",
+      "sha256": "a499ea0bf644470618a88039909fdc6f064a18c7993ba06a97604ec6e171a1b0",
+      "excerpt": "Set `TIN_OPERATION_ID` to the returned `operationId` and `TSN_RECEIVER_URL` to your Receiver base URL.",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::759df880b7173dc8",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 69,
+      "section": "Before you start > Add creation to your app",
+      "unitKind": "code",
+      "sha256": "759df880b7173dc8e1e2d197373dd82ab70bc254fae04d76c7827bb52575a2e5",
+      "excerpt": "Code/diagram body retained at source location; not copied.",
+      "status": "UNVERIFIED",
+      "reviewOrigin": "code-review-required",
+      "reason": "Code/diagram review unit requires the separate example, syntax or source evidence; page status alone does not execute a snippet.",
+      "evidence": []
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::ecd529e5c9f4c0a5",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 73,
+      "section": "Before you start > Add creation to your app",
+      "unitKind": "prose",
+      "sha256": "ecd529e5c9f4c0a522bde8ba1e1618c5a54fac54d6f6d549b213fd83f60704d9",
+      "excerpt": "Wait for `TIN_OPERATION` work with status `CONFIRMED` and a `result.signature`. For staged creation, use the signature of the final registry transaction. Verify it on the Solana RPC for the same deployment, then show the TIN in the authenticated owner flow. [TIN SDK reference](/api-reference/sdk/tins)",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
+    },
+    {
+      "id": "tsn-protocol/tsn-docs/developers/create-tin.mdx::c9586e7c7082332d",
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "line": 77,
+      "section": "Before you start > Receive your first payment",
+      "unitKind": "prose",
+      "sha256": "c9586e7c7082332d59508e98450c18858e82d932b3424cfd0579e6afba817fc1",
+      "excerpt": "Use the confirmed TIN as the recipient and pay from a Solana Devnet wallet with an accepted token. [Accept a wallet-to-TIN payment](/sdk/payment-guide)",
+      "status": "CURRENT",
+      "reviewOrigin": "document-disposition",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ]
     }
   ]
 }

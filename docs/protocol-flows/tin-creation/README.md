@@ -62,7 +62,7 @@ Receiver, browser code, Cranker, or the repository.
   evidence needed for future captures.
 - [TIN V1 canonical rules](../../team/tin/tin-v1-canonical-rules.md) defines
   the privacy, lookup, and deployment boundaries.
-- [Private TIN developer guide](../../../tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx)
+- [Create a TIN](../../../tsn-protocol/tsn-docs/developers/create-tin.mdx)
   documents the SDK and service integration.
 
 ## Wallet recovery and resolver boundary

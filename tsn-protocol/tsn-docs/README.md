@@ -1,6 +1,6 @@
 # TSN developer handbook
 
-This Mintlify site covers adding TIN-based Solana Devnet payments to an application. [Connect to TSN](developers/getting-started.mdx), [accept a wallet payment](sdk/payment-guide.mdx), [track settlement](developers/payment-intent-lifecycle.mdx), [send from a TIN balance](sdk/tin-debit.mdx), and [read an owner balance](sdk/owner-balance.mdx). The [SDK reference](sdk/api-reference.mdx) gives the TypeScript signatures, and the [service reference](api-reference/services.mdx) gives the HTTP contracts.
+This Mintlify site covers adding TIN-based Solana Devnet payments to an application. [Create a TIN](developers/create-tin.mdx), [connect to TSN](developers/getting-started.mdx), [accept a wallet payment](sdk/payment-guide.mdx), [track settlement](developers/payment-intent-lifecycle.mdx), [send from a TIN balance](sdk/tin-debit.mdx), and [read an owner balance](sdk/owner-balance.mdx). The [SDK reference](sdk/api-reference.mdx) gives the TypeScript signatures, and the [service reference](api-reference/services.mdx) gives the HTTP contracts.
 
 ## Develop and validate
 

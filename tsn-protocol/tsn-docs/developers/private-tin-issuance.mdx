@@ -1,10 +1,10 @@
 ---
 title: "Resolve a recipient TIN"
 sidebarTitle: "Resolve a recipient TIN"
-description: "Show the recipient’s display name before a payment, or issue a TIN through the reference app."
+description: "Look up a registered recipient, show their display name, and prepare a payment."
 ---
 
-Resolve a ten-digit Transfer Identity Number (TIN) on your application backend. Use the returned display name to help the sender review the recipient and use the owner hash when building the payment request. If the recipient needs a TIN, they can [issue one in TSN XP](#issue-a-tin-in-tsn-xp).
+Resolve a ten-digit Transfer Identity Number (TIN) on your application backend. Use the returned display name to help the sender review the recipient and use the owner hash when building the payment request. [Create a TIN](/developers/create-tin)
 
 ## Prerequisites
 
@@ -43,13 +43,7 @@ Display the resolved TIN and `displayName` together. The SDK returns `displayNam
 
 ## Issue a TIN in TSN XP
 
-Use a configured instance of [TSN XP, the reference application](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/public/index.html), with a connected browser wallet that supports message signing. The XP backend issues the TIN and prepares the request. The wallet authorizes the owner data and the exact creation intent.
-
-1. Open **Create TIN**, enter a display name, and select **Prepare owner creation**.
-2. Approve the wallet prompts for local seed encryption, local TIN recovery encryption, and the creation intent when requested. XP keeps the recovery signature on the owner’s device and sends the encrypted recovery envelope.
-3. Wait for the confirmed creation result and Solana signature before sharing the TIN. Receiver first accepts the signed request, Node verifies it, and Cranker checks the resulting registry after submission. Oversized creation requests upload encrypted chunks before finalization, so a staging transaction alone is insufficient. If the original approval expires, check the operation and registry before signing a new request.
-
-For an app that implements its own issuer, the [TIN V1 SDK reference](/api-reference/sdk/tins) documents `createTinV1IdentityEnvelope`, `buildTinV1Creation`, and `submitTinV1Creation`. The [issuance sequence](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/protocol-flows/tin-creation/README.md) covers trusted issuer preparation, the public key fields bound into the owner approval, and direct and staged transactions.
+Follow the creation guide for the wallet steps, SDK submission, and confirmation check. [Create a TIN](/developers/create-tin)
 
 ## Recover an existing TIN
 

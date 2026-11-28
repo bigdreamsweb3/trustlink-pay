@@ -9,6 +9,7 @@ Add a checkout option that lets the sender pay a recipient by their ten-digit TI
 
 - [Install the TSN SDK](/sdk/getting-started). Connect a wallet with `signMessage` and `signTransaction` support.
 - Get the Receiver URL, Solana Devnet RPC URL, and accepted token mint for a wallet-to-TIN deployment. Fund the sender wallet with that token and enough SOL for the deposit transaction fee. [Check your endpoints](/developers/getting-started#check-your-endpoints).
+- Have a registered recipient TIN. If you need one for your test, [create a TIN](/developers/create-tin) first.
 - Resolve the recipient TIN in your trusted backend. Show the sender the TIN and display name from the lookup. Pass the resolved `ownerPubkeyHash` to the example. [Configure recipient lookup](/sdk/configuration#protected-identity-and-owner-data).
 
 Copy `tsn-docs/sdk/examples/payment-flow.ts` and `tsn-docs/sdk/examples/credit-deposit.ts` from the protocol checkout into your application. Save the three TypeScript blocks below as one module named `wallet-payment.ts` beside those files. Call the functions from your app with its wallet adapter, endpoints, and protected storage. This example uses Node.js ESM. For a browser integration, see the [XP wallet flow](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/public/tsn-dapp.js) and [browser SDK entry point](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/recipient-credit-sdk.ts).

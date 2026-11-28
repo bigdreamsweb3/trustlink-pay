@@ -762,8 +762,8 @@
     {
       "path": "docs/DOCUMENTATION_STATUS.md",
       "title": "TSN documentation reconstruction status and continuation record",
-      "sha256": "3c5a7b2e2c2a0f7595cefaadec19e9b3583392b717e90f410f5c0b0a89e572cf",
-      "lines": 485,
+      "sha256": "8b0db0747a6463e0c28dcdfc7c10ea1b78707dc1802b8f186559f7a19ac64830",
+      "lines": 487,
       "status": "CURRENT",
       "reason": "Records the full TSN product vision, source retirement, bounded verification and outstanding publication/fixture limits; not a claim of completed production capabilities.",
       "evidence": [
@@ -3228,7 +3228,7 @@
     {
       "path": "docs/protocol-flows/tin-creation/README.md",
       "title": "TIN V1 Creation Flow",
-      "sha256": "cac482188cd43cf6b9b4881444f05cc75d8f5f84f70b47fa3bbc268a850ed803",
+      "sha256": "277ab84d5a31135e16017ca0a712fe8532092a065a7707920b28f335c3b499fd",
       "lines": 90,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
@@ -5803,9 +5803,9 @@
     },
     {
       "path": "tsn-protocol/tsn-docs/README.md",
-      "title": "TSN public documentation and developer handbook",
-      "sha256": "c9a34f8afc26c5e530831a275c99a6eb59acf126ebee74d948be2d7aa8210858",
-      "lines": 25,
+      "title": "TSN developer handbook",
+      "sha256": "032c06cf6fac4f998479793c030d45eb7c286eb1e925e4b6bdf31d9ccc32390a",
+      "lines": 14,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -5815,12 +5815,7 @@
         "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
-      "statusStatements": [
-        {
-          "line": 25,
-          "text": "Keep current source contracts separate from local build/proof results and dated chain observations. Public capability claims require relevant deployment/transaction evidence. Source links can refer to local changes not yet published on the remote main branch. [Documentation status](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/DOCUM"
-        }
-      ]
+      "statusStatements": []
     },
     {
       "path": "tsn-protocol/tsn-docs/about/community-and-governance.mdx",
@@ -5858,8 +5853,8 @@
     {
       "path": "tsn-protocol/tsn-docs/about/current-technology.mdx",
       "title": "Supported flows and networks",
-      "sha256": "01520b8ec0645f40a7ed18af87b702884319e9d77b4c43b7978efd539ab5d0ea",
-      "lines": 27,
+      "sha256": "d9894d9a970ed526e3807ffe676d49fdb350fab35c4f1592ecb7720a86c71a56",
+      "lines": 28,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -6931,7 +6926,7 @@
     {
       "path": "tsn-protocol/tsn-docs/developers/getting-started.mdx",
       "title": "Connect to TSN",
-      "sha256": "3c09138068f22971c589fef0df7997f2018c3fc22d5fe4267b4d11b11342da24",
+      "sha256": "38cd50953e09e378f06efb25469fb666cb3e5dab05268d984e318d9a045e8b69",
       "lines": 67,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -7012,9 +7007,9 @@
     },
     {
       "path": "tsn-protocol/tsn-docs/developers/private-tin-issuance.mdx",
-      "title": "TIN Identity and Wallet Recovery",
-      "sha256": "4247ff38bbbfffa219b4d49b3d292fcd633c2068e514087e6b1c6623d41b54af",
-      "lines": 36,
+      "title": "Resolve a recipient TIN",
+      "sha256": "98d339f89b8243e7e74102fdc3743ee34a638f5f73888351a2bfae30f981e5cf",
+      "lines": 50,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
       "evidence": [
@@ -7341,8 +7336,8 @@
     {
       "path": "tsn-protocol/tsn-docs/overview/introduction.mdx",
       "title": "TSN developer docs",
-      "sha256": "530ab06767010301faabc4ffb8d85bf4ef7a1d61cfc5763bb230f8714e5a1b26",
-      "lines": 38,
+      "sha256": "5b9c07c05a51464df3fa9f8f445dfcdf660f775f82882b6cfa82e00ea7db13da",
+      "lines": 41,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -7455,8 +7450,8 @@
     {
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
       "title": "Accept a wallet-to-TIN payment",
-      "sha256": "d72a38326979aca01f88ea05542777ba84ce12e836e6df674c6cb60c262fc56f",
-      "lines": 129,
+      "sha256": "5fef88ba71196c898c4719e9a4269404e7a4d139639661b0f3fdd3a9a56488be",
+      "lines": 130,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -7612,6 +7607,21 @@
           "text": "Verify selected binaries, the existing matching credit/epoch verifier keys, active asset/reserve/roots, current recipient scan schema and root-matching snapshots. Existing global funding accounts need the explicit version-2 history migration. Test one genuine confirmed deposit, retained-root acceptance after later deposits, retired/forged/empty-roo"
         }
       ]
+    },
+    {
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "title": "Create a TIN",
+      "sha256": "7972a1fd7a7d545bf052ea96b3181969ddf7b897be7172f0efb882b0aca770d4",
+      "lines": 77,
+      "status": "CURRENT",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ],
+      "statusStatements": []
     }
   ]
 }

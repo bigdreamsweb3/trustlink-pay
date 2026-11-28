@@ -25,8 +25,8 @@
     ],
     "primary": {
       "type": "button",
-      "label": "Quickstart",
-      "href": "/developers/getting-started"
+      "label": "Create a TIN",
+      "href": "/developers/create-tin"
     }
   },
   "navigation": {
@@ -38,6 +38,7 @@
             "group": "Get started",
             "pages": [
               "overview/introduction",
+              "developers/create-tin",
               "developers/getting-started",
               "sdk/getting-started",
               "about/current-technology"

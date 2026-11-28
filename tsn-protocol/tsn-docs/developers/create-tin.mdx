@@ -1,0 +1,77 @@
+---
+title: "Create a TIN"
+description: "Create a wallet-linked Transfer Identity Number on Solana Devnet and use it to receive a payment."
+---
+
+Create a ten-digit **Transfer Identity Number (TIN)** for the wallet that will own it. Once registration confirms, use the TIN as the recipient for a Devnet test payment.
+
+## Before you start
+
+- Open your configured Solana Devnet instance of TSN XP, the TSN reference app.
+- Connect the wallet you want to keep using for owner access. The wallet must support signing messages.
+
+## Register in TSN XP
+
+<Steps>
+  <Step title="Open Create TIN">
+    Choose **Create TIN**, enter your display name, and select **Prepare owner creation**.
+  </Step>
+  <Step title="Approve creation with your wallet">
+    Review the prompts for local seed encryption, local TIN recovery encryption, and approval of the creation request.
+  </Step>
+  <Step title="Copy the confirmed TIN">
+    Wait for XP to display your new TIN and the Solana signature. Copy the TIN as a ten-character string so any leading zero is preserved.
+  </Step>
+</Steps>
+
+If the wallet already owns a TIN, use wallet recovery to retrieve it. If submission stalls, check the original operation before requesting another approval. [Recover an existing TIN](/developers/private-tin-issuance#recover-an-existing-tin)
+
+## Add creation to your app
+
+Follow the XP implementation to allocate the TIN in a trusted issuer and prepare the owner's encrypted recovery data in their browser. The issuer builds the request with `buildTinV1Creation` and generates the issuance proof for that exact request. Keep the lookup secret on the trusted backend and the recovery signature on the owner's device. [Issuer implementation](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/server.mjs) · [Wallet prompts](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/protocol-tests/ui/public/tsn-dapp.js)
+
+Create the exact message on the issuer's backend and send it to the owner to sign. After the owner signs its UTF-8 bytes with their wallet, submit using the saved request and proof.
+
+```ts create-tin.ts
+import {
+  buildTinOwnerIntentMessage,
+  submitTinV1Creation,
+  type buildTinV1Creation,
+} from "@trustlink/tsn-sdk/tins";
+
+type PreparedTin = ReturnType<typeof buildTinV1Creation>;
+
+export function getCreationApproval(prepared: PreparedTin): string {
+  return new TextDecoder().decode(buildTinOwnerIntentMessage(prepared.intentHash));
+}
+
+export function submitApprovedTin(input: {
+  receiverUrl: string;
+  prepared: PreparedTin;
+  intentId: string;
+  lookupIssuanceProof: string;
+  ownerSignature: Uint8Array;
+}) {
+  return submitTinV1Creation({
+    ingressUrl: input.receiverUrl,
+    prepared: input.prepared,
+    intentId: input.intentId,
+    lookupIssuanceProof: input.lookupIssuanceProof,
+    ownerPubkey: input.prepared.ownerPubkey,
+    ownerIntentMessage: getCreationApproval(input.prepared),
+    ownerSignature: input.ownerSignature,
+  });
+}
+```
+
+Set `TIN_OPERATION_ID` to the returned `operationId` and `TSN_RECEIVER_URL` to your Receiver base URL.
+
+```bash
+curl --fail-with-body "${TSN_RECEIVER_URL%/}/api/work-status/${TIN_OPERATION_ID}"
+```
+
+Wait for `TIN_OPERATION` work with status `CONFIRMED` and a `result.signature`. For staged creation, use the signature of the final registry transaction. Verify it on the Solana RPC for the same deployment, then show the TIN in the authenticated owner flow. [TIN SDK reference](/api-reference/sdk/tins)
+
+## Receive your first payment
+
+Use the confirmed TIN as the recipient and pay from a Solana Devnet wallet with an accepted token. [Accept a wallet-to-TIN payment](/sdk/payment-guide)

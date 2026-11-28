@@ -1205,6 +1205,16 @@
       "docs/laboratory/experiments/EXP-20261107-private-credit-epoch.md"
     ]
   },
+  "tsn-protocol/tsn-docs/developers/create-tin.mdx": {
+    "status": "CURRENT",
+    "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+    "evidence": [
+      "protocol-tests/ui/server.mjs",
+      "protocol-tests/ui/public/tsn-dapp.js",
+      "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+      "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+    ]
+  },
   "tsn-protocol/tsn-docs/developers/getting-started.mdx": {
     "status": "CURRENT",
     "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",

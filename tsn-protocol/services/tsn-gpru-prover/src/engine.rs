@@ -564,6 +564,22 @@ mod tests {
             Err(EngineError::StatementMismatch)
         ));
         assert_eq!(std::fs::read_dir(&scratch).unwrap().count(), 0);
+
+        std::fs::write(&calculator, "#!/bin/sh\nexec /bin/sleep 30\n").unwrap();
+        assert!(matches!(
+            prove(
+                &calculator,
+                &prover,
+                &key,
+                &witness,
+                &expected,
+                std::time::Duration::from_millis(250),
+                &scratch,
+            )
+            .await,
+            Err(EngineError::Timeout)
+        ));
+        assert_eq!(std::fs::read_dir(&scratch).unwrap().count(), 0);
     }
 
     // The supplied proof and WTNS are synthetic. Use an actual pinned Rapidsnark

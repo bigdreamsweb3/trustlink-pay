@@ -169,9 +169,6 @@ impl Registry {
                 &entry.witness_manifest_sha256,
             )?;
             registry.calculators.insert(workflow, calculator.clone());
-            if workflow == Workflow::Exit {
-                continue;
-            }
             if let Some(keys) = &entry.keys {
                 let (zkey, verification_key) = load_key_set(base, workflow, &r1cs, keys)?;
                 if let Some(rapidsnark) = &rapidsnark {
@@ -248,6 +245,8 @@ fn load_key_set(
         || metadata
             .public_inputs
             .is_some_and(|count| count != workflow.public_inputs())
+        || workflow == Workflow::Exit
+            && metadata.public_inputs != Some(Workflow::Exit.public_inputs())
         || metadata.r1cs_sha256 != r1cs
     {
         return Err(RegistryError::Artifact(workflow, "key metadata"));
@@ -430,9 +429,6 @@ mod tests {
         fixture.add_witness("credit", Workflow::Credit);
         fixture.add_witness("exit", Workflow::Exit);
         fixture.add_credit_keys(b"circuit", Workflow::Credit.public_inputs());
-        fixture.config["workflows"]["exit"]["keys"] =
-            fixture.config["workflows"]["credit"]["keys"].clone();
-
         let registry = fixture.load().unwrap();
         let credit = registry.get(Workflow::Credit).unwrap();
         assert_eq!(credit.zkey.file_name().unwrap(), "credit.zkey");
@@ -445,6 +441,20 @@ mod tests {
         assert!(registry.witness_calculator(Workflow::Exit).is_some());
         assert!(registry.get(Workflow::Exit).is_none());
         assert!(registry.get(Workflow::Debit).is_none());
+    }
+
+    #[test]
+    fn exit_refuses_a_key_set_from_another_circuit() {
+        let mut fixture = Fixture::new();
+        fixture.add_witness("credit", Workflow::Credit);
+        fixture.add_witness("exit", Workflow::Exit);
+        fixture.add_credit_keys(b"circuit", Workflow::Credit.public_inputs());
+        fixture.config["workflows"]["exit"]["keys"] =
+            fixture.config["workflows"]["credit"]["keys"].clone();
+        assert!(matches!(
+            fixture.load(),
+            Err(RegistryError::Artifact(Workflow::Exit, "key metadata"))
+        ));
     }
 
     #[test]

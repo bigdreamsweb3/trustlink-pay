@@ -14,32 +14,32 @@ const CREDIT_AMOUNT_DOMAIN: &str = "18805195850597404121140052500917374107201920
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Capture {
-    address: String,
-    seed: String,
-    digest: String,
-    count: usize,
-    token_id: u32,
-    credits: Vec<Credit>,
+    pub(super) address: String,
+    pub(super) seed: String,
+    pub(super) digest: String,
+    pub(super) count: usize,
+    pub(super) token_id: u32,
+    pub(super) credits: Vec<Credit>,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct Credit {
-    sequence: u64,
-    epoch: String,
-    amount_commitment: String,
-    nullifier: String,
-    opening: Opening,
+pub(super) struct Credit {
+    pub(super) sequence: u64,
+    pub(super) epoch: String,
+    pub(super) amount_commitment: String,
+    pub(super) nullifier: String,
+    pub(super) opening: Opening,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct Opening {
-    version: u8,
-    token_id: u32,
-    amount: String,
-    blinding: String,
-    nullifier: String,
+pub(super) struct Opening {
+    pub(super) version: u8,
+    pub(super) token_id: u32,
+    pub(super) amount: String,
+    pub(super) blinding: String,
+    pub(super) nullifier: String,
 }
 
 fn parse_hex(value: &str) -> Option<[u8; FIELD_BYTES]> {
@@ -59,7 +59,12 @@ fn decimal(value: &[u8; FIELD_BYTES]) -> String {
 
 /// Reconstruct the credentialed credit transcript from its committed openings.
 /// The caller's approved public vector remains authoritative.
-pub(super) fn prepare(mut capture: Capture, expected: &[String]) -> Option<Value> {
+pub(super) fn prepare(capture: Capture, expected: &[String]) -> Option<Value> {
+    let (witness, approved) = derive(capture)?;
+    (expected == approved).then_some(witness)
+}
+
+pub(super) fn derive(mut capture: Capture) -> Option<(Value, [String; 5])> {
     if !valid_id(&capture.address)
         || !(2..=MAX_CREDITS).contains(&capture.count)
         || capture.credits.len() != capture.count
@@ -130,17 +135,17 @@ pub(super) fn prepare(mut capture: Capture, expected: &[String]) -> Option<Value
         token,
     ]
     .map(hex::encode);
-    if expected != approved {
-        return None;
-    }
     for values in [&mut amounts, &mut blindings, &mut nullifiers] {
         values.resize(MAX_CREDITS, "0".to_owned());
     }
-    Some(json!({
-        "seed": decimal(&seed), "digest": decimal(&digest), "total": total.to_string(),
-        "count": capture.count.to_string(), "tokenId": capture.token_id.to_string(),
-        "amounts": amounts, "blindings": blindings, "nullifiers": nullifiers,
-    }))
+    Some((
+        json!({
+            "seed": decimal(&seed), "digest": decimal(&digest), "total": total.to_string(),
+            "count": capture.count.to_string(), "tokenId": capture.token_id.to_string(),
+            "amounts": amounts, "blindings": blindings, "nullifiers": nullifiers,
+        }),
+        approved,
+    ))
 }
 
 #[cfg(test)]

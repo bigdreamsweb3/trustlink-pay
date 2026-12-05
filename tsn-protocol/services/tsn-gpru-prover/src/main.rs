@@ -5,6 +5,7 @@ use tsn_gpru_prover::api::{Service, router};
 use tsn_gpru_prover::authorization::Authorizer;
 use tsn_gpru_prover::jobs::JobStore;
 use tsn_gpru_prover::preparation::PreparedFixtures;
+use tsn_gpru_prover::preparation::application::Application;
 use tsn_gpru_prover::workflows::Registry;
 
 fn required(name: &'static str) -> Result<String, Box<dyn std::error::Error>> {
@@ -40,6 +41,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some(_) => return Err("Prepared fixture mode requires a loopback listener".into()),
         None => None,
     };
+    let application = match env::var_os("GPRU_PROVER_SNAPSHOT_DIR") {
+        Some(path) if fixtures.is_none() && listen.ip().is_loopback() => Some(Application::open(
+            path.into(),
+            state.join("preparations"),
+            &required("GPRU_PROVER_PREPARATION_KEY_HEX")?,
+        )?),
+        Some(_) => return Err(
+            "Application preparation requires a loopback listener and a separate fixture process"
+                .into(),
+        ),
+        None => None,
+    };
     let scratch_parent = if cfg!(target_os = "linux") {
         PathBuf::from("/dev/shm")
     } else {
@@ -51,14 +64,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let listener = tokio::net::TcpListener::bind(listen).await?;
     axum::serve(
         listener,
-        router(Service::new(
-            authorizer,
-            registry,
-            jobs,
-            fixtures,
-            scratch.path().to_path_buf(),
-            max_active_jobs,
-        )),
+        router(
+            Service::new(
+                authorizer,
+                registry,
+                jobs,
+                fixtures,
+                scratch.path().to_path_buf(),
+                max_active_jobs,
+            )
+            .with_application(application),
+        ),
     )
     .with_graceful_shutdown(shutdown())
     .await?;

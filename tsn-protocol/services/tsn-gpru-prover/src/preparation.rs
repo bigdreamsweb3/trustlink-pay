@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use tokio::io::AsyncReadExt;
 
+pub mod application;
 mod epoch;
 
 const MAX_PRIVATE_BYTES: usize = 512 * 1024;

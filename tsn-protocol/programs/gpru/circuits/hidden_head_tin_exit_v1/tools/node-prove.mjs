@@ -37,11 +37,13 @@ try {
   const artifactPaths = {
     sourceSha256: path.resolve(directory, "../main.circom"),
     primitivesSha256: path.resolve(directory, "../../hidden_head_tin_debit_v1/primitives.circom"),
-    r1csSha256: path.resolve(environment("CIRCUIT_BUILD_DIR"), "main.r1cs"),
-    wasmSha256: path.resolve(environment("CIRCUIT_WASM_PATH")),
-    provingKeySha256: path.resolve(environment("PROVING_KEY_PATH")),
     verificationKeySha256: path.resolve(environment("VERIFICATION_KEY_PATH")),
   };
+  if (!verifyOnly) {
+    artifactPaths.r1csSha256 = path.resolve(environment("CIRCUIT_BUILD_DIR"), "main.r1cs");
+    artifactPaths.wasmSha256 = path.resolve(environment("CIRCUIT_WASM_PATH"));
+    artifactPaths.provingKeySha256 = path.resolve(environment("PROVING_KEY_PATH"));
+  }
   const [main, primitives, vkBytes] = await Promise.all([
     readFile(artifactPaths.sourceSha256), readFile(artifactPaths.primitivesSha256), readFile(artifactPaths.verificationKeySha256),
   ]);

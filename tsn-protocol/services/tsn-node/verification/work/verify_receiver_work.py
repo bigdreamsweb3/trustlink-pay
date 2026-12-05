@@ -6,6 +6,7 @@ explicit structural ports; raised errors retain the original contract.
 from __future__ import annotations
 from typing import Any
 import hashlib
+import os
 from core.schemas.create_intent_request import CreateIntentRequest
 from transactions.native.funding.funding_blockhash_context import _funding_blockhash_context
 from .prepare_receiver_funding import prepare_receiver_funding
@@ -38,7 +39,11 @@ async def _verify_receiver_work(node: Dependencies, work: dict[str, Any]) -> dic
     payload = work.get("payload")
     if not isinstance(payload, dict):
         raise ValueError("Receiver work payload must be an object")
+    remote_url = os.environ.get("TSN_GPRU_REMOTE_PROVER_URL")
     if kind == "TIN_DEBIT":
+        if remote_url:
+            from .verify_remote_prover_work import verify_remote_prover_work
+            return await verify_remote_prover_work(node, remote_url, work)
         from settlement.debit.prepare_work import prepare_debit_work
         return await prepare_debit_work(node, work)
     if kind == "AUTHORIZED_FUNDING":
@@ -57,12 +62,19 @@ async def _verify_receiver_work(node: Dependencies, work: dict[str, Any]) -> dic
         funding_payload = funding.get("payload") or {}
         if funding_payload.get("senderFundingMode") != "tcap_funded_note_v1":
             raise ValueError("Settlement is not a TCAP reserve deposit")
-        transition = await node._construct_verified_tcap_transition(funding)
+        if remote_url:
+            from .verify_remote_prover_work import verify_remote_prover_work
+            transition = await verify_remote_prover_work(node, remote_url, work, funding)
+        else:
+            transition = await node._construct_verified_tcap_transition(funding)
         return {
             "verifiedPayload": {"tcapCreditTransition": transition},
             "verificationType": "TSN_TCAP_GPRU_HIDDEN_HEAD_V1",
         }
     if kind == "TCAP_EPOCH_ACCOUNTING":
+        if remote_url:
+            from .verify_remote_prover_work import verify_remote_prover_work
+            return await verify_remote_prover_work(node, remote_url, work)
         return await node._verify_private_coordination_work(work)
     if kind == "TIN_OPERATION":
         normalized = node._normalize_tin_operation_input(payload)

@@ -57,7 +57,7 @@ The replacement removes the former deterministic public signature-to-nullifier c
 
 ## Source and evidence
 
-See [funding circuit](../../../tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom), [TCAP funded tree](../../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs), [deposit](../../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs), [SDK notes](../../../tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts), [Node funding reconstruction](../../../tsn-protocol/services/tsn-node/funding_snapshot_sync.py), [funding tests](../../../tsn-protocol/services/tsn-node/tests/test_funding_note.py), [compiled witness/proof tests](../../../tsn-protocol/services/tsn-node/tests/test_hidden_head_witness.py), [setup tests](../../../scripts/tests/hidden-head-setup.test.mjs) and [prover activation guide](../../GROTH16-PROVER-AND-KEY-ARTIFACTS.md).
+See [funding circuit](../../../tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom), [TCAP funded tree](../../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs), [deposit](../../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs), [SDK notes](../../../tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts), [Node funding reconstruction](../../../tsn-protocol/services/tsn-node/funding_snapshot_sync.py), [funding tests](../../../tsn-protocol/services/tsn-node/tests/test_funding_note.py), [compiled witness/proof tests](../../../tsn-protocol/services/tsn-node/tests/test_hidden_head_witness.py), [setup tests](../../../scripts/tests/hidden-head-setup.test.mjs) and [prover activation guide](../../GROTH16-PROVER-AND-KEY-ARTIFACTS.md).
 
 ## Finalized reference credit, 2026-11-05
 

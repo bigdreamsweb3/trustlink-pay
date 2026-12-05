@@ -14,6 +14,8 @@ For internal team runbooks, start with the categorized [team guide index](./team
 The public Mintlify documentation for developers, judges, and users is maintained
 separately under `tsn-protocol/tsn-docs/`.
 
+The [Solana Program Engineering textbook](./solana-program-engineering/README.md) uses the PRM scaffold to teach program structure, Anchor configuration, and instruction execution.
+
 ## Laboratory and engineering record
 
 Use the [documentation maintenance manual](DOCUMENTATION_MAINTENANCE.md) for source-first changes, internal/public placement, status, diagrams and validation. The [Agent reference index](../.agents/README.md) separates current guidance from historical prompts.

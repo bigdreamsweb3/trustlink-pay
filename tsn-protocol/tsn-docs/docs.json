@@ -139,6 +139,7 @@
               "api-reference/sdk/modules/tin-device-key-envelope",
               "api-reference/sdk/modules/tin-device-key-provider",
               "api-reference/sdk/modules/tin-envelopes",
+              "api-reference/sdk/modules/tin-exit",
               "api-reference/sdk/modules/tin-local-master-seed",
               "api-reference/sdk/modules/tin-owner-balance",
               "api-reference/sdk/modules/tin-private-controller",

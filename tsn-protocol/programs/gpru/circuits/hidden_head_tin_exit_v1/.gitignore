@@ -1,0 +1,9 @@
+# Publish the circuit's source tools under the repository's tools/ rule.
+!/tools/
+/tools/*
+!/tools/compile.mjs
+!/tools/test.mjs
+!/tools/witness_cases.py
+!/tools/setup-dev.mjs
+!/tools/proof-format.mjs
+!/tools/node-prove.mjs

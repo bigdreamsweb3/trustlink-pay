@@ -12,7 +12,9 @@ from .contract import CIRCUIT, PUBLIC_FIELDS
 
 async def prove_debit(witness: dict, verifier: bytes, bump: int, existing_proof: dict | None = None, *,
                       timing_logger: Logger | None = None, work_id: str = "") -> dict:
-    required = ("GPRU_TIN_DEBIT_CIRCUIT_BUILD_DIR", "GPRU_TIN_DEBIT_CIRCUIT_WASM_PATH", "GPRU_TIN_DEBIT_PROVING_KEY_PATH", "GPRU_TIN_DEBIT_VERIFICATION_KEY_PATH", "GPRU_TIN_DEBIT_PROVER_METADATA_PATH", "GPRU_TIN_DEBIT_PROVER_METADATA_SHA256")
+    required = ("GPRU_TIN_DEBIT_VERIFICATION_KEY_PATH", "GPRU_TIN_DEBIT_PROVER_METADATA_PATH", "GPRU_TIN_DEBIT_PROVER_METADATA_SHA256")
+    if existing_proof is None:
+        required += ("GPRU_TIN_DEBIT_CIRCUIT_BUILD_DIR", "GPRU_TIN_DEBIT_CIRCUIT_WASM_PATH", "GPRU_TIN_DEBIT_PROVING_KEY_PATH")
     if any(not os.environ.get(name) for name in required):
         raise RuntimeError("GPRU_TIN_DEBIT_PROVER_NOT_CONFIGURED")
     payload = existing_proof if existing_proof is not None else witness

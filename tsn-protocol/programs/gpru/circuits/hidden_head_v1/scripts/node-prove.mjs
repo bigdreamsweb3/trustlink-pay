@@ -33,7 +33,9 @@ function g2(point) {
 }
 
 try {
-  const required = ["GPRU_CIRCUIT_BUILD_DIR", "GPRU_CIRCUIT_WASM_PATH", "GPRU_PROVING_KEY_PATH", "GPRU_VERIFICATION_KEY_PATH", "GPRU_PROVER_METADATA_PATH", "GPRU_PROVER_METADATA_SHA256"];
+  const verifyOnly = process.argv[2] === "--verify";
+  const required = ["GPRU_VERIFICATION_KEY_PATH", "GPRU_PROVER_METADATA_PATH", "GPRU_PROVER_METADATA_SHA256"];
+  if (!verifyOnly) required.push("GPRU_CIRCUIT_BUILD_DIR", "GPRU_CIRCUIT_WASM_PATH", "GPRU_PROVING_KEY_PATH");
   if (required.some(name => !process.env[name])) throw new Error("GPRU_GROTH16_PROVER_NOT_CONFIGURED");
   const metadataBytes = await readFile(path.resolve(process.env.GPRU_PROVER_METADATA_PATH));
   if (!/^[0-9a-f]{64}$/.test(process.env.GPRU_PROVER_METADATA_SHA256)
@@ -43,11 +45,13 @@ try {
   const source = await readFile(path.join(root, "main.circom"));
   const artifactPaths = {
     circuitSourceSha256: path.join(root, "main.circom"),
-    r1csSha256: path.join(path.resolve(process.env.GPRU_CIRCUIT_BUILD_DIR), "main.r1cs"),
-    witnessWasmSha256: path.resolve(process.env.GPRU_CIRCUIT_WASM_PATH),
-    provingKeySha256: path.resolve(process.env.GPRU_PROVING_KEY_PATH),
     verificationKeySha256: path.resolve(process.env.GPRU_VERIFICATION_KEY_PATH),
   };
+  if (!verifyOnly) {
+    artifactPaths.r1csSha256 = path.join(path.resolve(process.env.GPRU_CIRCUIT_BUILD_DIR), "main.r1cs");
+    artifactPaths.witnessWasmSha256 = path.resolve(process.env.GPRU_CIRCUIT_WASM_PATH);
+    artifactPaths.provingKeySha256 = path.resolve(process.env.GPRU_PROVING_KEY_PATH);
+  }
   for (const [key, artifactPath] of Object.entries(artifactPaths)) {
     if (!/^[0-9a-f]{64}$/.test(metadata[key] ?? "") || await hashProverFile(artifactPath) !== metadata[key]) {
       throw new Error("PROVER_ARTIFACT_HASH_MISMATCH");
@@ -63,7 +67,7 @@ try {
   }
   const input = JSON.parse(inputBytes);
   let proof, publicSignals;
-  if (process.argv[2] === "--verify") {
+  if (verifyOnly) {
     function limbs(value, bytes) {
       if (typeof value !== "string" || !new RegExp(`^[0-9a-f]{${bytes * 2}}$`).test(value)) throw new Error("INVALID_PROOF_ENCODING");
       return value.match(/.{64}/g).map(limb => BigInt(`0x${limb}`).toString());

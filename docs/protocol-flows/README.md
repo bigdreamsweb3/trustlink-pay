@@ -37,13 +37,13 @@ confirmed and the resulting Solana account is decoded.
 
 ### TIN Creation
 
-| Stage                              | Document                                                     | Completion evidence                          |
-| ---------------------------------- | ------------------------------------------------------------ | -------------------------------------------- |
-| Browser -> SDK -> Receiver ingress | [01 Receiver ingress](tin-creation/01-receiver-ingress.md)   | Receiver stores `RECEIVED` work              |
-| Receiver -> Node verification      | [02 Node verification](tin-creation/02-node-verification.md) | Node returns verified work to Receiver       |
-| Receiver -> Cranker lease          | [03 Cranker lease](tin-creation/03-cranker-lease.md)          | Cranker owns a valid lease                   |
-| Cranker -> Solana                  | [04 On-chain finalization](tin-creation/04-onchain-finalization.md) | Confirmed transaction and identity PDA  |
-| Final state and evidence           | [05 Evidence](tin-creation/05-evidence.md)                    | Confirmed operation and decoded TIN V1 account |
+| Stage                              | Document                                                            | Completion evidence                            |
+| ---------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------- |
+| Browser -> SDK -> Receiver ingress | [01 Receiver ingress](tin-creation/01-receiver-ingress.md)          | Receiver stores `RECEIVED` work                |
+| Receiver -> Node verification      | [02 Node verification](tin-creation/02-node-verification.md)        | Node returns verified work to Receiver         |
+| Receiver -> Cranker lease          | [03 Cranker lease](tin-creation/03-cranker-lease.md)                | Cranker owns a valid lease                     |
+| Cranker -> Solana                  | [04 On-chain finalization](tin-creation/04-onchain-finalization.md) | Confirmed transaction and identity PDA         |
+| Final state and evidence           | [05 Evidence](tin-creation/05-evidence.md)                          | Confirmed operation and decoded TIN V1 account |
 
 The TIN V1 flow is wired through Receiver ingress, Node verification, Cranker
 submission, and the staged on-chain creation path. The individual stage guides
@@ -130,5 +130,5 @@ When documentation conflicts with code, verify these owners first:
 - Cranker lease and transaction construction:
   `tsn-protocol/services/tsn-cranker-op-daemon/`;
 - account state transition:
-  `tsn-protocol/programs/transfer-identity-protocol/`;
+  `tsn-protocol/programs/tip/`;
 - observed transaction evidence: `docs/expo/` and `docs/team/testing/`.

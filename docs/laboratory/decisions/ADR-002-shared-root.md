@@ -16,4 +16,4 @@ The [historical per-TIN tip note](../../tcap-tin-tip-v1.md) and [epoch-slot arch
 
 The shared root exposes global ordering and creates root-contention/stale-witness concerns. A root change requires reconstruction/re-authorization from confirmed current state. Funding and settlement remain separate transactions, so a failed credit cannot automatically undo an earlier deposit. Confidential debit/exit needs separate execution evidence; credit source does not establish every conservation/payout path.
 
-Evidence: [TCAP credit](../../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs), [witness reconstruction](../../../tsn-protocol/services/tsn-node/hidden_head_witness.py), [Node transition preparation](../../../tsn-protocol/services/tsn-node/server.py), and [credit ABI](../credit-abi.md).
+Evidence: [TCAP credit](../../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs), [witness reconstruction](../../../tsn-protocol/services/tsn-node/hidden_head_witness.py), [Node transition preparation](../../../tsn-protocol/services/tsn-node/server.py), and [credit ABI](../credit-abi.md).

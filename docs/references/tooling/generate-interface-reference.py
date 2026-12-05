@@ -312,7 +312,7 @@ def generate(http_only=False):
         print(json.dumps({"nodeEndpoints": len(endpoints), "nodePaths": len({row["path"] for row in endpoints}), "nodeSchemas": len(schemas), "receiverHandlers": len(receiver), "receiverPaths": len({row["path"] for row in receiver}), "rustGeneration": "not requested"}))
         return
 
-    rust_roots = {"TIP": "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src", "GPRU": "tsn-protocol/programs/gpru/src", "TSNP": "tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src", "TCAP": "tsn-protocol/programs/tcap-protocol/programs/tcap/src"}
+    rust_roots = {"TIP": "tsn-protocol/programs/tip/src", "GPRU": "tsn-protocol/programs/gpru/src", "TSNP": "tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src", "TCAP": "tsn-protocol/programs/tcap/programs/tcap/src"}
     lines = ["# Program declarations and account schema reference", "", "**Status: CURRENT source discovery.** This catalog extracts public instruction/function signatures and struct fields from Rust. It is not a generated IDL, byte-offset decoder or proof of deployed ABI compatibility. Account constraints, discriminators, PDA seeds and ordering must be read in the linked handler; the [credit ABI guide](credit-abi.md) explains the current nested call explicitly.", ""]
     counts = {}
     for component, directory in rust_roots.items():

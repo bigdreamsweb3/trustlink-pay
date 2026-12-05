@@ -64,11 +64,13 @@ function creditStatement(receipt, signature) {
   const tail = 140 + count * 32 + 256;
   const tokenId = data.readUInt32LE(96), amount = data.readBigUInt64LE(100).toString();
   assert(publicInputs[4] === nullifier && data[tail] === 1 && data.readUInt32LE(tail + 1) === tokenId && data.readBigUInt64LE(tail + 5).toString() === amount, "PROOF_OUTER_BINDING_MISMATCH");
-  return { signature, slot: receipt.slot, blockTimeUtc: new Date(receipt.blockTime * 1000).toISOString(), wireBytes: wire.length,
+  return {
+    signature, slot: receipt.slot, blockTimeUtc: new Date(receipt.blockTime * 1000).toISOString(), wireBytes: wire.length,
     wireSha256: sha(wire).toString("hex"), instructionBytes: data.length, publicInputCount: count, nullifier, tokenId, amountBaseUnits: amount,
     fundingRoot: count === 13 ? publicInputs[12] : null, fundingRootAccount: count === 13 ? accounts[13] : null,
     assetEntry: accounts[5], reserveState: accounts[7], feePayer: keys[0], signaturesVerified: 2,
-    instructionData: data, memoData: instructions[1].data };
+    instructionData: data, memoData: instructions[1].data
+  };
 }
 function depositStatement(receipt, signature) {
   assert(receipt.meta?.err === null && receipt.transaction?.signatures?.[0] === signature, "DEPOSIT_NOT_SUCCESSFUL");
@@ -88,22 +90,28 @@ function depositStatement(receipt, signature) {
     if (match) { assert(stack.pop() === match[1], "INVALID_LOG_STACK"); continue; }
     if (line.startsWith("Program data: ") && stack.length === 1 && stack[0] === TCAP) {
       const e = Buffer.from(line.slice(14), "base64");
-      if (e.length === 156 && e.subarray(0, 8).equals(eventTag)) events.push({ rootAccount: encode58(e.subarray(8, 40)), leafIndex: e.readBigUInt64LE(40).toString(),
+      if (e.length === 156 && e.subarray(0, 8).equals(eventTag)) events.push({
+        rootAccount: encode58(e.subarray(8, 40)), leafIndex: e.readBigUInt64LE(40).toString(),
         noteCommitment: e.subarray(48, 80).toString("hex"), tokenId: e.readUInt32LE(80), amountBaseUnits: e.readBigUInt64LE(84).toString(),
-        leaf: e.subarray(92, 124).toString("hex"), root: e.subarray(124, 156).toString("hex") });
+        leaf: e.subarray(92, 124).toString("hex"), root: e.subarray(124, 156).toString("hex")
+      });
     }
   }
   assert(stack.length === 0 && (!funded || events.length === 1), "DEPOSIT_EVENT_UNAVAILABLE");
   if (funded) assert(events[0].rootAccount === accounts[8] && events[0].noteCommitment === data.subarray(16, 48).toString("hex") && events[0].amountBaseUnits === data.readBigUInt64LE(8).toString(), "DEPOSIT_EVENT_MISMATCH");
-  return { signature, slot: receipt.slot, blockTimeUtc: new Date(receipt.blockTime * 1000).toISOString(), depositor: accounts[0],
+  return {
+    signature, slot: receipt.slot, blockTimeUtc: new Date(receipt.blockTime * 1000).toISOString(), depositor: accounts[0],
     assetEntry: accounts[2], reserveState: accounts[3], mint: accounts[6], fundedNoteAbi: funded, instructionBytes: data.length, event: events[0] ?? null,
-    tokenDecimals: (receipt.meta.postTokenBalances ?? []).find(b => b.mint === accounts[6])?.uiTokenAmount?.decimals ?? null };
+    tokenDecimals: (receipt.meta.postTokenBalances ?? []).find(b => b.mint === accounts[6])?.uiTokenAmount?.decimals ?? null
+  };
 }
 function summarizePair(pair, depositReceipt, creditReceipt) {
   const deposit = depositStatement(depositReceipt, pair.deposit), credit = creditStatement(creditReceipt, pair.credit);
   const old = oldNullifier(pair.deposit);
-  const checks = { historicalFormulaMatches: old === credit.nullifier, assetEntryMatches: deposit.assetEntry === credit.assetEntry,
-    reserveStateMatches: deposit.reserveState === credit.reserveState };
+  const checks = {
+    historicalFormulaMatches: old === credit.nullifier, assetEntryMatches: deposit.assetEntry === credit.assetEntry,
+    reserveStateMatches: deposit.reserveState === credit.reserveState
+  };
   if (deposit.event && credit.publicInputCount === 13) {
     const e = deposit.event;
     const leaf = poseidon4([7345779629200698683464734587914033020491313n, BigInt("0x" + e.noteCommitment), BigInt(e.tokenId), BigInt(e.amountBaseUnits)]);
@@ -144,14 +152,18 @@ async function main() {
   const rootAccount = await rpc("getAccountInfo", [latest.credit.fundingRootAccount, { encoding: "base64", commitment: "finalized" }]);
   const bytes = Buffer.from(rootAccount.value?.data?.[0] ?? "", "base64");
   assert(rootAccount.value?.owner === TCAP && bytes.length === 1081 && bytes.subarray(0, 8).equals(sha("account:TcapFundingMerkleRootV1").subarray(0, 8)) && bytes.readUInt16LE(8) === 1 && bytes.readUInt16LE(10) === 1, "INVALID_FUNDING_ACCOUNT");
-  const sourcePaths = ["scripts/check-funded-note-public-link.mjs", "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom", "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs", "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs", "tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts"];
+  const sourcePaths = ["scripts/check-funded-note-public-link.mjs", "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom", "tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs", "tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs", "tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts"];
   const sourceSha256 = Object.fromEntries(await Promise.all(sourcePaths.map(async p => [p, sha(await readFile(resolve(root, p))).toString("hex")])));
-  const result = { schema: "TSN_PUBLIC_FUNDED_NOTE_LINK_CHECK_V1", checkedAtUtc: new Date().toISOString(), cluster: "devnet", genesisHash: genesis,
+  const result = {
+    schema: "TSN_PUBLIC_FUNDED_NOTE_LINK_CHECK_V1", checkedAtUtc: new Date().toISOString(), cluster: "devnet", genesisHash: genesis,
     scope: "Finalized public receipts and public TCAP account only; no Receiver, private openings, owner decryption, signing or submissions.",
-    pairs: receipts, currentFundingAccount: { address: latest.credit.fundingRootAccount, observedFinalizedSlot: rootAccount.context.slot,
-      root: bytes.subarray(13, 45).toString("hex"), leafCount: bytes.readBigUInt64LE(45).toString(), bytes: bytes.length },
+    pairs: receipts, currentFundingAccount: {
+      address: latest.credit.fundingRootAccount, observedFinalizedSlot: rootAccount.context.slot,
+      root: bytes.subarray(13, 45).toString("hex"), leafCount: bytes.readBigUInt64LE(45).toString(), bytes: bytes.length
+    },
     conclusion: { oldFormulaRemovedForSuppliedPair: !latest.checks.historicalFormulaMatches, publicSingletonMembershipLinksSuppliedPair: latest.checks.singletonMembershipLink === true },
-    sourceSha256, limitations: ["A different nullifier disproves the old formula for this pair; it does not prove general unlinkability.", "The selected first-leaf root identifies a membership set of one. A shared root with multiple deposits alone does not identify the consumed leaf.", "No proof forgery, deployed-byte equality, new recipient-registry reconstruction, private opening or owner record recovery was tested."] };
+    sourceSha256, limitations: ["A different nullifier disproves the old formula for this pair; it does not prove general unlinkability.", "The selected first-leaf root identifies a membership set of one. A shared root with multiple deposits alone does not identify the consumed leaf.", "No proof forgery, deployed-byte equality, new recipient-registry reconstruction, private opening or owner record recovery was tested."]
+  };
   await writeFile(resolve(args.get("--out")), JSON.stringify(result, null, 2) + "\n", { flag: "wx" });
   console.log(JSON.stringify({ historicalControls: 2, observedNullifier: latest.credit.nullifier, oldFormulaMatches: latest.checks.historicalFormulaMatches, singletonMembershipLink: latest.checks.singletonMembershipLink, currentFundingLeafCount: result.currentFundingAccount.leafCount }));
 }

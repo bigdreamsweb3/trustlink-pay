@@ -16,7 +16,7 @@ Every Wallet Deposit Intent must keep its recipient/destination, requested actio
 
 TCAP tracks actual custody assets and recognized obligations for each accepted token. In the current native funded-note path, a public wallet deposit increases assets and pending liabilities and appends an exact amount/asset-bound funded leaf. An individual private credit consumes its note nullifier and advances the recipient state plus blinded epoch transcript, with no token movement or public liability reclassification.
 
-TCAP checks asset policy, authenticated selected global funding root, current private root/sequence and reserve solvency. GPRU proves exact funded membership and recipient arithmetic for the privately committed amount. Accepted root and epoch-digest updates are atomic. TCAP owns native credit-epoch accounting and calls GPRU to verify a separate complete 2–64-credit proof. TCAP then moves only the authenticated total from pending to settled confidential liabilities; custody assets, total obligations and uncredited pending funding remain unchanged. Failed proof, insufficient pending, overflow or replay rejects accounting.
+TCAP checks asset policy, authenticated selected global funding root, current private root/sequence and reserve solvency. GPRU proves exact funded membership and recipient arithmetic for the privately committed amount. Accepted root and epoch-digest updates are atomic. TCAP owns native credit-epoch accounting and calls GPRU to verify a separate complete 2–64-credit proof. TCAP moves the verified total from pending to settled confidential liabilities, after deducting any payouts already charged to that epoch's pending backing. Epoch accounting preserves custody assets, total obligations and uncredited pending funding. Failed proof, insufficient pending, overflow or replay rejects accounting.
 
 Aggregate solvency protects the reserve as a whole, but it cannot by itself prove that one user's private balance is correct. GPRU's proof must bind the exact asset, action, amount, current hidden state, and valid successor, including affordability for a debit or exit. TCAP must apply that same proven amount to its accounting. This is why a proof is not a fund authorization on its own and why the proof statement and TCAP transition must agree.
 
@@ -33,6 +33,10 @@ Node considers a complete 2–63-credit epoch for accounting once at least 120 s
 Node reconstructs every ordered credit and protected opening, Receiver coordinates the separate `TCAP_EPOCH_ACCOUNTING` work, and Cranker submits the Mother-authorized transaction. GPRU verifies the complete proof against the TCAP epoch digest, count, token and aggregate. TCAP reclassifies the authenticated total once, marks the epoch accounted and increments the reserve's accounting epoch. The next epoch's first credit can create another shared account; current source retains accounted accounts and has no automatic closure or rent refund.
 
 This is a credit-only transcript. Mixed credit/debit/exit epoch accounting is proposed work that needs its own proof, authorization and conservation contract. Retained TSNP `EpochTreasury`, payout and refund instructions have distinct accounts and do not determine this native TCAP epoch's timing.
+
+## TIN to public wallet
+
+The experimental `tin_exit_v1` program instruction checks a proof against the current shared root, applies the proven TIN debit, and transfers the exact amount to the recipient's associated token account in one transaction. The payout amount and destination are public. TCAP charges separately tracked native backing and preserves reserve liabilities for other supported actions. Execution from the SDK and XP remains pending.
 
 ## Balance history
 

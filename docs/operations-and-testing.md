@@ -2,17 +2,17 @@
 
 ## Repository areas
 
-| Area                                                | Role                                                         |
-| --------------------------------------------------- | ------------------------------------------------------------ |
-| `frontend/`                                         | TrustLink Pay application and route review UI                |
-| `backend/`                                          | Application authentication, profile, notifications, and APIs |
-| `tsn-protocol/programs/transfer-identity-protocol/` | TIN program and client tooling                               |
-| `tsn-protocol/sdks/tsn-sdk/`                        | Planning, commitments, local authorization, and state policy |
-| `tsn-protocol/services/tsn-node/`                   | TSN Node implementation and intent/claim coordination        |
-| `tsn-protocol/services/tsn-cranker-op-daemon/`      | Cranker operator and fee-paying submission                   |
-| `tsn-protocol/programs/tsn/protocol/`               | Solana TSNP program and on-chain tests                        |
-| `tsn-protocol/programs/gpru/`                       | GPRU key-proof and encrypted-transition program              |
-| `tsn-protocol/programs/tcap-protocol/`              | TCAP asset, reserve, and shared-root instructions             |
+| Area                                           | Role                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| `frontend/`                                    | TrustLink Pay application and route review UI                |
+| `backend/`                                     | Application authentication, profile, notifications, and APIs |
+| `tsn-protocol/programs/tip/`                   | TIN program and client tooling                               |
+| `tsn-protocol/sdks/tsn-sdk/`                   | Planning, commitments, local authorization, and state policy |
+| `tsn-protocol/services/tsn-node/`              | TSN Node implementation and intent/claim coordination        |
+| `tsn-protocol/services/tsn-cranker-op-daemon/` | Cranker operator and fee-paying submission                   |
+| `tsn-protocol/programs/tsn/protocol/`          | Solana TSNP program and on-chain tests                       |
+| `tsn-protocol/programs/gpru/`                  | GPRU key-proof and encrypted-transition program              |
+| `tsn-protocol/programs/tcap/`                  | TCAP asset, reserve, and shared-root instructions            |
 
 The current wallet-to-TIN credit flow is the GPRU-checked Memo transition
 followed by TCAP's shared commitment-root update. Epoch-treasury opaque-slot

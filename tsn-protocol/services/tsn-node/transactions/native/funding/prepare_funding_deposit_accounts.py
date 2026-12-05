@@ -8,6 +8,7 @@ from typing import Any, Callable, Protocol
 from fastapi import HTTPException
 from app.solana_pubkey import Pubkey
 from .funding_account_data import funding_account_data
+from settlement.accounting.valid_tcap_reserve_layout import valid_tcap_reserve_layout
 from settlement.funding.decode_funding_root import decode_funding_root
 
 
@@ -40,6 +41,8 @@ async def prepare_funding_deposit_accounts(node: Dependencies, request: Any, ver
         raise HTTPException(503, "TCAP funding account lookup is unavailable")
     config_data = funding_account_data(values[0], node.TCAP_PROGRAM_ID, 244, "TcapGlobalConfigV1")
     reserve_data = funding_account_data(values[1], node.TCAP_PROGRAM_ID, 201, "TcapReserveStateV1")
+    if not valid_tcap_reserve_layout(reserve_data):
+        raise ValueError("TCAP funding account is missing or its owner/layout is invalid")
     vault_data = funding_account_data(values[2], verified["tokenProgram"], 165)
     decode_funding_root(values[3], node.TCAP_PROGRAM_ID)
     if (config_data[207] != 0 or reserve_data[188:190] != b"\x01\x00"

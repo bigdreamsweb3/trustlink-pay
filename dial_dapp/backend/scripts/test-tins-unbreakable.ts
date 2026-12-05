@@ -12,7 +12,7 @@ import {
   serializeTinCreationRegistryParams,
   serializeResolveTinParams,
   createTinOwnerIntentHash,
-} from "../../tsn-protocol/programs/transfer-identity-protocol/tip-sdk/src/index";
+} from "../../tsn-protocol/programs/tip/tip-sdk/src/index";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {

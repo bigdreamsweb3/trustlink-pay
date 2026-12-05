@@ -2,6 +2,7 @@
 import base64
 import hashlib
 from app.solana_pubkey import Pubkey
+from settlement.accounting.valid_tcap_reserve_layout import valid_tcap_reserve_layout
 from .accounts import debit_accounts
 from .deployment import debit_deployment
 from .contract import FIELD
@@ -72,7 +73,7 @@ async def read_debit_context(node: Dependencies, mint: str, minimum_slot: int = 
         or entry[148:180] != bytes(Pubkey.from_string(accounts["reserveState"]))
         or int.from_bytes(entry[44:48], "little") != asset["tokenId"]):
         raise ValueError("TIN_DEBIT_ASSET_INVALID")
-    if (len(reserve) != 201 or reserve[:8] != hashlib.sha256(b"account:TcapReserveStateV1").digest()[:8]
+    if (not valid_tcap_reserve_layout(reserve)
         or reserve[8:12] != b"\x01\x00\x01\x00"
         or reserve[44:76] != bytes(Pubkey.from_string(asset["assetEntry"])) or reserve[189] != 0
         or reserve[190] != Pubkey.find_program_address([b"tcap:reserve-state:v1", bytes(Pubkey.from_string(asset["assetEntry"]))], Pubkey.from_string(node.TCAP_PROGRAM_ID))[1]):

@@ -1,9 +1,15 @@
+import { runInWsl } from "./run-in-wsl.mjs";
+
+runInWsl();
+
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
+
+
 
 const root = resolve(process.cwd());
 const operation = ["build", "deploy"].includes(process.argv[2]) ? process.argv[2] : "deploy";
@@ -21,11 +27,11 @@ const plans = {
   },
   tcap: {
     label: "TCap",
-    workspace: "tsn-protocol/programs/tcap-protocol",
-    anchor: "tsn-protocol/programs/tcap-protocol/Anchor.toml",
+    workspace: "tsn-protocol/programs/tcap",
+    anchor: "tsn-protocol/programs/tcap/Anchor.toml",
     program: "tcap",
     programId: "tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF",
-    artifact: "tsn-protocol/programs/tcap-protocol/target/deploy/tcap.so",
+    artifact: "tsn-protocol/programs/tcap/target/deploy/tcap.so",
     artifactRelative: "target/deploy/tcap.so",
     keypair: "target/deploy/tcap-keypair.json",
   },

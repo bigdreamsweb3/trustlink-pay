@@ -6,6 +6,7 @@ from settlement.funding.funding_contract import TCAP_PROGRAM
 import base64
 import hashlib
 from settlement.witness.hex_field import hex_field
+from .valid_tcap_reserve_layout import valid_tcap_reserve_layout
 
 async def read_epoch(rpc, asset: str, reserve: str) -> dict:
     response = await rpc("getAccountInfo", [reserve, {"encoding": "base64", "commitment": "confirmed"}])
@@ -13,7 +14,7 @@ async def read_epoch(rpc, asset: str, reserve: str) -> dict:
     if not isinstance(account, dict) or account.get("owner") != TCAP_PROGRAM:
         raise ValueError("TCAP_CREDIT_RESERVE_INVALID")
     data = base64.b64decode(account["data"][0], validate=True)
-    if (len(data) != 201 or data[:8] != hashlib.sha256(b"account:TcapReserveStateV1").digest()[:8]
+    if (not valid_tcap_reserve_layout(data)
         or data[44:76] != bytes(Pubkey.from_string(asset)) or data[189] != 0):
         raise ValueError("TCAP_CREDIT_RESERVE_INVALID")
     number = int.from_bytes(data[180:188], "little")

@@ -1,0 +1,7 @@
+{
+  "name": "tsn-prm",
+  "private": true,
+  "scripts": {
+    "keys:generate": "node ./generate-prm-keypair.mjs"
+  }
+}

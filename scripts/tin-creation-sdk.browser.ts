@@ -6,3 +6,4 @@ export { loadTinOwnerBalanceV1, clearTinOwnerBalanceAccessV1 } from "../tsn-prot
 export { Connection } from "@solana/web3.js";
 
 export { sendTinDebitV1 } from "../tsn-protocol/sdks/tsn-sdk/src/tin-debit.js";
+export { reviewTinExitV1 } from "../tsn-protocol/sdks/tsn-sdk/src/tin-exit.js";

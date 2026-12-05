@@ -13,7 +13,7 @@ pub const GPRU_TIN_DEBIT_VERIFIER_SEED: &[u8] = b"gpru:tin-debit-verifier:v1";
 pub const TIN_DEBIT_CONTEXT_DOMAIN: &[u8] = b"TSN_GPRU_TCAP_TIN_DEBIT_CONTEXT_V1\0";
 pub const TIN_DEBIT_AUTHORIZATION_DOMAIN: &[u8] = b"TSN_GPRU_TIN_DEBIT_AUTHORIZATION_V1\0";
 const MEMO_PREFIX: &[u8] = b"TSN_GPRU_TIN_DEBIT_MEMO_V1:";
-const Q: [u8; 32] = [
+pub(crate) const Q: [u8; 32] = [
     0x30, 0x64, 0x4e, 0x72, 0xe1, 0x31, 0xa0, 0x29, 0xb8, 0x50, 0x45, 0xb6, 0x81, 0x81, 0x58, 0x5d,
     0x28, 0x33, 0xe8, 0x48, 0x79, 0xb9, 0x70, 0x91, 0x43, 0xe1, 0xf5, 0x93, 0xf0, 0x00, 0x00, 0x01,
 ];
@@ -126,7 +126,7 @@ pub fn key_commitment(v: &GpruTinDebitVerifierV1) -> [u8; 32] {
     }
     hashv(&[b"GPRU_TIN_DEBIT_VERIFYING_KEY_V1\0", &bytes]).to_bytes()
 }
-fn check_mother(mother: &UncheckedAccount, authority: &Signer) -> Result<()> {
+pub(crate) fn check_mother(mother: &UncheckedAccount, authority: &Signer) -> Result<()> {
     let (key, _) = Pubkey::find_program_address(&[b"tsn_mother_escrow"], &TSN_PROGRAM_ID);
     require_keys_eq!(mother.key(), key, TinDebitError::Authority);
     require_keys_eq!(*mother.owner, TSN_PROGRAM_ID, TinDebitError::Authority);
@@ -383,7 +383,7 @@ fn validate_caller(
     );
     Ok(())
 }
-fn validate_tcap_root(a: &UncheckedAccount) -> Result<([u8; 32], u64)> {
+pub(crate) fn validate_tcap_root(a: &UncheckedAccount) -> Result<([u8; 32], u64)> {
     let (key, bump) = Pubkey::find_program_address(&[b"tcap:commitment-root:v1"], &TCAP_PROGRAM_ID);
     require!(
         a.key() == key && *a.owner == TCAP_PROGRAM_ID,
@@ -404,7 +404,7 @@ fn validate_tcap_root(a: &UncheckedAccount) -> Result<([u8; 32], u64)> {
     require!(root != [0; 32] && root < Q, TinDebitError::Root);
     Ok((root, u64::from_le_bytes(b[80..88].try_into().unwrap())))
 }
-fn validate_tip_root(a: &UncheckedAccount) -> Result<[u8; 32]> {
+pub(crate) fn validate_tip_root(a: &UncheckedAccount) -> Result<[u8; 32]> {
     let (key, bump) = Pubkey::find_program_address(&[TIP_ROUTE_ROOT_SEED], &TIP_PROGRAM_ID);
     require!(
         a.key() == key && *a.owner == TIP_PROGRAM_ID,
@@ -489,12 +489,12 @@ fn decode_memo(data: &[u8]) -> Result<[u8; 416]> {
     );
     Ok(out)
 }
-fn scalar_u64(v: u64) -> [u8; 32] {
+pub(crate) fn scalar_u64(v: u64) -> [u8; 32] {
     let mut b = [0; 32];
     b[24..].copy_from_slice(&v.to_be_bytes());
     b
 }
-fn read_u64(b: &[u8; 32]) -> Result<u64> {
+pub(crate) fn read_u64(b: &[u8; 32]) -> Result<u64> {
     require!(b[..24] == [0; 24], TinDebitError::Statement);
     Ok(u64::from_be_bytes(b[24..].try_into().unwrap()))
 }

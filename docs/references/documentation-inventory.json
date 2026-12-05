@@ -27,9 +27,7 @@
       "lines": 17,
       "status": "CURRENT",
       "reason": "Active repository instruction/policy, not evidence of runtime behavior.",
-      "evidence": [
-        "AGENTS.md"
-      ],
+      "evidence": ["AGENTS.md"],
       "statusStatements": [
         {
           "line": 5,
@@ -950,7 +948,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/laboratory/experiments/EXP-20261102-hidden-head.md"
       ],
@@ -972,7 +970,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/laboratory/experiments/EXP-20261102-hidden-head.md"
       ],
@@ -994,7 +992,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/laboratory/experiments/EXP-20261102-hidden-head.md"
       ],
@@ -1044,9 +1042,7 @@
       "lines": 7,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 1,
@@ -1080,8 +1076,8 @@
     {
       "path": "docs/README.md",
       "title": "TrustLink documentation",
-      "sha256": "20bc457d6e00e6f2273abfd2c6f2c2421c65dbe8c28454d65464a91d61060dc6",
-      "lines": 135,
+      "sha256": "b8ed90d35d6e991afe4961f7825c6a2194d576ea20584dfb0acf2ab411252019",
+      "lines": 137,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -1096,35 +1092,35 @@
       ],
       "statusStatements": [
         {
-          "line": 19,
+          "line": 21,
           "text": "Use the [documentation maintenance manual](DOCUMENTATION_MAINTENANCE.md) for source-first changes, internal/public placement, status, diagrams and validation. The [Agent reference index](../.agents/README.md) separates current guidance from historical prompts."
         },
         {
-          "line": 21,
+          "line": 23,
           "text": "The [Laboratory record](./laboratory/README.md) connects foundations, the [canonical source-backed architecture](./laboratory/architecture-map.md), component/function references, cryptography, invariants, experiments, ADRs and technology roles. [Documentation status](./DOCUMENTATION_STATUS.md) records reviewed coverage and outstanding claims; the ["
         },
         {
-          "line": 43,
+          "line": 45,
           "text": "14. [ZK-PRU retired](./ZK-PRU-RETIRED.md) — architecture history and the replacement rule for implementers."
         },
         {
-          "line": 51,
+          "line": 53,
           "text": "- [Historical TCAP credit smoke](./tcap-devnet-credit-smoke.md) — archived per-TIN tip/snapshot fixture; do not use for current TIN credit."
         },
         {
-          "line": 58,
+          "line": 60,
           "text": "- [Historical architecture register](./historical-archive/README.md) — the previously linked master-seed page is absent from this checkout"
         },
         {
-          "line": 62,
+          "line": 64,
           "text": "- [Canonical TIN V1 flow](./protocol-flows/tin-creation/README.md) — current Receiver-first issuance, signed Node decision, Cranker lease, staged Solana creation, and completion evidence. Use this instead of historical program-assigned walkthroughs."
         },
         {
-          "line": 76,
+          "line": 78,
           "text": "- **ZK-PRU** is retired historical material only. It is not a live receiving, spending or balance architecture; see [ZK-PRU retired](./ZK-PRU-RETIRED.md)."
         },
         {
-          "line": 87,
+          "line": 89,
           "text": "All diagrams in active documentation use Mermaid. Historical material is"
         }
       ]
@@ -1161,8 +1157,8 @@
     {
       "path": "docs/RUN-YOUR-OWN-TSN.md",
       "title": "Build and operate your own TSN",
-      "sha256": "c45284603c2ab34df18907d0a9f2508b5eb6e61464b03551cd223484bb709704",
-      "lines": 549,
+      "sha256": "15a8938076ec2864eac27fb466d6a75a66f3dca0e00dce9a1bc5e11b1d8aeb84",
+      "lines": 568,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -1214,19 +1210,23 @@
           "text": "No cross-network settlement destination is enabled. Node discovery returns an empty route list and signed external intent verification rejects before destination RPC or debit authorization. The former intermediary hub, proof workers, destination payout adapter, registry configuration/deployment helpers and dedicated Cranker key-funding command are "
         },
         {
-          "line": 520,
+          "line": 471,
+          "text": "The [exit architecture record](laboratory/architecture-map.md#tin-to-public-wallet-exit-development) explains the experimental v1 circuit and the reserve and service changes required for activation. The [Node approval contract](../tsn-protocol/services/tsn-node/settlement/exit/README.md) verifies the exact wallet review message and destination agai"
+        },
+        {
+          "line": 539,
           "text": "These steps change the debit operating requirements only. No service, deployment, transaction signing or submission is performed here. The Node verification record and canonical records retain exact completed checks and pending artifact/chain validation. The older transfer tools below are historical offline evidence and must not be used to provisio"
         },
         {
-          "line": 522,
+          "line": 541,
           "text": "### Historical offline-recipient transfer, November 23, 2026"
         },
         {
-          "line": 524,
+          "line": 543,
           "text": "The [offline-recipient checkpoint](laboratory/experiments/EXP-20261123-offline-recipient-transfer.md) describes the separate twenty-input transfer circuit and in-memory witness builder. Only the sender supplies approval and an opening; the authenticated recipient point receives the matching homomorphic credit while the recipient is offline. Encrypt"
         },
         {
-          "line": 541,
+          "line": 560,
           "text": "The direct setup command avoids the observed PowerShell npm-wrapper failure in which `-- --ptau` dropped the flag. It requires that retained file to exist, verifies it and the contributed transfer key, and refuses existing corrected key files. The second command generates and locally verifies a synthetic Groth16 statement and rejects changed public"
         }
       ]
@@ -1242,7 +1242,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/laboratory/experiments/EXP-20261102-hidden-head.md"
       ],
@@ -1319,9 +1319,7 @@
       "lines": 67,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 3,
@@ -1371,9 +1369,7 @@
       "lines": 17,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 1,
@@ -1625,7 +1621,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/laboratory/experiments/EXP-20261102-hidden-head.md"
       ],
@@ -1662,7 +1658,7 @@
       "statusStatements": [
         {
           "line": 5,
-          "text": "`tsn-protocol/programs/tcap-protocol/scripts/devnet-credit-smoke.mjs`; it does not use the retired"
+          "text": "`tsn-protocol/programs/tcap/scripts/devnet-credit-smoke.mjs`; it does not use the retired"
         }
       ]
     },
@@ -1677,7 +1673,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/laboratory/experiments/EXP-20261102-hidden-head.md"
       ],
@@ -1710,9 +1706,7 @@
       "lines": 279,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 3,
@@ -1727,9 +1721,7 @@
       "lines": 7,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 1,
@@ -1748,9 +1740,7 @@
       "lines": 19,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 1,
@@ -1795,9 +1785,7 @@
       "lines": 9,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 1,
@@ -1889,9 +1877,7 @@
       "lines": 356,
       "status": "PROPOSED",
       "reason": "Design/build instructions or external workspace proposal; not adopted native-credit runtime evidence.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 6,
@@ -1910,9 +1896,7 @@
       "lines": 414,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 1,
@@ -1943,9 +1927,7 @@
       "lines": 56,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 1,
@@ -2000,9 +1982,7 @@
       "lines": 171,
       "status": "PROPOSED",
       "reason": "Design/build instructions or external workspace proposal; not adopted native-credit runtime evidence.",
-      "evidence": [
-        "docs/laboratory/architecture-map.md"
-      ],
+      "evidence": ["docs/laboratory/architecture-map.md"],
       "statusStatements": [
         {
           "line": 121,
@@ -2089,7 +2069,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -2106,15 +2086,15 @@
     {
       "path": "docs/laboratory/architecture-map.md",
       "title": "Canonical implementation map",
-      "sha256": "2d9f1e6c3bea6323a26e15e9b208585ae518621adfdd691e0806680f174882f7",
-      "lines": 129,
+      "sha256": "3d739048214d04025b8ee6ae70bb9cd567c0f3ea37ec5865ef38b9411341c67f",
+      "lines": 139,
       "status": "EXPERIMENTAL",
       "reason": "Current first-release v1 private-credit source map uses the authenticated shared funding account, without sealed-pool scheduling. Source mapping does not establish activation or full live settlement.",
       "evidence": [
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/references/FUNDING-ISOLATION-20261125.md"
       ],
@@ -2130,6 +2110,10 @@
         {
           "line": 111,
           "text": "The [offline-recipient transfer core](experiments/EXP-20261123-offline-recipient-transfer.md) implements a separate experimental two-head statement and witness preparation. It binds a same-asset sender debit and recipient point credit into one final root with zero fee-free reserve-category deltas. Only the sender supplies an opening and approval; t"
+        },
+        {
+          "line": 133,
+          "text": "The experimental v1 [exit circuit](../../tsn-protocol/programs/gpru/circuits/hidden_head_tin_exit_v1/main.circom) authenticates one existing TIN balance under the shared root, subtracts the public payout amount and consumes a nullifier. The [TCAP instruction](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs) bind"
         }
       ]
     },
@@ -2233,14 +2217,14 @@
     {
       "path": "docs/laboratory/credit-abi.md",
       "title": "Native private credit ABI and epoch accounting",
-      "sha256": "92e49f537543661afd1f29db70457c0a90f893eaf23878d126a7d08fdc703d73",
+      "sha256": "22867ac3a49f700dfd7cadd5e2c98f619969feef5d5f2b5a1ad85044ddccfa82",
       "lines": 73,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release v1 private amount/shared funding/complete epoch contract, including shared epoch initialization. Actual internal encodings and one-time layout migration are separate from product releases; live activation/full payment remain unverified.",
       "evidence": [
         "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom",
         "tsn-protocol/programs/gpru/circuits/tcap_epoch_v1/main.circom",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs",
         "docs/laboratory/experiments/EXP-20261107-private-credit-epoch.md"
       ],
       "statusStatements": [
@@ -2281,7 +2265,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -2341,7 +2325,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -2362,7 +2346,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -2383,20 +2367,20 @@
     {
       "path": "docs/laboratory/onchain-reference.md",
       "title": "Program declarations and account schema reference",
-      "sha256": "ac186119afe800be753ff421bb82eef2e6053d18a1c36373b60b1dc5c5af20c2",
-      "lines": 5944,
+      "sha256": "cb9b07fab62db266d2d977447d1ff34bae498f6f7c9d578f2d50ac021dcec779",
+      "lines": 6307,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
         {
-          "line": 5698,
+          "line": 6061,
           "text": "deprecated: bool"
         }
       ]
@@ -2412,7 +2396,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -2548,7 +2532,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -2564,7 +2548,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -2589,7 +2573,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -2605,7 +2589,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -2629,7 +2613,7 @@
       "evidence": [
         "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom",
         "tsn-protocol/programs/gpru/circuits/tcap_epoch_v1/main.circom",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs",
         "docs/laboratory/experiments/EXP-20261107-private-credit-epoch.md"
       ],
       "statusStatements": [
@@ -2698,7 +2682,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -2731,7 +2715,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -2747,7 +2731,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -2815,8 +2799,8 @@
       "evidence": [
         "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs",
         "tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts",
         "tsn-protocol/services/tsn-node/tests/test_hidden_head_witness.py",
         "tsn-protocol/services/tsn-cranker-op-daemon/tests/funding-root.test.ts"
@@ -2886,7 +2870,7 @@
       "evidence": [
         "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom",
         "tsn-protocol/programs/gpru/circuits/tcap_epoch_v1/main.circom",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs",
         "docs/laboratory/experiments/EXP-20261107-private-credit-epoch.md",
         "tsn-protocol/services/tsn-cranker-op-daemon/src/receiver/native-retry.ts",
         "tsn-protocol/services/tsn-receiver/lib/settlement-reconciliation.ts",
@@ -2978,7 +2962,7 @@
       "status": "VERIFIED",
       "reason": "Three exact finalized Devnet receipts and decoded public epoch state; scoped synthetic privacy controls, with general unlinkability and owner recovery explicitly unverified.",
       "evidence": [
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs",
         "tsn-protocol/services/tsn-node/server.py",
         "docs/laboratory/credit-abi.md",
         "docs/laboratory/cryptography.md"
@@ -2990,7 +2974,7 @@
         },
         {
           "line": 37,
-          "text": "Sources: [TCAP credit](../../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs), [epoch accounting](../../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs), [epoch circuit](../../../tsn-protocol/programs/gpru/circuits/tcap_epoch_v1/main.circom), [Node scheduling](../../../tsn-proto"
+          "text": "Sources: [TCAP credit](../../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs), [epoch accounting](../../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs), [epoch circuit](../../../tsn-protocol/programs/gpru/circuits/tcap_epoch_v1/main.circom), [Node scheduling](../../../tsn-proto"
         }
       ]
     },
@@ -3116,7 +3100,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -3326,8 +3310,8 @@
     {
       "path": "docs/references/TSN-OPERATOR-GUIDE-20261105.md",
       "title": "TSN operator guide and blockhash correction record",
-      "sha256": "ede80214bf7a27c35eaefc8450f41886c4b045f216934d10914ce0c9e9089573",
-      "lines": 195,
+      "sha256": "3b97d00694ffaef1b3ebfef1737823e96afa39fc9888813827488e91172ea3a7",
+      "lines": 251,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -3352,6 +3336,22 @@
         {
           "line": 79,
           "text": "The earlier `CRANKER_RPC_UNAVAILABLE` Mother-DNA challenge failure is separate RPC availability trouble. Receiver retries configured RPC reads, and Cranker continues polling after challenge failures; the historical provider-side cause remains unknown. Lease expiry in this settlement is established by the stored timestamps."
+        },
+        {
+          "line": 215,
+          "text": "A read-only rebuild first surfaced a second error, `TIP registry is truncated`. The oldest of the four committed TIP leaves uses the earlier V1 registry layout, with the policy commitment immediately after the ElGamal commitment. The historical program hashed lookup, key and policy with Poseidon3. The other three leaves use Poseidon5, including bot"
+        },
+        {
+          "line": 221,
+          "text": "The complete offline Node suite passed 186 of 190 checks with four opt-in proof checks skipped. TIP reconstruction tests cover mixed receipt versions, invalid signatures and versions, both registry layouts, an off-curve sibling, rejection of a noncanonical scalar and rejection of a changed historical leaf. Active lookup rejects the off-curve test r"
+        },
+        {
+          "line": 231,
+          "text": "The relocated research suite passed 23 host tests, accepted six R1CS witnesses and rejected all 35 mutations. The archived owner round-trip requires its historical SDK build, so the root alias was removed. All seven debit tools passed syntax checks. Documentation validation compiled the edited MDX page and resolved 121 local links across nine docum"
+        },
+        {
+          "line": 251,
+          "text": "The TCAP host suite passed 51 of 52 tests, including all six new payout and backing tests. The unchanged funding vector fails against the current program ID because its expected hash was generated for the historical ID. The focused GPRU and Node suites passed 3 and 15 tests respectively. A compiled-program payout with a matching Groth16 proof and a"
         }
       ]
     },
@@ -3405,7 +3405,7 @@
       "evidence": [
         "tsn-protocol/contracts/wallet-deposit-intent-v1.json",
         "tsn-protocol/services/tsn-receiver/lib/contracts/projection/public-coordination-payload.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs"
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs"
       ],
       "statusStatements": []
     },
@@ -3494,6 +3494,95 @@
       ]
     },
     {
+      "path": "docs/solana-program-engineering/01-programs-accounts-and-transactions.md",
+      "title": "Chapter 1 · Programs, accounts, and transactions",
+      "sha256": "f2efad5d6e65928b6eca7251882c261409eca88cf913e03d99fd288133e6fe11",
+      "lines": 40,
+      "status": "EXPERIMENTAL",
+      "reason": "Internal teaching text reconciled against the PRM scaffold and upstream references. Build and on-chain execution are separate evidence.",
+      "evidence": ["tsn-protocol/programs/prm/src/lib.rs"],
+      "statusStatements": []
+    },
+    {
+      "path": "docs/solana-program-engineering/02-the-anchor-project.md",
+      "title": "Chapter 2 · The Anchor project",
+      "sha256": "f073b1beedaf1f6736f4f3271713677012f18293b600778cb770067249721f43",
+      "lines": 43,
+      "status": "EXPERIMENTAL",
+      "reason": "Internal teaching text reconciled against the PRM scaffold and upstream references. Build and on-chain execution are separate evidence.",
+      "evidence": [
+        "tsn-protocol/programs/prm/Anchor.toml",
+        "tsn-protocol/programs/prm/Cargo.toml",
+        "tsn-protocol/programs/prm/src/lib.rs"
+      ],
+      "statusStatements": []
+    },
+    {
+      "path": "docs/solana-program-engineering/03-program-identity-and-local-tooling.md",
+      "title": "Chapter 3 · Program identity and local tooling",
+      "sha256": "c2766dfeb9ae702a3ccc0e58af5bd34a2ca3469b5ec09a9e4e5df8c831fd4232",
+      "lines": 28,
+      "status": "EXPERIMENTAL",
+      "reason": "Internal teaching text reconciled against the PRM scaffold and upstream references. Build and on-chain execution are separate evidence.",
+      "evidence": [
+        "tsn-protocol/programs/prm/Anchor.toml",
+        "tsn-protocol/programs/prm/package.json",
+        "tsn-protocol/programs/prm/generate-prm-keypair.mjs",
+        "tsn-protocol/programs/prm/run-in-wsl.mjs",
+        "tsn-protocol/.gitignore"
+      ],
+      "statusStatements": []
+    },
+    {
+      "path": "docs/solana-program-engineering/04-from-rust-function-to-solana-instruction.md",
+      "title": "Chapter 4 · From a Rust function to a Solana instruction",
+      "sha256": "85dfc62db139b6aa938c37094980e18d3db0759f8d55247d9b37cb940a7be861",
+      "lines": 27,
+      "status": "EXPERIMENTAL",
+      "reason": "Internal teaching text reconciled against the PRM scaffold and upstream references. Build and on-chain execution are separate evidence.",
+      "evidence": [
+        "tsn-protocol/programs/prm/src/lib.rs",
+        "tsn-protocol/programs/prm/Cargo.toml"
+      ],
+      "statusStatements": []
+    },
+    {
+      "path": "docs/solana-program-engineering/05-building-the-first-sbf-artifact.md",
+      "title": "Chapter 5 · Building the first SBF artifact",
+      "sha256": "edf99f43995f8a97c360f6052a955b218ab22010d0fa7d541835f973da0d2e14",
+      "lines": 57,
+      "status": "EXPERIMENTAL",
+      "reason": "Internal build lab records registry and lockfile failures, the operator's successful local SBF build and independent inspection of the binary. IDL generation, deployment and execution are separate unverified checks.",
+      "evidence": [
+        "tsn-protocol/programs/prm/Anchor.toml",
+        "tsn-protocol/programs/prm/Cargo.toml"
+      ],
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "**Status: EXPERIMENTAL.** This lab builds the Private Reserve Module (PRM) scaffold in Ubuntu on WSL. A successful run produces `target/deploy/prm.so` in the PRM workspace. Solana's runtime executes the compiled SBF instructions. The build uses the local source and toolchain along with dependencies Cargo can obtain from its cache or registry. [PRM "
+        }
+      ]
+    },
+    {
+      "path": "docs/solana-program-engineering/README.md",
+      "title": "Solana Program Engineering",
+      "sha256": "464c18605011cd531b5366881f57b6afc9abc4166c0199f698d2023fb543e6ae",
+      "lines": 32,
+      "status": "EXPERIMENTAL",
+      "reason": "Internal teaching text reconciled against the PRM scaffold and upstream references. Build and on-chain execution are separate evidence.",
+      "evidence": [
+        "tsn-protocol/programs/prm/src/lib.rs",
+        "tsn-protocol/programs/prm/Anchor.toml"
+      ],
+      "statusStatements": [
+        {
+          "line": 30,
+          "text": "The PRM case study is **experimental**. The operator generated a prefixed program address, and the first successful local SBF build produced an inspected `prm.so` on December 5, 2026. IDL generation, deployment and execution of `ping` remain unverified. [Build evidence](05-building-the-first-sbf-artifact.md#build-evidence--december-5-2026) · [Docum"
+        }
+      ]
+    },
+    {
       "path": "docs/team/README.md",
       "title": "TrustLink Labs team guides",
       "sha256": "606310a4e239e9a821c9a4ebcc81b6de2b73ec64afa91f4eda12abed894aaad3",
@@ -3524,9 +3613,7 @@
       "lines": 15,
       "status": "CURRENT",
       "reason": "Navigation/category index retained under existing conventions; linked records have their own classification.",
-      "evidence": [
-        "docs/laboratory/README.md"
-      ],
+      "evidence": ["docs/laboratory/README.md"],
       "statusStatements": [
         {
           "line": 8,
@@ -3893,9 +3980,7 @@
       "lines": 17,
       "status": "CURRENT",
       "reason": "Navigation/category index retained under existing conventions; linked records have their own classification.",
-      "evidence": [
-        "docs/laboratory/README.md"
-      ],
+      "evidence": ["docs/laboratory/README.md"],
       "statusStatements": []
     },
     {
@@ -3925,9 +4010,7 @@
       "lines": 15,
       "status": "CURRENT",
       "reason": "Navigation/category index retained under existing conventions; linked records have their own classification.",
-      "evidence": [
-        "docs/laboratory/README.md"
-      ],
+      "evidence": ["docs/laboratory/README.md"],
       "statusStatements": []
     },
     {
@@ -3937,9 +4020,7 @@
       "lines": 14,
       "status": "CURRENT",
       "reason": "Navigation/category index retained under existing conventions; linked records have their own classification.",
-      "evidence": [
-        "docs/laboratory/README.md"
-      ],
+      "evidence": ["docs/laboratory/README.md"],
       "statusStatements": [
         {
           "line": 9,
@@ -3987,7 +4068,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/laboratory/experiments/EXP-20261102-hidden-head.md"
       ],
@@ -4355,12 +4436,17 @@
     {
       "path": "tsn-protocol/programs/gpru/README.md",
       "title": "GPRU program",
-      "sha256": "9c2d5267cf0ca4b1088b4e6f524985ff8d226088d0fd93ecfb11bab1c608d872",
-      "lines": 40,
+      "sha256": "b0e88090f506310afaffc1cd882410c3c31ef53b533a6c9b43aa9d0a049b48d2",
+      "lines": 50,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
-      "statusStatements": []
+      "statusStatements": [
+        {
+          "line": 13,
+          "text": "The [experimental TIN exit circuit](circuits/hidden_head_tin_exit_v1/main.circom) uses 21 public inputs and 22 IC points. Its [verifier](src/tin_exit.rs) checks the current TCAP and TIP roots, the authorization slot and the hidden balance proof. The [TCAP payout](../tcap-protocol/programs/tcap/src/instructions/tin_exit.rs) binds that proof to the a"
+        }
+      ]
     },
     {
       "path": "tsn-protocol/programs/gpru/circuits/hidden_head_tin_debit_v1/README.md",
@@ -4406,7 +4492,7 @@
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/README.md",
+      "path": "tsn-protocol/programs/tip/tin-registrar/README.md",
       "title": "TIN Registrar",
       "sha256": "a89c63ad02d09c636df512d46fce2f14a448e04ed4fd2d7cdd4845058793871d",
       "lines": 108,
@@ -4416,7 +4502,7 @@
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/docs/phase-1-scope.md",
+      "path": "tsn-protocol/programs/tip/tin-registrar/docs/phase-1-scope.md",
       "title": "TIP Scope",
       "sha256": "a96997bb02d3ad1b6111d93998ca63a447b6cf418707bcbab032f274afe8a59b",
       "lines": 28,
@@ -4426,7 +4512,7 @@
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/docs/transfer-identity-notes.md",
+      "path": "tsn-protocol/programs/tip/tin-registrar/docs/transfer-identity-notes.md",
       "title": "TIP Notes",
       "sha256": "fdf685218e52c1bb15b04c2b12ad90f4848ab5a7777e562b13f9f1e7439d4a56",
       "lines": 21,
@@ -4645,9 +4731,7 @@
       "lines": 143,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
-      "evidence": [
-        "docs/references/FUNDING-ISOLATION-20261125.md"
-      ],
+      "evidence": ["docs/references/FUNDING-ISOLATION-20261125.md"],
       "statusStatements": [
         {
           "line": 55,
@@ -5067,8 +5151,8 @@
     {
       "path": "tsn-protocol/services/tsn-node/settlement/accounting/README.md",
       "title": "Complete private credit epoch reconstruction",
-      "sha256": "69dfade6ebc303bf2b8829d0ba35b0e36277eb8b4291b8db2e0aaad7dde89bc0",
-      "lines": 7,
+      "sha256": "e56a9c621eba58cd35a14ce7abc5dcb5c73666b74f2021df3348556e10bc3bde",
+      "lines": 11,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5083,6 +5167,21 @@
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/services/tsn-node/settlement/exit/README.md",
+      "title": "TIN exit owner approval",
+      "sha256": "5a70af7070a932671badeb6094eb8bd9fd19d82dfa3d05e04538e210e9da0719",
+      "lines": 7,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "The experimental v1 approval authorizes an exact SPL token amount to the canonical associated token account for a public wallet. It also grants TSN Node access to the sender's balance opening for that approval. The review bytes bind the registered asset, expected sender sequence and predecessor Memo, deployment, a nonce commitment, an execution int"
+        }
+      ]
     },
     {
       "path": "tsn-protocol/services/tsn-node/settlement/funding/README.md",
@@ -5336,9 +5435,7 @@
       "lines": 136,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
-      "evidence": [
-        "docs/references/FUNDING-ISOLATION-20261125.md"
-      ],
+      "evidence": ["docs/references/FUNDING-ISOLATION-20261125.md"],
       "statusStatements": [
         {
           "line": 47,
@@ -5802,6 +5899,16 @@
       "statusStatements": []
     },
     {
+      "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/tin-exit.mdx",
+      "title": "tin-exit API",
+      "sha256": "1d8bcdf520ff8c32a7ce66ab3a32d6f577e96f4a4e87c1e6411aa15c99f76042",
+      "lines": 146,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
       "path": "tsn-protocol/tsn-docs/README.md",
       "title": "TSN developer handbook",
       "sha256": "3c44dd7cecca7869ac494f96d866650cf3016e239b5c6c5b92c1751749f68734",
@@ -5812,7 +5919,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -6930,7 +7037,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -6946,7 +7053,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -7060,7 +7167,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -7094,7 +7201,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [
@@ -7115,8 +7222,8 @@
     {
       "path": "tsn-protocol/tsn-docs/layers/tcap.mdx",
       "title": "TCAP: Asset and Settlement Authority",
-      "sha256": "99e8217132f5ded37dc1a8a602168b898052fd9315f236c8330d8361c7668055",
-      "lines": 51,
+      "sha256": "2a12afca881341330321af7010da912765a41b4a869a4c2b9e02f68771ab4214",
+      "lines": 55,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
       "evidence": [
@@ -7134,15 +7241,19 @@
           "text": "This is a credit-only transcript. Mixed credit/debit/exit epoch accounting is proposed work that needs its own proof, authorization and conservation contract. Retained TSNP `EpochTreasury`, payout and refund instructions have distinct accounts and do not determine this native TCAP epoch's timing."
         },
         {
-          "line": 45,
-          "text": "The private-credit replacement is experimental. Local real credit/epoch proofs and native verifier tests passed. A later isolated TCAP SBF build and synthetic compiled-program regressions verified account decoding and funding-root rejection checks; those tests stopped before proof acceptance. The corrected reference TCAP deployment at slot 52255816"
-        },
-        {
-          "line": 47,
-          "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared "
+          "line": 39,
+          "text": "The experimental `tin_exit_v1` program instruction checks a proof against the current shared root, applies the proven TIN debit, and transfers the exact amount to the recipient's associated token account in one transaction. The payout amount and destination are public. TCAP charges separately tracked native backing and preserves reserve liabilities"
         },
         {
           "line": 49,
+          "text": "The private-credit replacement is experimental. Local real credit/epoch proofs and native verifier tests passed. A later isolated TCAP SBF build and synthetic compiled-program regressions verified account decoding and funding-root rejection checks; those tests stopped before proof acceptance. The corrected reference TCAP deployment at slot 52255816"
+        },
+        {
+          "line": 51,
+          "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared "
+        },
+        {
+          "line": 53,
           "text": "Under the selected experimental first-release v1 contract, classic-token reserve deposits remain public and individual TIN-credit amounts use the private proof/commitment. Confidential funding for eligible Token-2022 assets is a future integration requirement, with no currently wired confidential-funding route."
         }
       ]
@@ -7255,7 +7366,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/references/FUNDING-ISOLATION-20261125.md"
       ],
@@ -7334,8 +7445,8 @@
     {
       "path": "tsn-protocol/tsn-docs/sdk/api-reference.mdx",
       "title": "Complete SDK API reference",
-      "sha256": "d6237d369f81cc2dfe31a555f23bcdbb5c02fb8960ebc577932b98593be6ab35",
-      "lines": 79,
+      "sha256": "42386eb4bf657a5426110f309dd042a17d93b072b634dab5d9fce39a6b73d66b",
+      "lines": 80,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -7354,7 +7465,7 @@
           "text": "The generated reference covers public root exports and the explicit `package.json` subpaths, including server-only modules. An exported method may still require a configured service, deployed program, or experimental provider. Browser bundles must use only browser-safe modules; the root entry exports server facilities as well."
         },
         {
-          "line": 77,
+          "line": 78,
           "text": "Regenerate from the workspace root with `node docs/references/tooling/generate-sdk-reference.mjs`. The package's installed TypeScript compiler is required. The output is documentation metadata, not another SDK implementation. Source links point to the existing workspace remote and its main branch; local uncommitted changes may not yet be visible re"
         }
       ]
@@ -7370,7 +7481,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -7386,7 +7497,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -7402,7 +7513,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -7437,7 +7548,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": []
@@ -7453,7 +7564,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/references/FUNDING-ISOLATION-20261125.md"
       ],
@@ -7554,7 +7665,7 @@
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-receiver/lib/work-contract.ts",
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
       "statusStatements": [

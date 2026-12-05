@@ -23,7 +23,7 @@ from solders.transaction import Transaction
 from solders.transaction_metadata import FailedTransactionMetadata
 
 ROOT = Path(__file__).resolve().parents[2]
-BINARY = Path(sys.argv.pop(1)) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else ROOT / 'tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/target/deploy/tins_program.so'
+BINARY = Path(sys.argv.pop(1)) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else ROOT / 'tsn-protocol/programs/tip/target/deploy/tins_program.so'
 PROGRAM = Pubkey.from_string('TinseNnU588NkmRZBe4ADJbxqrqQma92678UFP6VuwT')
 PAYER = Pubkey.from_bytes(bytes([7]) * 32)
 SYSTEM = Pubkey.default()

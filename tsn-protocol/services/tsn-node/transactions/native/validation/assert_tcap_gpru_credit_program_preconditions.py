@@ -6,6 +6,7 @@ explicit structural ports; raised errors retain the original contract.
 from __future__ import annotations
 from app.solana_pubkey import Pubkey
 from funding_snapshot_sync import FUNDING_ROOT_INVALID
+from settlement.accounting.valid_tcap_reserve_layout import valid_tcap_reserve_layout
 from typing import Any
 import base64
 import binascii
@@ -110,7 +111,7 @@ async def _assert_tcap_gpru_credit_program_preconditions(node: Dependencies, tra
             or asset_data[148:180] != bytes(Pubkey.from_string(reserve_address))):
         raise ValueError("TCAP settlement asset is unavailable or its reserve binding is invalid")
     reserve_data = reserve_record[1]
-    if (len(reserve_data) != 201 or reserve_data[:8] != hashlib.sha256(b"account:TcapReserveStateV1").digest()[:8]
+    if (not valid_tcap_reserve_layout(reserve_data)
             or reserve_data[44:76] != bytes(Pubkey.from_string(asset_entry_address)) or reserve_data[189] != 0):
         raise ValueError("TCAP settlement reserve layout, asset binding, or pause state is invalid")
     actual, pending, settled, withdrawal, refund = (int.from_bytes(reserve_data[offset:offset + 8], "little") for offset in (140, 148, 156, 164, 172))

@@ -1,6 +1,6 @@
 # Local credit and aggregate proving adapters
 
-This package preserves two separate proving contracts. `prove_hidden_head_credit` invokes the existing pinned local credit prover and binds its thirteen public inputs, circuit hash, key hash and verifier bytes through `validate_prover_result`. `prove_epoch` invokes the existing five-input aggregate prover and checks the corresponding TCAP epoch verifier. Each retains its separate process-local async lock, environment requirements, existing-proof validation mode, timeout, output bounds and error behavior.
+This package preserves two separate proving contracts. `prove_hidden_head_credit` invokes the pinned local credit prover and binds its thirteen public inputs, circuit hash, key hash and verifier bytes through `validate_prover_result`. `prove_epoch` invokes the five-input aggregate prover and checks the corresponding TCAP epoch verifier. Both share the process-local prover lock with debit. Generation requires the full artifact set. Reverification requires the circuit source, verification key and pinned metadata, and checks the exact public statement and enrolled verifier.
 
 The circuit source and Node proving scripts remain anchored to the protocol checkout through explicit contract constants, so extraction does not change artifact discovery. Witnesses and openings enter the subprocess through stdin; stderr remains suppressed by the existing adapters. Native credit and aggregate accounting remain distinct capabilities.
 

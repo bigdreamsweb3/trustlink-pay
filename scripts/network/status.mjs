@@ -45,4 +45,4 @@ const discriminator = createHash("sha256").update("account:TcapAssetEntryV1").di
 const assets = accounts.filter(({ account }) => account.data.length >= 287 && account.data.subarray(0, 8).equals(discriminator));
 console.log(JSON.stringify({ cluster: "devnet", rpc: redactRpc(rpc), slot: await c.getSlot("confirmed"), programs: { tcap: { id: TCAP.toBase58(), ...tcapDeployment }, tsn: { id: TSN.toBase58(), ...tsnDeployment }, tip: { id: TIP.toBase58(), deployed: Boolean(tipInfo), ...tipDeployment } }, motherEscrow: { address: mother.toBase58(), exists: Boolean(motherInfo), authority: motherAuthority }, canonical, assets: assets.map(({ pubkey, account }) => ({ address: pubkey.toBase58(), ...decodeSafe(account.data) })) }, null, 2));
 function decodeSafe(data) { try { return decodeAssetEntry(data); } catch { return { bytes: data.length, classification: "legacy-or-unknown" }; } }
-import { decodeAssetEntry } from "../../tsn-protocol/programs/tcap-protocol/scripts/tcap-asset-admin.mjs";
+import { decodeAssetEntry } from "../../tsn-protocol/programs/tcap/scripts/tcap-asset-admin.mjs";

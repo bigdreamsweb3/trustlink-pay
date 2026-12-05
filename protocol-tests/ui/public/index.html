@@ -244,6 +244,7 @@
     input:focus, select:focus { outline: none; border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(212, 175, 55, .18); }
     .form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .notice { margin: 0; padding: 12px 14px; border-left: 3px solid var(--warn); background: #151d16; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .public-payout-review { margin-top: 12px; overflow-wrap: anywhere; white-space: pre-wrap; }
     .verification { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 14px; background: #0d140f; }
     .verification strong, .verification small { display: block; }
     .verification small { margin-top: 2px; color: var(--muted); font-size: 12px; }
@@ -425,7 +426,9 @@
         <button id="tab-create-tin" role="tab" aria-controls="panel-create-tin" aria-selected="false">Create TIN</button>
         <button id="tab-tin" role="tab" aria-controls="panel-tin" aria-selected="false">TIN credit</button>
         <button id="tab-tin-debit" role="tab" aria-controls="panel-tin-debit" aria-selected="false">TIN debit</button>
-        <button id="tab-wallet" role="tab" aria-controls="panel-wallet" aria-selected="false">Wallet transfer</button>
+        <button id="tab-tin-exit" role="tab" aria-controls="panel-tin-exit" aria-selected="false">TIN exit</button>
+        <button id="tab-wallet-payout" role="tab" aria-controls="panel-wallet-payout" aria-selected="false">Wallet-to-wallet</button>
+        <button id="tab-wallet" role="tab" aria-controls="panel-wallet" aria-selected="false">Direct SPL transfer</button>
       </nav>
       <div>
         <section id="panel-status" class="overview-panel active" role="tabpanel" aria-labelledby="tab-status">
@@ -451,7 +454,9 @@
               <div class="overview-actions">
                 <button class="alt overview-link" data-open-tab="tab-tin" style="background:#e9e0c8;color:#123a2a;border:1px solid #d4af37">Deposit to TIN credit</button>
                 <button class="alt overview-link" data-open-tab="tab-tin-debit">Pay from TIN balance</button>
-                <button class="alt overview-link" data-open-tab="tab-wallet" style="background:#e9e0c8;color:#123a2a;border:1px solid #d4af37">Private wallet transfer</button>
+                <button class="alt overview-link" data-open-tab="tab-tin-exit">Exit TIN to wallet</button>
+                <button class="alt overview-link" data-open-tab="tab-wallet-payout">Wallet-to-wallet</button>
+                <button class="alt overview-link" data-open-tab="tab-wallet" style="background:#e9e0c8;color:#123a2a;border:1px solid #d4af37">Direct SPL transfer</button>
               </div>
             </div>
           </div>
@@ -561,11 +566,47 @@ const identity = await createTinV1IdentityEnvelope({
           <div class="form-actions" style="margin-top:12px"><button id="resolveTinDebit" type="button">Resolve TIN</button><button id="sendTinDebit" type="button">Pay from TIN balance</button></div>
           <div id="tinDebitResolution" class="notice" style="margin-top:12px" hidden aria-live="polite"></div>
         </section>
+        <section id="panel-tin-exit" class="tab-panel" role="tabpanel" aria-labelledby="tab-tin-exit">
+          <button class="modal-close" type="button" data-close-modal>Back</button>
+          <div class="section-head">
+            <div>
+              <h2>TIN exit</h2>
+              <p>Connect the wallet that owns your TIN to review a payout from your TIN balance to a public wallet.</p>
+            </div>
+          </div>
+          <form id="tinExitForm">
+            <div class="form">
+              <label>Recipient wallet<input id="tinExitRecipient" placeholder="Solana wallet address" maxlength="44" required></label>
+              <label>Token mint<input id="tinExitMint" placeholder="SPL token mint" maxlength="44" required></label>
+              <label>Amount<input id="tinExitAmount" inputmode="decimal" placeholder="0.00" maxlength="40" required></label>
+            </div>
+            <div class="form-actions" style="margin-top:12px"><button id="reviewTinExit" type="submit">Review payout</button></div>
+          </form>
+          <div id="tinExitReview" class="notice public-payout-review" role="status">Review only. Payout execution is unavailable.</div>
+        </section>
+        <section id="panel-wallet-payout" class="tab-panel" role="tabpanel" aria-labelledby="tab-wallet-payout">
+          <button class="modal-close" type="button" data-close-modal>Back</button>
+          <div class="section-head">
+            <div>
+              <h2>Wallet-to-wallet</h2>
+              <p>Review a TSN payment from your connected wallet to a public recipient. The funding and payout legs have separate on-chain records.</p>
+            </div>
+          </div>
+          <form id="walletPayoutForm">
+            <div class="form">
+              <label>Recipient wallet<input id="walletPayoutRecipient" placeholder="Solana wallet address" maxlength="44" required></label>
+              <label>Token mint<input id="walletPayoutMint" placeholder="SPL token mint" maxlength="44" required></label>
+              <label>Amount<input id="walletPayoutAmount" inputmode="decimal" placeholder="0.00" maxlength="40" required></label>
+            </div>
+            <div class="form-actions" style="margin-top:12px"><button id="reviewWalletPayout" type="submit">Review payment</button></div>
+          </form>
+          <div id="walletPayoutReview" class="notice public-payout-review" role="status">Review only. Funding and payout execution are unavailable.</div>
+        </section>
         <section id="panel-wallet" class="tab-panel" role="tabpanel" aria-labelledby="tab-wallet">
           <button class="modal-close" type="button" data-close-modal>Back</button>
           <div class="section-head">
             <div>
-              <h2>Wallet transfer</h2>
+              <h2>Direct SPL transfer</h2>
               <p>Build an unsigned SPL token transfer. Your connected browser wallet remains the signer.</p>
             </div>
           </div>

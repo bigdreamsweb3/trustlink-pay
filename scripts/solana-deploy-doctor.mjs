@@ -2,6 +2,9 @@ import { execFileSync, execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
+import { runInWsl } from "./run-in-wsl.mjs";
+
+runInWsl();
 
 const root = process.cwd();
 const requiredSolanaMajorMinor = "1.18";
@@ -170,13 +173,13 @@ requireExactVersion("anchor-cli", anchorVersion, /anchor-cli\s+(\d+\.\d+\.\d+)/,
 warnIfHostCargoCanRewriteLockfile(cargoVersion);
 
 const tsnAnchorPath = "tsn-protocol/programs/tsn/protocol/Anchor.toml";
-const tinsAnchorPath = "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/Anchor.toml";
-const tinsCargoPath = "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/Cargo.toml";
+const tinsAnchorPath = "tsn-protocol/programs/tip/Anchor.toml";
+const tinsCargoPath = "tsn-protocol/programs/tip/Cargo.toml";
 const tsnLockPath = "tsn-protocol/programs/tsn/protocol/Cargo.lock";
-const tinsLockPath = "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/Cargo.lock";
-const tcapAnchorPath = "tsn-protocol/programs/tcap-protocol/Anchor.toml";
-const tcapCargoPath = "tsn-protocol/programs/tcap-protocol/programs/tcap/Cargo.toml";
-const tcapLockPath = "tsn-protocol/programs/tcap-protocol/Cargo.lock";
+const tinsLockPath = "tsn-protocol/programs/tip/Cargo.lock";
+const tcapAnchorPath = "tsn-protocol/programs/tcap/Anchor.toml";
+const tcapCargoPath = "tsn-protocol/programs/tcap/programs/tcap/Cargo.toml";
+const tcapLockPath = "tsn-protocol/programs/tcap/Cargo.lock";
 
 const tsnAnchor = read(tsnAnchorPath);
 const tinsAnchor = read(tinsAnchorPath);
@@ -285,7 +288,7 @@ for (const [path, body] of lockfiles) {
     );
   }
 
-  if (path === "tsn-protocol/programs/tcap-protocol/Cargo.lock" && hasPackageVersion(packages, "rayon", (version) => compareVersions(version, "1.10.0") > 0)) {
+  if (path === "tsn-protocol/programs/tcap/Cargo.lock" && hasPackageVersion(packages, "rayon", (version) => compareVersions(version, "1.10.0") > 0)) {
     throw new Error(
       `${path} uses rayon ${packageVersions(packages, "rayon").join(", ")}, which is too new for the pinned Anchor/IDL Rust toolchain.\n` +
       "Run inside this lockfile's program directory: cargo update -p rayon --precise 1.10.0",
@@ -306,7 +309,7 @@ for (const [path, body] of lockfiles) {
     );
   }
 
-  if (path === "tsn-protocol/programs/tcap-protocol/Cargo.lock" && hasPackageVersion(packages, "proc-macro2", (version) => compareVersions(version, "1.0.94") > 0)) {
+  if (path === "tsn-protocol/programs/tcap/Cargo.lock" && hasPackageVersion(packages, "proc-macro2", (version) => compareVersions(version, "1.0.94") > 0)) {
     throw new Error(
       `${path} uses proc-macro2 ${packageVersions(packages, "proc-macro2").join(", ")}; expected 1.0.94 for Anchor 0.30.1 IDL builds.\n` +
       "Run inside this lockfile's program directory: cargo update -p proc-macro2 --precise 1.0.94",

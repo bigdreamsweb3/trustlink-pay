@@ -12,17 +12,17 @@ The supplied log ran `npm run tsn:cranker:start`, which resolves to the daemon's
 
 ## Work correlation and measurement method
 
-| Field | Observed value |
-| --- | --- |
-| Receiver work ID | `32ccda54-4111-4273-9b48-28bac4b865b1` |
-| Payload intent ID | `6f31d0e7-4e37-4ddc-b436-7a95fa80d5a5` |
-| Work kind | `TIN_OPERATION` / `tin_creation` |
-| Operator / transaction fee payer | `ATo2C5pesfsauFMKqXw2sXHD1v3PXb1wxqrnMLxFLCD9` |
-| TIP program | `TinseNnU588NkmRZBe4ADJbxqrqQma92678UFP6VuwT` |
-| Complete direct candidate | 2,315 bytes against a 1,232-byte legacy packet limit; candidate was not submitted |
-| Encrypted upload lengths | Identity 76 bytes; owner recovery 91 bytes; master seed 874 bytes |
-| Log processing interval | `14:13:43.976Z` lease to `14:14:07.292Z` accepted report; `15:13:43.976` to `15:14:07.292` Africa/Lagos |
-| Independent evidence captured | `2026-11-02T14:23:37.159336Z`; account response slot `517883812` |
+| Field                            | Observed value                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Receiver work ID                 | `32ccda54-4111-4273-9b48-28bac4b865b1`                                                                  |
+| Payload intent ID                | `6f31d0e7-4e37-4ddc-b436-7a95fa80d5a5`                                                                  |
+| Work kind                        | `TIN_OPERATION` / `tin_creation`                                                                        |
+| Operator / transaction fee payer | `ATo2C5pesfsauFMKqXw2sXHD1v3PXb1wxqrnMLxFLCD9`                                                          |
+| TIP program                      | `TinseNnU588NkmRZBe4ADJbxqrqQma92678UFP6VuwT`                                                           |
+| Complete direct candidate        | 2,315 bytes against a 1,232-byte legacy packet limit; candidate was not submitted                       |
+| Encrypted upload lengths         | Identity 76 bytes; owner recovery 91 bytes; master seed 874 bytes                                       |
+| Log processing interval          | `14:13:43.976Z` lease to `14:14:07.292Z` accepted report; `15:13:43.976` to `15:14:07.292` Africa/Lagos |
+| Independent evidence captured    | `2026-11-02T14:23:37.159336Z`; account response slot `517883812`                                        |
 
 The stage-initialized log labels the payload intent ID as `workId`; normal lease/report lines use the Receiver work ID. Both belong to this same request. No second TIN operation should be inferred from that logging difference.
 
@@ -32,14 +32,14 @@ The read-only collector parsed the six public signatures from the supplied log, 
 
 All rows had `err=null` and `confirmationStatus=finalized` when independently read. Each transaction had the Cranker operator as its transaction signer and fee payer. The final transaction also verified the already signed owner approval through the Ed25519 instruction.
 
-| Tx | Submission / TIP tag | Wire bytes | Slot / block time UTC | Fee, lamports | Compute units |
-| --- | --- | --- | --- | --- | --- |
-| [1: initialize](https://explorer.solana.com/tx/5Ny9uDYKry8BFmg5VYWHb37T4DjoyfZcwJY5YLGbLFpD22XSUwsGf7x1kwB8X6BxLmquZBbqowAfVqBXkyoVsTeu?cluster=devnet) | `tin-v1.stage.initialize`, tag 19 | 589 | 517881365 / 14:13:48 | 5,000 | 21,976 |
-| [2: identity](https://explorer.solana.com/tx/MHpGbx1aL2HvERVnGdWUuSmFhHZdBsZYswP2eidax5AuwqpimZEW3ya5nhEzSv67mcWhczJoAzEwmKS2o3ZMovj?cluster=devnet) | `chunk.identity`, tag 20, kind 0 | 289 | 517881379 / 14:13:51 | 5,000 | 16,215 |
-| [3: recovery](https://explorer.solana.com/tx/5kzX3dA3q5QGgHy2FKqYSGuDQNHoMmGi6jdky4RAb1YHiY4ULusW2yimAh1QxKrfYgJQcA21ZStUs4ShU5RRjTyT?cluster=devnet) | `chunk.owner_recovery`, tag 20, kind 3 | 304 | 517881391 / 14:13:54 | 5,000 | 16,244 |
-| [4: seed part 1](https://explorer.solana.com/tx/3c8fPTi5CkogTJxu9zxAksfp4qsTzpKnn571RHtmeyYYgRBaQm4saRns2B4pmgFRTKcGS7Vqxatfc1dEkEiXAW2K?cluster=devnet) | `chunk.master_seed`, tag 20, kind 1 | 914 | 517881404 / 14:13:58 | 5,000 | 15,933 |
-| [5: seed part 2](https://explorer.solana.com/tx/26owkpTa1Ejf9AnaWvDC1NSe9F6VX5JdV9uFzDVUxKoeRBmSuRXcJt9nYFL2pf5ahH6ZnWu5T8iYTqxcKwo6kB6s?cluster=devnet) | `chunk.master_seed`, tag 20, kind 1 | 388 | 517881419 / 14:14:01 | 5,000 | 15,933 |
-| [6: finalize](https://explorer.solana.com/tx/4pthJa9Wn3SmyLfB1TnqUMGPM6tZfMzYBGxpzyBUhBXvxPv1maKRTh3946wgQeB6bP2Lhimt1eCRkhgVdF6SDgLu?cluster=devnet) | `tin-v1.stage.finalize`, tag 21 | 987 | 517881431 / 14:14:04 | 10,000 | 954,060 |
+| Tx                                                                                                                                                       | Submission / TIP tag                   | Wire bytes | Slot / block time UTC | Fee, lamports | Compute units |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------- | --------------------- | ------------- | ------------- |
+| [1: initialize](https://explorer.solana.com/tx/5Ny9uDYKry8BFmg5VYWHb37T4DjoyfZcwJY5YLGbLFpD22XSUwsGf7x1kwB8X6BxLmquZBbqowAfVqBXkyoVsTeu?cluster=devnet)  | `tin-v1.stage.initialize`, tag 19      | 589        | 517881365 / 14:13:48  | 5,000         | 21,976        |
+| [2: identity](https://explorer.solana.com/tx/MHpGbx1aL2HvERVnGdWUuSmFhHZdBsZYswP2eidax5AuwqpimZEW3ya5nhEzSv67mcWhczJoAzEwmKS2o3ZMovj?cluster=devnet)     | `chunk.identity`, tag 20, kind 0       | 289        | 517881379 / 14:13:51  | 5,000         | 16,215        |
+| [3: recovery](https://explorer.solana.com/tx/5kzX3dA3q5QGgHy2FKqYSGuDQNHoMmGi6jdky4RAb1YHiY4ULusW2yimAh1QxKrfYgJQcA21ZStUs4ShU5RRjTyT?cluster=devnet)    | `chunk.owner_recovery`, tag 20, kind 3 | 304        | 517881391 / 14:13:54  | 5,000         | 16,244        |
+| [4: seed part 1](https://explorer.solana.com/tx/3c8fPTi5CkogTJxu9zxAksfp4qsTzpKnn571RHtmeyYYgRBaQm4saRns2B4pmgFRTKcGS7Vqxatfc1dEkEiXAW2K?cluster=devnet) | `chunk.master_seed`, tag 20, kind 1    | 914        | 517881404 / 14:13:58  | 5,000         | 15,933        |
+| [5: seed part 2](https://explorer.solana.com/tx/26owkpTa1Ejf9AnaWvDC1NSe9F6VX5JdV9uFzDVUxKoeRBmSuRXcJt9nYFL2pf5ahH6ZnWu5T8iYTqxcKwo6kB6s?cluster=devnet) | `chunk.master_seed`, tag 20, kind 1    | 388        | 517881419 / 14:14:01  | 5,000         | 15,933        |
+| [6: finalize](https://explorer.solana.com/tx/4pthJa9Wn3SmyLfB1TnqUMGPM6tZfMzYBGxpzyBUhBXvxPv1maKRTh3946wgQeB6bP2Lhimt1eCRkhgVdF6SDgLu?cluster=devnet)    | `tin-v1.stage.finalize`, tag 21        | 987        | 517881431 / 14:14:04  | 10,000        | 954,060       |
 
 ### Tx 1: allocate temporary staging storage
 
@@ -93,11 +93,11 @@ flowchart TB
 
 ## Account and cost evidence after finalization
 
-| Account | Public address | Independent observation |
-| --- | --- | --- |
-| Registry | [EZLPHfpq1qiPk5tsYUDM8CEAwavst23mJAGBeBowHFX1](https://explorer.solana.com/address/EZLPHfpq1qiPk5tsYUDM8CEAwavst23mJAGBeBowHFX1?cluster=devnet) | TIP-owned; 1,273 bytes; version 1; active status byte 1; 7,117,080 lamports |
-| Owner recovery | [7LeUdvbwKuRNWoT1Gb7ebBsmahhgxZAScQv2ft3zQXYL](https://explorer.solana.com/address/7LeUdvbwKuRNWoT1Gb7ebBsmahhgxZAScQv2ft3zQXYL?cluster=devnet) | TIP-owned; 129 bytes; version 1; 1,305,560 lamports |
-| Temporary stage | `EJT2VhnLRyYBnXFTJpRFjkjXfua2rgfDxTc3S8hygT7J` | Absent after successful closure |
+| Account           | Public address                                                                                                                                  | Independent observation                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Registry          | [EZLPHfpq1qiPk5tsYUDM8CEAwavst23mJAGBeBowHFX1](https://explorer.solana.com/address/EZLPHfpq1qiPk5tsYUDM8CEAwavst23mJAGBeBowHFX1?cluster=devnet) | TIP-owned; 1,273 bytes; version 1; active status byte 1; 7,117,080 lamports       |
+| Owner recovery    | [7LeUdvbwKuRNWoT1Gb7ebBsmahhgxZAScQv2ft3zQXYL](https://explorer.solana.com/address/7LeUdvbwKuRNWoT1Gb7ebBsmahhgxZAScQv2ft3zQXYL?cluster=devnet) | TIP-owned; 129 bytes; version 1; 1,305,560 lamports                               |
+| Temporary stage   | `EJT2VhnLRyYBnXFTJpRFjkjXfua2rgfDxTc3S8hygT7J`                                                                                                  | Absent after successful closure                                                   |
 | Shared route root | [AtMjyHVYLyaPd7fpMZbdxLQ24BGyPUmJMD2vppc2Expk](https://explorer.solana.com/address/AtMjyHVYLyaPd7fpMZbdxLQ24BGyPUmJMD2vppc2Expk?cluster=devnet) | TIP-owned; 1,066 bytes; version 1; leaf count 2; existing rent 6,065,520 lamports |
 
 The root read was `01971b68089c1e95637ee522bd72678df2e7d2c20e5d5fc7354b58122c94e63d`. This snapshot is a captured result for subsequent witness refresh, not a permanent current-root setting: another registration changes it. Its two-leaf history must be reconstructed in order before a matching credit witness can use it.
@@ -116,6 +116,6 @@ This establishes successful fresh TIN issuance after the existing-root correctio
 
 The local [sanitized evidence JSON](../../../protocol-test-runs/cranker-transaction-map-20261102/evidence.json) and [read-only collector](../../../protocol-test-runs/cranker-transaction-map-20261102/capture.py) retain the measurement and procedure. The user attachment SHA-256 was `84cee5a8198f3605d624cdb7cac34d9acba579affcdc8ad4ab9e8e7cfa6f1649`. These ignored local artifacts may be absent in another clone; the public signatures, measured values and limits above preserve the durable record without publishing the raw attachment/store.
 
-Source interpretation follows the [daemon](../../../tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts), [TIP creation](../../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/create_tin_v1.rs), [staging handler](../../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs) and [account layouts](../../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs). The documentation checks submit no transactions and leave protocol source, keys, IDs and services unchanged.
+Source interpretation follows the [daemon](../../../tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts), [TIP creation](../../../tsn-protocol/programs/tip/src/processor/create_tin_v1.rs), [staging handler](../../../tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs) and [account layouts](../../../tsn-protocol/programs/tip/src/state.rs). The documentation checks submit no transactions and leave protocol source, keys, IDs and services unchanged.
 
 Next engineering work is to reconcile the settlement authorization envelope, refresh ordered TIP/TCAP witness snapshots and current verifier/asset/reserve prerequisites, and then run a fresh owner-approved funding/credit test under operator control. That test needs separate funding and settlement signatures, successful proof/root/liability changes and validated owner Memo recovery. Existing [post-upgrade guidance](../operations-and-verification.md) defines those evidence requirements.

@@ -59,8 +59,8 @@ The confirmed reference flow establishes its required proof acceptance and accou
 
 ## Source references
 
-- TCAP reserve liability fields and aggregate calculation: `tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs`
-- Token deposit and exact vault-delta checks: `tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_asset_v2.rs`
-- GPRU proof, funded pending-liability, solvency, and atomic root update: `tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs`
+- TCAP reserve liability fields and aggregate calculation: `tsn-protocol/programs/tcap/programs/tcap/src/state.rs`
+- Token deposit and exact vault-delta checks: `tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_asset_v2.rs`
+- GPRU proof, funded pending-liability, solvency, and atomic root update: `tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs`
 - TSNP authorization CPI: `tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_credit_authorization_v2.rs`
-- Fail-closed debit and exit paths: `tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_balance_v1.rs` and `exit_tcap_liquidity_v1.rs`
+- Fail-closed debit and exit paths: `tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_balance_v1.rs` and `exit_tcap_liquidity_v1.rs`

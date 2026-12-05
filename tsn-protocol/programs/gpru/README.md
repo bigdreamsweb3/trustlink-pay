@@ -10,6 +10,8 @@ GPRU (Guarded Privacy Routing Unit) derives transaction-specific routing materia
 
 The circuits share the tool installation in `circuits/hidden_head_v1` and keep separate proving artifacts. The [offline transfer experiment](research/hidden_head_transfer_v1/README.md) is kept under research.
 
+The [experimental TIN exit circuit](circuits/hidden_head_tin_exit_v1/main.circom) uses 21 public inputs and 22 IC points. Its [verifier](src/tin_exit.rs) checks the current TCAP and TIP roots, the authorization slot and the hidden balance proof. The [TCAP payout](../tcap-protocol/programs/tcap/src/instructions/tin_exit.rs) binds that proof to the actual destination and updates the reserve and shared root atomically. Live enrollment and execution integration remain pending.
+
 ## Balance proof and Memo format
 
 The hidden-head circuit commits to a per-TIN portfolio root, a map of TCAP token IDs to BabyJubjub Pedersen balance commitments. A wallet-funded credit proves membership for the funded amount and asset, advances the hidden TIN head and consumes the funding nullifier under the shared protocol root. The separate TIN debit proof updates both payment participants' hidden heads under the debit authorization.

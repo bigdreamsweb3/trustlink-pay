@@ -166,7 +166,7 @@ def main() -> None:
         "tsn-protocol/services/tsn-node/server.py",
         "tsn-protocol/services/tsn-node/dbrix_transaction_record.py",
         "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom",
-        "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs",
+        "tsn-protocol/programs/tip/src/state.rs",
     )
     result = {
         "status": "VERIFIED offline synthetic structural correlation only",

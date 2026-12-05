@@ -31,7 +31,7 @@ npm run tsn:sdk:build
 During this documentation run, it failed because the root `.bin/tsc` launcher referenced missing `node_modules/typescript/bin/tsc`, while the SDK's own TypeScript package was present. Using the installed scoped compiler directly succeeded without changing package manifests, dependencies or protocol source:
 
 ```bash
-node tsn-protocol/sdks/tsn-sdk/node_modules/typescript/bin/tsc -b tsn-protocol/programs/tcap-protocol/tcap-sdk/tsconfig.json tsn-protocol/sdks/tsn-sdk/tsconfig.json --pretty false
+node tsn-protocol/sdks/tsn-sdk/node_modules/typescript/bin/tsc -b tsn-protocol/programs/tcap/tcap-sdk/tsconfig.json tsn-protocol/sdks/tsn-sdk/tsconfig.json --pretty false
 ```
 
 This records a launcher/dependency-location problem rather than a source compiler error. A fresh environment should install the expected dependency tree through its reviewed package-lock workflow. The workaround does not establish a supported global toolchain policy.

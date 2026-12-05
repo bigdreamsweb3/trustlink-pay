@@ -1,0 +1,7 @@
+# TIN exit owner approval
+
+The experimental v1 approval authorizes an exact SPL token amount to the canonical associated token account for a public wallet. It also grants TSN Node access to the sender's balance opening for that approval. The review bytes bind the registered asset, expected sender sequence and predecessor Memo, deployment, a nonce commitment, an execution interval of up to 2,000 slots and a UTC expiry within 240 seconds. The private opening digest includes the route key, asset ID, sender head sequence, predecessor Memo, balance, blinding and nonce. The nonce and raw opening stay in the private request.
+
+`build_tin_exit_approval_message_v1` takes the private fields and returns the canonical approval bytes. It uses the existing Solana public key adapter for the associated account derivation. `verify_tin_exit_approval_v1` takes the same fields, the detached Ed25519 signature, independent sender and asset context, the TIP owner key commitment, current UTC time and current chain slot. It rebuilds the exact bytes before verifying PyNaCl's signature check. Both functions raise `ValueError` for invalid approval data. The caller must authenticate the recovered opening against the current sender head and consume the exit nullifier in the execution path.
+
+The SDK and Node tests share a synthetic approval and verify exact message bytes, owner key and payout bindings. No HTTP route or worker currently calls this component.

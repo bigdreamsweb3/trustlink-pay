@@ -19,7 +19,7 @@ This fixes the original source-level mismatch: hashing a Memo that contained an 
 ## Cross-layer source contract
 
 - `tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom` constrains the ciphertext and ephemeral point to the private delta and scan point used in the transition. The public input count is twelve.
-- `tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs`, `processor/create_tin_v1.rs`, `processor/tin_v1_creation_staging.rs`, and `route_root.rs` carry and authenticate the versioned BabyJubjub scan public point in TIN creation and the shared TIP route leaf.
+- `tsn-protocol/programs/tip/src/state.rs`, `processor/create_tin_v1.rs`, `processor/tin_v1_creation_staging.rs`, and `route_root.rs` carry and authenticate the versioned BabyJubjub scan public point in TIN creation and the shared TIP route leaf.
 - `tsn-protocol/programs/gpru/src/hidden_head.rs` checks the twelve public inputs, parses seven fixed Memo-prefix values, and hashes the complete Memo bytes.
 - `tsn-protocol/services/tsn-node/dbrix_transaction_record.py` excludes the delta from the encrypted action payload and serializes the ciphertext and ephemeral point into the Memo prefix. `gpru_crypto.py` implements compatible one-time encryption and point validation.
 - `tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts` and `src/dbrix/settlement-memo.ts` preserve the three new public inputs in Memo construction.

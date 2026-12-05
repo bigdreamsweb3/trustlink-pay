@@ -31,7 +31,7 @@ Then use the checked-in TCAP `Anchor.toml` and the same wallet and cluster
 configuration:
 
 ```bash
-cd tsn-protocol/programs/tcap-protocol
+cd tsn-protocol/programs/tcap
 anchor build
 anchor deploy
 ```

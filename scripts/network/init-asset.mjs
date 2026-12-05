@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from "@solana/web3.js";
-import { run as adminRun } from "../../tsn-protocol/programs/tcap-protocol/scripts/tcap-asset-admin.mjs";
+import { run as adminRun } from "../../tsn-protocol/programs/tcap/scripts/tcap-asset-admin.mjs";
 import { connection, parseOptions, inspect, assetForMint, keypairPath, loadKeypair } from "./common.mjs";
 
 const cliOptions = parseOptions(process.argv.slice(2));

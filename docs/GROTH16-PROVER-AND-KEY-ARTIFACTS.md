@@ -166,7 +166,7 @@ This command uploads program binaries; it does not perform the Groth16 setup, in
 - GPRU verifier and initializer: `tsn-protocol/programs/gpru/src/hidden_head.rs`
 - GPRU instruction ABI: `tsn-protocol/programs/gpru/src/lib.rs`
 - TSN credit CPI: `tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_credit_authorization_v2.rs`
-- TCAP atomic transition: `tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs`
+- TCAP atomic transition: `tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs`
 - Node fail-closed boundary: `tsn-protocol/services/tsn-node/server.py`
 
 ## November 7 private-credit and epoch activation

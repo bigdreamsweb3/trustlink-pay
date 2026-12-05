@@ -1,0 +1,12 @@
+[toolchain]
+anchor_version = "0.30.1"
+
+[workspace]
+members = ["./"]
+
+[programs.localnet]
+prm = "prmgX7NtgaLgnvjnMqFBo4GS1SdRvD7BGv8hZEzEs3m"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"

@@ -78,13 +78,13 @@ At finalized context slot 527247659, the TSNP and TCAP Anchor IDL accounts were 
 
 `main()` requests `AUTHORIZED_FUNDING`, `TIN_OPERATION`, `SETTLEMENT` and `TCAP_EPOCH_ACCOUNTING`, verifies the Node attestation and dispatches the permitted branch. Transaction counts exclude setup/deployment and retries.
 
-| Receiver work / branch | Normal chain transactions | Transaction signer and fee payer | Submission path | Result evidence |
-| --- | --- | --- | --- | --- |
-| `AUTHORIZED_FUNDING` | One owner-approved TCAP deposit | Signers and payer already fixed in the wallet-signed wire; the current SDK sets the depositor as payer | Web3 legacy `sendRawTransaction`, byte-for-byte unchanged | `TCAP_FUND_V1_CONFIRMED` and deposit signature |
-| `TIN_OPERATION`, direct | One creation transaction | Cranker signs and pays; owner approval is an Ed25519 instruction | Web3 legacy transaction, complete size at most 1,232 bytes | `TIN_V1_REGISTRY_CREATED` and final signature |
-| `TIN_OPERATION`, staged | Initializer + bounded uploads + finalizer | Cranker signs and pays each transaction; owner approval is checked at finalization | Separate Web3 legacy transactions, each at most 1,232 bytes | Final signature, stage address and all staging signatures |
-| `SETTLEMENT`, native | One TSNP credit call followed by its Memo | Cranker is fee payer; Mother authority also signs the exact message | Application-owned Kit V1 builder with HTTP confirmation | `TCAP_GPRU_MEMO_CREDIT_V1_CONFIRMED`, signature and root sequence |
-| `TCAP_EPOCH_ACCOUNTING` | One complete epoch-accounting call | Cranker pays; Mother co-signs exact authorized message | Native wire and HTTP confirmation | `TCAP_EPOCH_ACCOUNTING_V1_CONFIRMED` and signature |
+| Receiver work / branch  | Normal chain transactions                 | Transaction signer and fee payer                                                                       | Submission path                                             | Result evidence                                                   |
+| ----------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| `AUTHORIZED_FUNDING`    | One owner-approved TCAP deposit           | Signers and payer already fixed in the wallet-signed wire; the current SDK sets the depositor as payer | Web3 legacy `sendRawTransaction`, byte-for-byte unchanged   | `TCAP_FUND_V1_CONFIRMED` and deposit signature                    |
+| `TIN_OPERATION`, direct | One creation transaction                  | Cranker signs and pays; owner approval is an Ed25519 instruction                                       | Web3 legacy transaction, complete size at most 1,232 bytes  | `TIN_V1_REGISTRY_CREATED` and final signature                     |
+| `TIN_OPERATION`, staged | Initializer + bounded uploads + finalizer | Cranker signs and pays each transaction; owner approval is checked at finalization                     | Separate Web3 legacy transactions, each at most 1,232 bytes | Final signature, stage address and all staging signatures         |
+| `SETTLEMENT`, native    | One TSNP credit call followed by its Memo | Cranker is fee payer; Mother authority also signs the exact message                                    | Application-owned Kit V1 builder with HTTP confirmation     | `TCAP_GPRU_MEMO_CREDIT_V1_CONFIRMED`, signature and root sequence |
+| `TCAP_EPOCH_ACCOUNTING` | One complete epoch-accounting call        | Cranker pays; Mother co-signs exact authorized message                                                 | Native wire and HTTP confirmation                           | `TCAP_EPOCH_ACCOUNTING_V1_CONFIRMED` and signature                |
 
 The daemon does not pay the owner-signed funding transaction's network fee merely because it broadcasts that wire. TIN rent and Cranker network fees are distinct from asset amounts and protocol fee policy. Individual private credit leaves public liabilities unchanged; complete epoch accounting reclassifies the authenticated aggregate once.
 
@@ -110,7 +110,7 @@ The daemon uses `sendRawTransaction(wire, {skipPreflight: false, preflightCommit
 
 An `already processed` response triggers status reconciliation of the existing signature. A `Blockhash not found` response may send the **same wire** through `TSN_RPC_FALLBACK_URL`, or public Devnet when that variable is absent, provided it differs from the selected RPC. This handles an RPC visibility difference; it cannot revive an expired signature. Expiry requires a rebuilt transaction and fresh owner approval/signature through the normal application flow.
 
-Source: [deposit builder](../../tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts), [funding note](../../tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts), [funded deposit handler](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs), `processAuthorizedFunding()` in the daemon.
+Source: [deposit builder](../../tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts), [funding note](../../tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts), [funded deposit handler](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs), `processAuthorizedFunding()` in the daemon.
 
 ## 2. Direct TIN creation
 
@@ -136,7 +136,7 @@ Initializer and upload transactions already confirmed remain on chain if finaliz
 
 After finalization, the result stores the final signature separately from `stagingSignatures`, whose first entry is the initializer. In the run, five staging signatures mean **one initializer plus four uploads**. The `TIN stage initialized workId=...` log prints `payload.intentId`; other work logs use Receiver `work.id`. Preserve that distinction when correlating records.
 
-Source: [TIP staging handler](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs), [shared creation handler](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/create_tin_v1.rs), [state/layout versions](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs), [SDK serializers](../../tsn-protocol/sdks/tsn-sdk/src/tins.ts), [six-transaction evidence](experiments/EXP-20261102-tin-staged-finalization.md).
+Source: [TIP staging handler](../../tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs), [shared creation handler](../../tsn-protocol/programs/tip/src/processor/create_tin_v1.rs), [state/layout versions](../../tsn-protocol/programs/tip/src/state.rs), [SDK serializers](../../tsn-protocol/sdks/tsn-sdk/src/tins.ts), [six-transaction evidence](experiments/EXP-20261102-tin-staged-finalization.md).
 
 ## 4. Native hidden-head credit settlement
 
@@ -188,7 +188,7 @@ The default command is read-only. After loading the corrected Node/Receiver sour
 
 ### Corrected TCAP asset preflight, 2026-11-02
 
-After the operator requeued the version-3 snapshot rejection, later verification rejected the same settlement at version 10 with `TCAP settlement asset is unavailable or its reserve binding is invalid`. Node's preflight incorrectly required bytes 245â€“248 to equal `(1,1,0,0)`, mixing deposit/withdrawal flags with pause/transfer-fee policy. The [Borsh asset layout](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs) instead places status at 283, risk at 284 and deprecated at 285, after governance approval. The [credit handler](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs) requires Active, Approved, unpaused and nondeprecated state plus the correct reserve; it does not require withdrawals enabled or zero policy flags.
+After the operator requeued the version-3 snapshot rejection, later verification rejected the same settlement at version 10 with `TCAP settlement asset is unavailable or its reserve binding is invalid`. Node's preflight incorrectly required bytes 245â€“248 to equal `(1,1,0,0)`, mixing deposit/withdrawal flags with pause/transfer-fee policy. The [Borsh asset layout](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs) instead places status at 283, risk at 284 and deprecated at 285, after governance approval. The [credit handler](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs) requires Active, Approved, unpaused and nondeprecated state plus the correct reserve; it does not require withdrawals enabled or zero policy flags.
 
 The [Node preflight](../../tsn-protocol/services/tsn-node/server.py) now matches those credit predicates. Its regression fixture serializes the declared Borsh field order, accepts disabled withdrawals/nonzero policies and rejects actual status/risk/pause/deprecation or reserve-binding violations. Read-only Devnet validation at slot 517908759 passed the corrected config/root/asset/reserve/slot/solvency checks for 100000 base units. The asset was Active/Approved, unpaused and nondeprecated, with withdrawals disabled; TCAP's root sequence remained zero. Funding remained CONFIRMED at version 5, with no recorded settlement signature.
 

@@ -55,3 +55,4 @@ export * from "./device/public.js";
 export * from "./sessions/private-session-request.js";
 
 export * from "./tin-debit.js";
+export * from "./tin-exit.js";

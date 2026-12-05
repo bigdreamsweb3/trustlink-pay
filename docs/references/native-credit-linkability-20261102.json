@@ -26,7 +26,7 @@
     "tsn-protocol/services/tsn-node/server.py": "d2251674477f251f550b504e6170a4cb5c882397e1af54d284586020616db2b4",
     "tsn-protocol/services/tsn-node/dbrix_transaction_record.py": "3168dcc4d154aabb5bd42f5f6650913fbebf7b80109d78f64a4e62300408f493",
     "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom": "c77393044c89995dde62aec70d3094c502c09cea689aba6cac2e53fec8a89d2a",
-    "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs": "b89381a9a8abf2b53d33b33e10f43d26d6821a1316fb6225b7b3914181842790"
+    "tsn-protocol/programs/tip/src/state.rs": "b89381a9a8abf2b53d33b33e10f43d26d6821a1316fb6225b7b3914181842790"
   },
   "observerInputs": {
     "portfolio": [

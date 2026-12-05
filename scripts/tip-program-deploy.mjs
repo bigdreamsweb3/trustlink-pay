@@ -5,7 +5,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const workspace = join(root, "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program");
+const workspace = join(root, "tsn-protocol/programs/tip/tin-registrar/program");
 const anchorPath = join(workspace, "Anchor.toml");
 const anchor = readFileSync(anchorPath, "utf8");
 const configuredRpc = process.env.ANCHOR_PROVIDER_URL || anchor.match(/^cluster\s*=\s*"([^"]+)"/m)?.[1];

@@ -6,7 +6,7 @@
 
 ### `create_pda_account`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/cpi.rs, line 3](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/cpi.rs).
+[Source: tsn-protocol/programs/tip/src/cpi.rs, line 3](../../tsn-protocol/programs/tip/src/cpi.rs).
 
 ```rust
 pub fn create_pda_account<'a>( payer: &AccountInfo<'a>, account_to_create: &AccountInfo<'a>, system_program: &AccountInfo<'a>, owner: &solana_program::pubkey::Pubkey, space: usize, lamports: u64, signer_seeds: &[&[u8]], ) -> ProgramResult
@@ -14,7 +14,7 @@ pub fn create_pda_account<'a>( payer: &AccountInfo<'a>, account_to_create: &Acco
 
 ### `process_instruction`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/entrypoint.rs, line 14](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/entrypoint.rs).
+[Source: tsn-protocol/programs/tip/src/entrypoint.rs, line 14](../../tsn-protocol/programs/tip/src/entrypoint.rs).
 
 ```rust
 pub fn process_instruction( program_id: &Pubkey, accounts: &[AccountInfo], instruction_data: &[u8], ) -> ProgramResult
@@ -22,7 +22,7 @@ pub fn process_instruction( program_id: &Pubkey, accounts: &[AccountInfo], instr
 
 ### `initialize_program`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 96](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 96](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 pub fn initialize_program( program_id: Pubkey, payer: Pubkey, global_state: Pubkey, params: InitializeProgramParams, ) -> Instruction
@@ -30,7 +30,7 @@ pub fn initialize_program( program_id: Pubkey, payer: Pubkey, global_state: Pubk
 
 ### `create_tin_v1`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 113](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 113](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 pub fn create_tin_v1( program_id: Pubkey, payer: Pubkey, global_state: Pubkey, route_root: Pubkey, registry: Pubkey, owner_recovery: Pubkey, instructions_sysvar: Pubkey, params: CreateTinV1Params, ) -> Instruction
@@ -38,7 +38,7 @@ pub fn create_tin_v1( program_id: Pubkey, payer: Pubkey, global_state: Pubkey, r
 
 ### `stage_tin_v1_creation`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 138](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 138](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 pub fn stage_tin_v1_creation( program_id: Pubkey, payer: Pubkey, staging: Pubkey, params: StageTinV1CreationParams, ) -> Instruction
@@ -46,7 +46,7 @@ pub fn stage_tin_v1_creation( program_id: Pubkey, payer: Pubkey, staging: Pubkey
 
 ### `tin_v1_creation_chunk`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 155](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 155](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 pub fn tin_v1_creation_chunk( program_id: Pubkey, payer: Pubkey, staging: Pubkey, params: TinV1CreationChunkParams, ) -> Instruction
@@ -54,7 +54,7 @@ pub fn tin_v1_creation_chunk( program_id: Pubkey, payer: Pubkey, staging: Pubkey
 
 ### `finalize_tin_v1_creation`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 168](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 168](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 pub fn finalize_tin_v1_creation( program_id: Pubkey, payer: Pubkey, global_state: Pubkey, route_root: Pubkey, registry: Pubkey, owner_recovery: Pubkey, instructions_sysvar: Pubkey, staging: Pubkey, params: FinalizeTinV1CreationParams, ) -> Instruction
@@ -62,7 +62,7 @@ pub fn finalize_tin_v1_creation( program_id: Pubkey, payer: Pubkey, global_state
 
 ### `close_tin_v1_creation_stage`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 195](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 195](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 pub fn close_tin_v1_creation_stage( program_id: Pubkey, cranker: Pubkey, staging: Pubkey, params: FinalizeTinV1CreationParams, ) -> Instruction
@@ -70,7 +70,7 @@ pub fn close_tin_v1_creation_stage( program_id: Pubkey, cranker: Pubkey, staging
 
 ### `resolve_tin_v1`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 208](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 208](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 pub fn resolve_tin_v1( program_id: Pubkey, registry: Pubkey, instructions_sysvar: Pubkey, params: ResolveTinV1Params, ) -> Instruction
@@ -78,7 +78,7 @@ pub fn resolve_tin_v1( program_id: Pubkey, registry: Pubkey, instructions_sysvar
 
 ### `InitializeProgramParams` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 23](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 23](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 starting_sequence: u64
@@ -86,7 +86,7 @@ starting_sequence: u64
 
 ### `CreateTinV1Params` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 28](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 28](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 owner_pubkey: Pubkey
@@ -111,7 +111,7 @@ expiry_ts: i64
 
 ### `StageTinV1CreationParams` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 50](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 50](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 owner_pubkey: Pubkey
@@ -136,7 +136,7 @@ expiry_ts: i64
 
 ### `TinV1CreationChunkParams` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 72](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 72](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 kind: u8
@@ -146,7 +146,7 @@ bytes: Vec<u8>
 
 ### `FinalizeTinV1CreationParams` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 79](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 79](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 intent_hash: [u8; 32]
@@ -154,7 +154,7 @@ intent_hash: [u8; 32]
 
 ### `ResolveTinV1Params` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs, line 84](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs).
+[Source: tsn-protocol/programs/tip/src/instruction_auto.rs, line 84](../../tsn-protocol/programs/tip/src/instruction_auto.rs).
 
 ```rust
 owner_pubkey: Pubkey
@@ -164,7 +164,7 @@ challenge_nonce: [u8; 32]
 
 ### `tip_route_root_pda`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs, line 25](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs).
+[Source: tsn-protocol/programs/tip/src/lib.rs, line 25](../../tsn-protocol/programs/tip/src/lib.rs).
 
 ```rust
 pub fn tip_route_root_pda(program_id: &Pubkey) -> (Pubkey, u8)
@@ -172,7 +172,7 @@ pub fn tip_route_root_pda(program_id: &Pubkey) -> (Pubkey, u8)
 
 ### `global_state_pda`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs, line 31](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs).
+[Source: tsn-protocol/programs/tip/src/lib.rs, line 31](../../tsn-protocol/programs/tip/src/lib.rs).
 
 ```rust
 pub fn global_state_pda(program_id: &Pubkey) -> (Pubkey, u8)
@@ -180,7 +180,7 @@ pub fn global_state_pda(program_id: &Pubkey) -> (Pubkey, u8)
 
 ### `tin_v1_creation_staging_pda`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs, line 35](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs).
+[Source: tsn-protocol/programs/tip/src/lib.rs, line 35](../../tsn-protocol/programs/tip/src/lib.rs).
 
 ```rust
 pub fn tin_v1_creation_staging_pda( program_id: &Pubkey, owner_pubkey: &Pubkey, intent_hash: &[u8; 32], ) -> (Pubkey, u8)
@@ -188,7 +188,7 @@ pub fn tin_v1_creation_staging_pda( program_id: &Pubkey, owner_pubkey: &Pubkey, 
 
 ### `tin_v1_pda`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs, line 46](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs).
+[Source: tsn-protocol/programs/tip/src/lib.rs, line 46](../../tsn-protocol/programs/tip/src/lib.rs).
 
 ```rust
 pub fn tin_v1_pda(program_id: &Pubkey, lookup_commitment: &[u8; 32]) -> (Pubkey, u8)
@@ -196,7 +196,7 @@ pub fn tin_v1_pda(program_id: &Pubkey, lookup_commitment: &[u8; 32]) -> (Pubkey,
 
 ### `tin_v1_owner_recovery_pda`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs, line 50](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/lib.rs).
+[Source: tsn-protocol/programs/tip/src/lib.rs, line 50](../../tsn-protocol/programs/tip/src/lib.rs).
 
 ```rust
 pub fn tin_v1_owner_recovery_pda(program_id: &Pubkey, owner: &Pubkey) -> (Pubkey, u8)
@@ -204,7 +204,7 @@ pub fn tin_v1_owner_recovery_pda(program_id: &Pubkey, owner: &Pubkey) -> (Pubkey
 
 ### `process`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/create_tin_v1.rs, line 19](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/create_tin_v1.rs).
+[Source: tsn-protocol/programs/tip/src/processor/create_tin_v1.rs, line 19](../../tsn-protocol/programs/tip/src/processor/create_tin_v1.rs).
 
 ```rust
 pub fn process(program_id: &Pubkey, accounts: &[AccountInfo], params: CreateTinV1Params) -> ProgramResult
@@ -212,7 +212,7 @@ pub fn process(program_id: &Pubkey, accounts: &[AccountInfo], params: CreateTinV
 
 ### `apply`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/create_tin_v1.rs, line 35](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/create_tin_v1.rs).
+[Source: tsn-protocol/programs/tip/src/processor/create_tin_v1.rs, line 35](../../tsn-protocol/programs/tip/src/processor/create_tin_v1.rs).
 
 ```rust
 pub fn apply<'a>( program_id: &Pubkey, payer: &AccountInfo<'a>, global_state: &AccountInfo<'a>, route_root: &AccountInfo<'a>, registry: &AccountInfo<'a>, owner_recovery: &AccountInfo<'a>, instructions_sysvar: &AccountInfo<'a>, system_program: &AccountInfo<'a>, params: CreateTinV1Params, ) -> ProgramResult
@@ -220,7 +220,7 @@ pub fn apply<'a>( program_id: &Pubkey, payer: &AccountInfo<'a>, global_state: &A
 
 ### `process`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/init_program.rs, line 16](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/init_program.rs).
+[Source: tsn-protocol/programs/tip/src/processor/init_program.rs, line 16](../../tsn-protocol/programs/tip/src/processor/init_program.rs).
 
 ```rust
 pub fn process( program_id: &Pubkey, accounts: &[AccountInfo], params: InitializeProgramParams, ) -> ProgramResult
@@ -228,7 +228,7 @@ pub fn process( program_id: &Pubkey, accounts: &[AccountInfo], params: Initializ
 
 ### `process`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/resolve_tin_v1.rs, line 13](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/resolve_tin_v1.rs).
+[Source: tsn-protocol/programs/tip/src/processor/resolve_tin_v1.rs, line 13](../../tsn-protocol/programs/tip/src/processor/resolve_tin_v1.rs).
 
 ```rust
 pub fn process(program_id: &Pubkey, accounts: &[AccountInfo], params: ResolveTinV1Params) -> ProgramResult
@@ -236,7 +236,7 @@ pub fn process(program_id: &Pubkey, accounts: &[AccountInfo], params: ResolveTin
 
 ### `stage`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs, line 23](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs).
+[Source: tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs, line 23](../../tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs).
 
 ```rust
 pub fn stage( program_id: &Pubkey, accounts: &[AccountInfo], params: StageTinV1CreationParams, ) -> ProgramResult
@@ -244,7 +244,7 @@ pub fn stage( program_id: &Pubkey, accounts: &[AccountInfo], params: StageTinV1C
 
 ### `append_chunk`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs, line 139](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs).
+[Source: tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs, line 139](../../tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs).
 
 ```rust
 pub fn append_chunk( program_id: &Pubkey, accounts: &[AccountInfo], params: TinV1CreationChunkParams, ) -> ProgramResult
@@ -252,7 +252,7 @@ pub fn append_chunk( program_id: &Pubkey, accounts: &[AccountInfo], params: TinV
 
 ### `finalize`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs, line 189](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs).
+[Source: tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs, line 189](../../tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs).
 
 ```rust
 pub fn finalize( program_id: &Pubkey, accounts: &[AccountInfo], params: FinalizeTinV1CreationParams, ) -> ProgramResult
@@ -260,7 +260,7 @@ pub fn finalize( program_id: &Pubkey, accounts: &[AccountInfo], params: Finalize
 
 ### `close_expired`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs, line 259](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor/tin_v1_creation_staging.rs).
+[Source: tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs, line 259](../../tsn-protocol/programs/tip/src/processor/tin_v1_creation_staging.rs).
 
 ```rust
 pub fn close_expired( program_id: &Pubkey, accounts: &[AccountInfo], params: FinalizeTinV1CreationParams, ) -> ProgramResult
@@ -268,7 +268,7 @@ pub fn close_expired( program_id: &Pubkey, accounts: &[AccountInfo], params: Fin
 
 ### `process_instruction`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor.rs, line 20](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/processor.rs).
+[Source: tsn-protocol/programs/tip/src/processor.rs, line 20](../../tsn-protocol/programs/tip/src/processor.rs).
 
 ```rust
 pub fn process_instruction( program_id: &Pubkey, accounts: &[AccountInfo], instruction_data: &[u8], ) -> ProgramResult
@@ -276,7 +276,7 @@ pub fn process_instruction( program_id: &Pubkey, accounts: &[AccountInfo], instr
 
 ### `append_route`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/route_root.rs, line 89](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/route_root.rs).
+[Source: tsn-protocol/programs/tip/src/route_root.rs, line 89](../../tsn-protocol/programs/tip/src/route_root.rs).
 
 ```rust
 pub fn append_route<'a>( account: &AccountInfo<'a>, payer: &AccountInfo<'a>, system_program: &AccountInfo<'a>, program_id: &solana_program::pubkey::Pubkey, lookup_commitment: &[u8; 32], gpru_key_commitment: &[u8; 32], balance_scan_public_key_x: &[u8; 32], balance_scan_public_key_y: &[u8; 32], policy_commitment: &[u8; 32], ) -> Result<u32, ProgramError>
@@ -284,7 +284,7 @@ pub fn append_route<'a>( account: &AccountInfo<'a>, payer: &AccountInfo<'a>, sys
 
 ### `validate_tip_route`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 11](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 11](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 pub fn validate_tip_route( tip_route_version: u8, gpru_elgamal_key_version: u8, gpru_elgamal_public_key: &[u8; 32], gpru_elgamal_key_commitment: &[u8; 32], gpru_balance_scan_key_version: u8, gpru_balance_scan_public_key_x: &[u8; 32], gpru_balance_scan_public_key_y: &[u8; 32], policy_commitment: &[u8; 32], ) -> bool
@@ -292,7 +292,7 @@ pub fn validate_tip_route( tip_route_version: u8, gpru_elgamal_key_version: u8, 
 
 ### `valid_gpru_elgamal_key_commitment`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 48](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 48](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 pub fn valid_gpru_elgamal_key_commitment( version: u8, public_key: &[u8; 32], commitment: &[u8; 32], ) -> bool
@@ -300,7 +300,7 @@ pub fn valid_gpru_elgamal_key_commitment( version: u8, public_key: &[u8; 32], co
 
 ### `space`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 129](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 129](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 pub fn space(encrypted_tin_len: usize) -> usize
@@ -308,7 +308,7 @@ pub fn space(encrypted_tin_len: usize) -> usize
 
 ### `space`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 138](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 138](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 pub fn space(identity_len: usize, seed_len: usize) -> usize
@@ -316,7 +316,7 @@ pub fn space(identity_len: usize, seed_len: usize) -> usize
 
 ### `space`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 178](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 178](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 pub fn space(identity_len: usize, recovery_len: usize, seed_len: usize) -> usize
@@ -324,7 +324,7 @@ pub fn space(identity_len: usize, recovery_len: usize, seed_len: usize) -> usize
 
 ### `GlobalState` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 62](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 62](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 version: u8
@@ -335,7 +335,7 @@ next_sequence: u64
 
 ### `TipRouteMerkleRootV1` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 77](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 77](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 version: u8
@@ -347,7 +347,7 @@ frontier: [[u8; 32]; 32]
 
 ### `TinV1Account` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 94](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 94](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 version: u8
@@ -374,7 +374,7 @@ policy_commitment: [u8; 32]
 
 ### `TinV1OwnerRecoveryAccount` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 119](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 119](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 version: u8
@@ -385,7 +385,7 @@ encrypted_tin: Vec<u8>
 
 ### `TinV1CreationStaging` fields
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs, line 148](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs).
+[Source: tsn-protocol/programs/tip/src/state.rs, line 148](../../tsn-protocol/programs/tip/src/state.rs).
 
 ```rust
 version: u8
@@ -415,7 +415,7 @@ expiry_ts: i64
 
 ### `load_borsh`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs, line 8](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs).
+[Source: tsn-protocol/programs/tip/src/utils.rs, line 8](../../tsn-protocol/programs/tip/src/utils.rs).
 
 ```rust
 pub fn load_borsh<T: BorshDeserialize>(account: &AccountInfo) -> Result<T, ProgramError>
@@ -423,7 +423,7 @@ pub fn load_borsh<T: BorshDeserialize>(account: &AccountInfo) -> Result<T, Progr
 
 ### `load_borsh_with_zero_padding`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs, line 12](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs).
+[Source: tsn-protocol/programs/tip/src/utils.rs, line 12](../../tsn-protocol/programs/tip/src/utils.rs).
 
 ```rust
 pub fn load_borsh_with_zero_padding<T: BorshDeserialize>(account: &AccountInfo) -> Result<T, ProgramError>
@@ -431,7 +431,7 @@ pub fn load_borsh_with_zero_padding<T: BorshDeserialize>(account: &AccountInfo) 
 
 ### `store_borsh`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs, line 22](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs).
+[Source: tsn-protocol/programs/tip/src/utils.rs, line 22](../../tsn-protocol/programs/tip/src/utils.rs).
 
 ```rust
 pub fn store_borsh<T: BorshSerialize>(account: &AccountInfo, value: &T) -> Result<(), ProgramError>
@@ -439,7 +439,7 @@ pub fn store_borsh<T: BorshSerialize>(account: &AccountInfo, value: &T) -> Resul
 
 ### `assert_program_owned`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs, line 27](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs).
+[Source: tsn-protocol/programs/tip/src/utils.rs, line 27](../../tsn-protocol/programs/tip/src/utils.rs).
 
 ```rust
 pub fn assert_program_owned(account: &AccountInfo, program_id: &Pubkey) -> Result<(), ProgramError>
@@ -447,7 +447,7 @@ pub fn assert_program_owned(account: &AccountInfo, program_id: &Pubkey) -> Resul
 
 ### `assert_pda`
 
-[Source: tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs, line 34](../../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/utils.rs).
+[Source: tsn-protocol/programs/tip/src/utils.rs, line 34](../../tsn-protocol/programs/tip/src/utils.rs).
 
 ```rust
 pub fn assert_pda(account: &AccountInfo, expected: &Pubkey) -> Result<(), ProgramError>
@@ -539,7 +539,7 @@ ic: [[u8; 64]; HIDDEN_HEAD_PUBLIC_INPUTS + 1]
 
 ### `verify_dna_key_proof_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 111](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 113](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn verify_dna_key_proof_v1( ctx: Context<VerifyDnaKeyProof>, dna: [u8; 32], ephemeral_public_key: [u8; 32], one_time_public_key: [u8; 32], proof: gpru_ix::DnaKeyProofV1, ) -> Result<()>
@@ -547,7 +547,7 @@ pub fn verify_dna_key_proof_v1( ctx: Context<VerifyDnaKeyProof>, dna: [u8; 32], 
 
 ### `verify_tin_credit_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 130](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 132](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn verify_tin_credit_v1( ctx: Context<VerifyHiddenHeadTransitionV2>, args: HiddenHeadProofArgsV2, ) -> Result<()>
@@ -555,7 +555,7 @@ pub fn verify_tin_credit_v1( ctx: Context<VerifyHiddenHeadTransitionV2>, args: H
 
 ### `initialize_tin_debit_verifier_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 137](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 139](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn initialize_tin_debit_verifier_v1(ctx: Context<InitializeTinDebitVerifierV1>, args: InitializeTinDebitVerifierArgsV1) -> Result<()>
@@ -563,7 +563,7 @@ pub fn initialize_tin_debit_verifier_v1(ctx: Context<InitializeTinDebitVerifierV
 
 ### `write_tin_debit_verifier_ic_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 138](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 140](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn write_tin_debit_verifier_ic_v1(ctx: Context<ConfigureTinDebitVerifierV1>, args: WriteTinDebitVerifierIcArgsV1) -> Result<()>
@@ -571,7 +571,7 @@ pub fn write_tin_debit_verifier_ic_v1(ctx: Context<ConfigureTinDebitVerifierV1>,
 
 ### `enable_tin_debit_verifier_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 139](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 141](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn enable_tin_debit_verifier_v1(ctx: Context<ConfigureTinDebitVerifierV1>) -> Result<()>
@@ -579,15 +579,47 @@ pub fn enable_tin_debit_verifier_v1(ctx: Context<ConfigureTinDebitVerifierV1>) -
 
 ### `verify_hidden_head_tin_debit_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 140](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 142](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn verify_hidden_head_tin_debit_v1(ctx: Context<VerifyHiddenHeadTinDebitV1>, args: HiddenHeadTinDebitProofV1) -> Result<()>
 ```
 
+### `initialize_tin_exit_verifier_v1`
+
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 145](../../tsn-protocol/programs/gpru/src/lib.rs).
+
+```rust
+pub fn initialize_tin_exit_verifier_v1( ctx: Context<InitializeTinExitVerifierV1>, args: InitializeTinExitVerifierArgsV1, ) -> Result<()>
+```
+
+### `write_tin_exit_verifier_ic_v1`
+
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 152](../../tsn-protocol/programs/gpru/src/lib.rs).
+
+```rust
+pub fn write_tin_exit_verifier_ic_v1( ctx: Context<ConfigureTinExitVerifierV1>, args: WriteTinExitVerifierIcArgsV1, ) -> Result<()>
+```
+
+### `enable_tin_exit_verifier_v1`
+
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 159](../../tsn-protocol/programs/gpru/src/lib.rs).
+
+```rust
+pub fn enable_tin_exit_verifier_v1(ctx: Context<ConfigureTinExitVerifierV1>) -> Result<()>
+```
+
+### `verify_hidden_head_tin_exit_v1`
+
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 165](../../tsn-protocol/programs/gpru/src/lib.rs).
+
+```rust
+pub fn verify_hidden_head_tin_exit_v1( ctx: Context<VerifyHiddenHeadTinExitV1>, args: HiddenHeadTinExitProofV1, ) -> Result<()>
+```
+
 ### `initialize_tcap_epoch_verifier_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 142](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 172](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn initialize_tcap_epoch_verifier_v1(ctx: Context<InitializeTcapEpochVerifierV1>, args: ConfigureTcapEpochVerifierArgsV1) -> Result<()>
@@ -595,7 +627,7 @@ pub fn initialize_tcap_epoch_verifier_v1(ctx: Context<InitializeTcapEpochVerifie
 
 ### `write_tcap_epoch_verifier_ic_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 143](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 173](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn write_tcap_epoch_verifier_ic_v1(ctx: Context<ConfigureTcapEpochVerifierV1>, args: WriteTcapEpochVerifierIcArgsV1) -> Result<()>
@@ -603,7 +635,7 @@ pub fn write_tcap_epoch_verifier_ic_v1(ctx: Context<ConfigureTcapEpochVerifierV1
 
 ### `enable_tcap_epoch_verifier_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 144](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 174](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn enable_tcap_epoch_verifier_v1(ctx: Context<ConfigureTcapEpochVerifierV1>) -> Result<()>
@@ -611,7 +643,7 @@ pub fn enable_tcap_epoch_verifier_v1(ctx: Context<ConfigureTcapEpochVerifierV1>)
 
 ### `verify_tcap_credit_epoch_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 145](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 175](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn verify_tcap_credit_epoch_v1(ctx: Context<VerifyTcapCreditEpochV1>, args: TcapEpochProofV1) -> Result<()>
@@ -619,7 +651,7 @@ pub fn verify_tcap_credit_epoch_v1(ctx: Context<VerifyTcapCreditEpochV1>, args: 
 
 ### `initialize_tin_credit_verifier_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 151](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 181](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn initialize_tin_credit_verifier_v1( ctx: Context<InitializeHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2, ) -> Result<()>
@@ -627,7 +659,7 @@ pub fn initialize_tin_credit_verifier_v1( ctx: Context<InitializeHiddenHeadVerif
 
 ### `migrate_tin_credit_verifier_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 159](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 189](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn migrate_tin_credit_verifier_v1(ctx: Context<MigrateHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()>
@@ -635,7 +667,7 @@ pub fn migrate_tin_credit_verifier_v1(ctx: Context<MigrateHiddenHeadVerifierV2>,
 
 ### `rekey_tin_credit_verifier_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 163](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 193](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn rekey_tin_credit_verifier_v1(ctx: Context<ConfigureHiddenHeadVerifierV2>, args: InitializeHiddenHeadVerifierArgsV2) -> Result<()>
@@ -643,7 +675,7 @@ pub fn rekey_tin_credit_verifier_v1(ctx: Context<ConfigureHiddenHeadVerifierV2>,
 
 ### `write_tin_credit_verifier_ic_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 167](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 197](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn write_tin_credit_verifier_ic_v1( ctx: Context<ConfigureHiddenHeadVerifierV2>, args: WriteHiddenHeadVerifierIcArgsV2, ) -> Result<()>
@@ -651,7 +683,7 @@ pub fn write_tin_credit_verifier_ic_v1( ctx: Context<ConfigureHiddenHeadVerifier
 
 ### `enable_tin_credit_verifier_v1`
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 174](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 204](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 pub fn enable_tin_credit_verifier_v1( ctx: Context<ConfigureHiddenHeadVerifierV2>, ) -> Result<()>
@@ -659,7 +691,7 @@ pub fn enable_tin_credit_verifier_v1( ctx: Context<ConfigureHiddenHeadVerifierV2
 
 ### `VerifyDnaKeyProof` fields
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 24](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 26](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 tip_registry: UncheckedAccount<'info>
@@ -667,7 +699,7 @@ tip_registry: UncheckedAccount<'info>
 
 ### `HiddenHeadProofArgsV2` fields
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 32](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 34](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 public_inputs: [[u8; 32]; hidden_head::HIDDEN_HEAD_PUBLIC_INPUTS]
@@ -682,7 +714,7 @@ authorization_commitment: [u8; 32]
 
 ### `VerifyHiddenHeadTransitionV2` fields
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 44](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 46](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 tip_route_root: UncheckedAccount<'info>
@@ -694,7 +726,7 @@ funding_root: UncheckedAccount<'info>
 
 ### `InitializeHiddenHeadVerifierArgsV2` fields
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 59](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 61](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 circuit_commitment: [u8; 32]
@@ -707,7 +739,7 @@ delta_g2: [u8; 128]
 
 ### `WriteHiddenHeadVerifierIcArgsV2` fields
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 69](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 71](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 start_index: u8
@@ -716,7 +748,7 @@ points: Vec<[u8; 64]>
 
 ### `ConfigureHiddenHeadVerifierV2` fields
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 75](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 77](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 authority: Signer<'info>
@@ -726,7 +758,7 @@ verifier: Box<Account<'info, hidden_head::GpruHiddenHeadVerifierV2>>
 
 ### `InitializeHiddenHeadVerifierV2` fields
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 85](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 87](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 authority: Signer<'info>
@@ -737,7 +769,7 @@ system_program: Program<'info, System>
 
 ### `MigrateHiddenHeadVerifierV2` fields
 
-[Source: tsn-protocol/programs/gpru/src/lib.rs, line 96](../../tsn-protocol/programs/gpru/src/lib.rs).
+[Source: tsn-protocol/programs/gpru/src/lib.rs, line 98](../../tsn-protocol/programs/gpru/src/lib.rs).
 
 ```rust
 authority: Signer<'info>
@@ -1113,6 +1145,136 @@ verifier: AccountLoader<'info, GpruTinDebitVerifierV1>
 instructions: UncheckedAccount<'info>
 ```
 
+### `tin_exit_circuit_commitment`
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 108](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+pub fn tin_exit_circuit_commitment() -> [u8; 32]
+```
+
+### `tin_exit_key_commitment`
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 117](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+pub fn tin_exit_key_commitment(verifier: &GpruTinExitVerifierV1) -> [u8; 32]
+```
+
+### `initialize_tin_exit_verifier`
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 129](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+pub fn initialize_tin_exit_verifier( ctx: Context<InitializeTinExitVerifierV1>, args: InitializeTinExitVerifierArgsV1, ) -> Result<()>
+```
+
+### `write_tin_exit_ic`
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 164](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+pub fn write_tin_exit_ic( ctx: Context<ConfigureTinExitVerifierV1>, args: WriteTinExitVerifierIcArgsV1, ) -> Result<()>
+```
+
+### `enable_tin_exit_verifier`
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 197](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+pub fn enable_tin_exit_verifier(ctx: Context<ConfigureTinExitVerifierV1>) -> Result<()>
+```
+
+### `verify_tin_exit_proof`
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 222](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+pub fn verify_tin_exit_proof( ctx: Context<VerifyHiddenHeadTinExitV1>, args: HiddenHeadTinExitProofV1, ) -> Result<()>
+```
+
+### `GpruTinExitVerifierV1` fields
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 14](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+version: u16
+authority: Pubkey
+circuit_commitment: [u8; 32]
+verifying_key_commitment: [u8; 32]
+bump: u8
+enabled: u8
+alpha_g1: [u8; 64]
+beta_g2: [u8; 128]
+gamma_g2: [u8; 128]
+delta_g2: [u8; 128]
+ic: [[u8; 64]; IC_POINTS]
+```
+
+### `HiddenHeadTinExitProofV1` fields
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 33](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+public_inputs: [[u8; 32]; TIN_EXIT_PUBLIC_INPUTS]
+proof_a: [u8; 64]
+proof_b: [u8; 128]
+proof_c: [u8; 64]
+```
+
+### `InitializeTinExitVerifierArgsV1` fields
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 41](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+circuit_commitment: [u8; 32]
+verifying_key_commitment: [u8; 32]
+alpha_g1: [u8; 64]
+beta_g2: [u8; 128]
+gamma_g2: [u8; 128]
+delta_g2: [u8; 128]
+```
+
+### `WriteTinExitVerifierIcArgsV1` fields
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 51](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+start_index: u8
+points: Vec<[u8; 64]>
+```
+
+### `InitializeTinExitVerifierV1` fields
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 57](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+authority: Signer<'info>
+mother_escrow: UncheckedAccount<'info>
+verifier: AccountLoader<'info, GpruTinExitVerifierV1>
+system_program: Program<'info, System>
+```
+
+### `ConfigureTinExitVerifierV1` fields
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 74](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+authority: Signer<'info>
+mother_escrow: UncheckedAccount<'info>
+verifier: AccountLoader<'info, GpruTinExitVerifierV1>
+```
+
+### `VerifyHiddenHeadTinExitV1` fields
+
+[Source: tsn-protocol/programs/gpru/src/tin_exit.rs, line 83](../../tsn-protocol/programs/gpru/src/tin_exit.rs).
+
+```rust
+tip_route_root: UncheckedAccount<'info>
+tcap_commitment_root: UncheckedAccount<'info>
+verifier: AccountLoader<'info, GpruTinExitVerifierV1>
+```
+
 ## TSNP
 
 ### `tsn_accept_intent`
@@ -1267,9 +1429,17 @@ pub fn tsn_debit_tip_balance_v1( ctx: Context<RegisterTcapDebitAuthorizationV2>,
 pub fn tin_debit_v1( ctx: Context<RegisterTcapTinDebitAuthorizationV1>, args: RegisterTcapTinDebitAuthorizationV1Args, ) -> Result<()>
 ```
 
-### `tcap_exit_prepare_v1`
+### `tin_exit_v1`
 
 [Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 151](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
+
+```rust
+pub fn tin_exit_v1( ctx: Context<RegisterTcapTinExitAuthorizationV1>, args: RegisterTcapTinExitAuthorizationV1Args, ) -> Result<()>
+```
+
+### `tcap_exit_prepare_v1`
+
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 158](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
 pub fn tcap_exit_prepare_v1(ctx: Context<RegisterTcapExitDebitV1>, args: RegisterTcapExitDebitV1Args) -> Result<()>
@@ -1277,7 +1447,7 @@ pub fn tcap_exit_prepare_v1(ctx: Context<RegisterTcapExitDebitV1>, args: Registe
 
 ### `tcap_exit_v1`
 
-[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 152](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 159](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
 pub fn tcap_exit_v1(ctx: Context<RegisterTcapExitPayoutV1>, args: RegisterTcapExitPayoutV1Args) -> Result<()>
@@ -1285,7 +1455,7 @@ pub fn tcap_exit_v1(ctx: Context<RegisterTcapExitPayoutV1>, args: RegisterTcapEx
 
 ### `tsn_register_tcap_one_time_tip_authorization`
 
-[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 154](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 161](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
 pub fn tsn_register_tcap_one_time_tip_authorization( ctx: Context<RegisterTcapOneTimeTipAuthorization>, args: RegisterTcapOneTimeTipAuthorizationArgs, ) -> Result<()>
@@ -1293,7 +1463,7 @@ pub fn tsn_register_tcap_one_time_tip_authorization( ctx: Context<RegisterTcapOn
 
 ### `tsn_register_tcap_one_time_credit`
 
-[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 161](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 168](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
 pub fn tsn_register_tcap_one_time_credit( ctx: Context<RegisterTcapOneTimeCredit>, args: RegisterTcapOneTimeCreditArgs, ) -> Result<()>
@@ -1301,7 +1471,7 @@ pub fn tsn_register_tcap_one_time_credit( ctx: Context<RegisterTcapOneTimeCredit
 
 ### `tsn_register_tcap_one_time_transfer_credit`
 
-[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 168](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs, line 175](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/lib.rs).
 
 ```rust
 pub fn tsn_register_tcap_one_time_transfer_credit( ctx: Context<RegisterTcapOneTimeTransferCredit>, args: RegisterTcapOneTimeTransferCreditArgs, ) -> Result<()>
@@ -2296,6 +2466,61 @@ instructions: UncheckedAccount<'info>
 gpru_program: UncheckedAccount<'info>
 ```
 
+### `authorize_tin_exit`
+
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_tin_exit_authorization_v1.rs, line 85](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_tin_exit_authorization_v1.rs).
+
+```rust
+pub fn authorize_tin_exit( ctx: Context<RegisterTcapTinExitAuthorizationV1>, args: RegisterTcapTinExitAuthorizationV1Args, ) -> Result<()>
+```
+
+### `TsnHiddenHeadTinExitProofV1` fields
+
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_tin_exit_authorization_v1.rs, line 18](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_tin_exit_authorization_v1.rs).
+
+```rust
+public_inputs: [[u8; 32]; 21]
+proof_a: [u8; 64]
+proof_b: [u8; 128]
+proof_c: [u8; 64]
+```
+
+### `RegisterTcapTinExitAuthorizationV1Args` fields
+
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_tin_exit_authorization_v1.rs, line 26](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_tin_exit_authorization_v1.rs).
+
+```rust
+authorization_digest: [u8; 32]
+destination_owner: Pubkey
+proof: TsnHiddenHeadTinExitProofV1
+```
+
+### `RegisterTcapTinExitAuthorizationV1` fields
+
+[Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_tin_exit_authorization_v1.rs, line 33](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_tin_exit_authorization_v1.rs).
+
+```rust
+authority: Signer<'info>
+mother_escrow: Box<Account<'info, MotherEscrow>>
+tcap_program: UncheckedAccount<'info>
+tsn_program: UncheckedAccount<'info>
+config: UncheckedAccount<'info>
+asset_entry: UncheckedAccount<'info>
+commitment_root: UncheckedAccount<'info>
+reserve_state: UncheckedAccount<'info>
+authorization_signer: UncheckedAccount<'info>
+tip_route_root: UncheckedAccount<'info>
+tin_exit_verifier: UncheckedAccount<'info>
+instructions: UncheckedAccount<'info>
+gpru_program: UncheckedAccount<'info>
+governance_policy: UncheckedAccount<'info>
+reserve_authority: UncheckedAccount<'info>
+vault: UncheckedAccount<'info>
+destination: UncheckedAccount<'info>
+mint: UncheckedAccount<'info>
+token_program: UncheckedAccount<'info>
+```
+
 ### `set_cranker_funding_policy`
 
 [Source: tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/set_cranker_funding_policy.rs, line 23](../../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/set_cranker_funding_policy.rs).
@@ -2743,7 +2968,7 @@ pub fn verify_ed25519_message_at( instructions_sysvar: &AccountInfo, index: usiz
 
 ### `require_v1_asset_instruction_enabled`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 28](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 28](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn require_v1_asset_instruction_enabled(config: &TcapGlobalConfigV1) -> Result<()>
@@ -2751,7 +2976,7 @@ pub fn require_v1_asset_instruction_enabled(config: &TcapGlobalConfigV1) -> Resu
 
 ### `raise_minimum_instruction_version_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 52](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 52](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn raise_minimum_instruction_version_v1( ctx: Context<RaiseMinimumInstructionVersionV2>, ) -> Result<()>
@@ -2759,7 +2984,7 @@ pub fn raise_minimum_instruction_version_v1( ctx: Context<RaiseMinimumInstructio
 
 ### `accepted_for_deposits`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 123](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 123](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn accepted_for_deposits(&self) -> bool
@@ -2767,7 +2992,7 @@ pub fn accepted_for_deposits(&self) -> bool
 
 ### `accepted_for_settlement`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 132](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 132](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn accepted_for_settlement(&self) -> bool
@@ -2775,7 +3000,7 @@ pub fn accepted_for_settlement(&self) -> bool
 
 ### `register_governed_asset_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 240](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 240](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn register_governed_asset_v1( ctx: Context<RegisterGovernedAssetV2>, args: RegisterGovernedAssetArgsV2, ) -> Result<()>
@@ -2783,7 +3008,7 @@ pub fn register_governed_asset_v1( ctx: Context<RegisterGovernedAssetV2>, args: 
 
 ### `migrate_legacy_asset_policy_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 388](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 388](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn migrate_legacy_asset_policy_v1( ctx: Context<MigrateLegacyAssetPolicyV2>, args: MigrateLegacyAssetPolicyArgsV2, ) -> Result<()>
@@ -2791,7 +3016,7 @@ pub fn migrate_legacy_asset_policy_v1( ctx: Context<MigrateLegacyAssetPolicyV2>,
 
 ### `set_asset_approval_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 468](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 468](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn set_asset_approval_v1( ctx: Context<GovernAssetV2>, new_status: TcapAssetApprovalStatusV2, ) -> Result<()>
@@ -2799,7 +3024,7 @@ pub fn set_asset_approval_v1( ctx: Context<GovernAssetV2>, new_status: TcapAsset
 
 ### `set_asset_operational_status_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 583](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 583](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn set_asset_operational_status_v1( ctx: Context<ManageOperationalAssetV2>, new_status: TcapAssetOperationalStatusV2, ) -> Result<()>
@@ -2807,7 +3032,7 @@ pub fn set_asset_operational_status_v1( ctx: Context<ManageOperationalAssetV2>, 
 
 ### `revoke_asset_approval_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 708](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 708](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn revoke_asset_approval_v1(ctx: Context<ManageOperationalAssetV2>) -> Result<()>
@@ -2815,7 +3040,7 @@ pub fn revoke_asset_approval_v1(ctx: Context<ManageOperationalAssetV2>) -> Resul
 
 ### `set_asset_settlement_policy_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 748](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 748](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn set_asset_settlement_policy_v1( ctx: Context<GovernAssetV2>, settlements_enabled: bool, public_exit_enabled: bool, confidential_settlement_enabled: bool, ) -> Result<()>
@@ -2823,7 +3048,7 @@ pub fn set_asset_settlement_policy_v1( ctx: Context<GovernAssetV2>, settlements_
 
 ### `initialize_governed_reserve_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 820](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 831](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn initialize_governed_reserve_v1(ctx: Context<InitializeGovernedReserveV2>) -> Result<()>
@@ -2831,7 +3056,7 @@ pub fn initialize_governed_reserve_v1(ctx: Context<InitializeGovernedReserveV2>)
 
 ### `initialize_governed_vault_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 909](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 920](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn initialize_governed_vault_v1(ctx: Context<InitializeGovernedVaultV2>) -> Result<()>
@@ -2839,7 +3064,7 @@ pub fn initialize_governed_vault_v1(ctx: Context<InitializeGovernedVaultV2>) -> 
 
 ### `sync_governed_asset_infrastructure_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 988](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 999](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn sync_governed_asset_infrastructure_v1( ctx: Context<SyncGovernedAssetInfrastructureV2>, ) -> Result<()>
@@ -2847,7 +3072,7 @@ pub fn sync_governed_asset_infrastructure_v1( ctx: Context<SyncGovernedAssetInfr
 
 ### `set_governed_deposit_policy_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 1098](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 1109](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 pub fn set_governed_deposit_policy_v1( ctx: Context<SetGovernedDepositPolicyV2>, enabled: bool, ) -> Result<()>
@@ -2855,7 +3080,7 @@ pub fn set_governed_deposit_policy_v1( ctx: Context<SetGovernedDepositPolicyV2>,
 
 ### `RaiseMinimumInstructionVersionV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 45](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 45](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 governance: Signer<'info>
@@ -2864,7 +3089,7 @@ config: Box<Account<'info, TcapGlobalConfigV1>>
 
 ### `TcapAssetGovernancePolicyV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 98](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 98](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 version: u16
@@ -2890,7 +3115,7 @@ reserved: [u8; 32]
 
 ### `TcapAssetExtensionPolicyV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 143](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 143](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 version: u16
@@ -2921,7 +3146,7 @@ reserved: [u8; 32]
 
 ### `RegisterGovernedAssetArgsV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 175](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 175](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 asset_commitment: [u8; 32]
@@ -2936,7 +3161,7 @@ allowed_extension_bitmap: u64
 
 ### `MigrateLegacyAssetPolicyArgsV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 187](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 187](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 expected_mint_authority: Pubkey
@@ -2948,7 +3173,7 @@ allowed_extension_bitmap: u64
 
 ### `RegisterGovernedAssetV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 204](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 204](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 registry_authority: Signer<'info>
@@ -2964,7 +3189,7 @@ system_program: Program<'info, System>
 
 ### `MigrateLegacyAssetPolicyV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 351](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 351](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 governance: Signer<'info>
@@ -2980,7 +3205,7 @@ system_program: Program<'info, System>
 
 ### `GovernAssetV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 444](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 444](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 governance: Signer<'info>
@@ -2992,7 +3217,7 @@ governance_policy: Box<Account<'info, TcapAssetGovernancePolicyV2>>
 
 ### `ManageOperationalAssetV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 529](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 529](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 governance: Signer<'info>
@@ -3009,7 +3234,7 @@ token_program: Interface<'info, TokenInterface>
 
 ### `InitializeGovernedReserveV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 784](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 795](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 governance: Signer<'info>
@@ -3024,7 +3249,7 @@ system_program: Program<'info, System>
 
 ### `InitializeGovernedVaultV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 860](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 871](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 governance: Signer<'info>
@@ -3042,7 +3267,7 @@ system_program: Program<'info, System>
 
 ### `SyncGovernedAssetInfrastructureV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 943](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 954](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 governance: Signer<'info>
@@ -3058,7 +3283,7 @@ token_program: Interface<'info, TokenInterface>
 
 ### `SetGovernedDepositPolicyV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs, line 1056](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/asset_governance.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs, line 1067](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs).
 
 ```rust
 governance: Signer<'info>
@@ -3074,7 +3299,7 @@ token_program: Interface<'info, TokenInterface>
 
 ### `empty_gpru_hidden_head_root_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 31](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 31](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn empty_gpru_hidden_head_root_v1() -> Result<[u8; 32]>
@@ -3082,7 +3307,7 @@ pub fn empty_gpru_hidden_head_root_v1() -> Result<[u8; 32]>
 
 ### `derive_reserve_authority`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 45](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 45](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_reserve_authority(asset_entry: &Pubkey) -> (Pubkey, u8)
@@ -3090,7 +3315,7 @@ pub fn derive_reserve_authority(asset_entry: &Pubkey) -> (Pubkey, u8)
 
 ### `derive_reserve_state`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 52](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 52](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_reserve_state(asset_entry: &Pubkey) -> (Pubkey, u8)
@@ -3098,7 +3323,7 @@ pub fn derive_reserve_state(asset_entry: &Pubkey) -> (Pubkey, u8)
 
 ### `derive_future_vault`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 56](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 56](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_future_vault(asset_entry: &Pubkey) -> (Pubkey, u8)
@@ -3106,7 +3331,7 @@ pub fn derive_future_vault(asset_entry: &Pubkey) -> (Pubkey, u8)
 
 ### `derive_funding_root`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 60](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 60](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_funding_root(asset_entry: &Pubkey) -> (Pubkey, u8)
@@ -3114,7 +3339,7 @@ pub fn derive_funding_root(asset_entry: &Pubkey) -> (Pubkey, u8)
 
 ### `derive_tcap_tin_tip_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 67](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 67](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_tcap_tin_tip_v1( blinded_tins_privacy_receiving_root_commitment: &[u8; 32], ) -> (Pubkey, u8)
@@ -3122,7 +3347,7 @@ pub fn derive_tcap_tin_tip_v1( blinded_tins_privacy_receiving_root_commitment: &
 
 ### `derive_funding_claim`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 79](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 79](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_funding_claim(asset_entry: &Pubkey, funding_identifier: &[u8; 32]) -> (Pubkey, u8)
@@ -3130,7 +3355,7 @@ pub fn derive_funding_claim(asset_entry: &Pubkey, funding_identifier: &[u8; 32])
 
 ### `derive_funding_authorization_nonce`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 90](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 90](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_funding_authorization_nonce( asset_entry: &Pubkey, depositor: &Pubkey, ) -> (Pubkey, u8)
@@ -3138,7 +3363,7 @@ pub fn derive_funding_authorization_nonce( asset_entry: &Pubkey, depositor: &Pub
 
 ### `derive_asset_governance_policy`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 104](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 104](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_asset_governance_policy(asset_entry: &Pubkey) -> (Pubkey, u8)
@@ -3146,7 +3371,7 @@ pub fn derive_asset_governance_policy(asset_entry: &Pubkey) -> (Pubkey, u8)
 
 ### `derive_asset_extension_policy`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 111](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 111](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_asset_extension_policy(asset_entry: &Pubkey) -> (Pubkey, u8)
@@ -3154,7 +3379,7 @@ pub fn derive_asset_extension_policy(asset_entry: &Pubkey) -> (Pubkey, u8)
 
 ### `derive_tsn_authorization_signer`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 118](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 118](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_tsn_authorization_signer( approved_tsn_program: &Pubkey, authorization_digest: &[u8; 32], ) -> (Pubkey, u8)
@@ -3162,7 +3387,7 @@ pub fn derive_tsn_authorization_signer( approved_tsn_program: &Pubkey, authoriza
 
 ### `derive_tcap_tip_liability_v2`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs, line 128](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/authority.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/authority.rs, line 128](../../tsn-protocol/programs/tcap/programs/tcap/src/authority.rs).
 
 ```rust
 pub fn derive_tcap_tip_liability_v2(tin_tip: &Pubkey, asset_entry: &Pubkey) -> (Pubkey, u8)
@@ -3170,7 +3395,7 @@ pub fn derive_tcap_tip_liability_v2(tin_tip: &Pubkey, asset_entry: &Pubkey) -> (
 
 ### `TcapInitializedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 6](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 6](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 config: Pubkey
@@ -3181,7 +3406,7 @@ protocol_version: u16
 
 ### `TcapTinTipInitializedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 16](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 16](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 tin_tip: Pubkey
@@ -3189,7 +3414,7 @@ tin_tip: Pubkey
 
 ### `TcapTinTipCreditedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 23](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 23](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 tin_tip: Pubkey
@@ -3200,7 +3425,7 @@ transition_digest: [u8; 32]
 
 ### `TcapGpruMemoCreditedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 34](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 34](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 previous_root: [u8; 32]
@@ -3212,7 +3437,7 @@ transition_digest: [u8; 32]
 
 ### `AssetRegistryInitializedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 43](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 43](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3221,7 +3446,7 @@ registry_version: u32
 
 ### `AssetStateInitializedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 49](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 49](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 asset_state: Pubkey
@@ -3232,7 +3457,7 @@ token_program: Pubkey
 
 ### `AssetRegisteredV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 57](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 57](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 asset_entry: Pubkey
@@ -3242,7 +3467,7 @@ registry_version: u32
 
 ### `AssetRegisteredV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 64](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 64](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3262,7 +3487,7 @@ slot: u64
 
 ### `ReserveStateInitializedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 81](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 81](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 reserve_state: Pubkey
@@ -3272,7 +3497,7 @@ reserve_authority: Pubkey
 
 ### `TsnProgramAuthorizedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 88](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 88](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 receipt: Pubkey
@@ -3282,7 +3507,7 @@ authorization_digest: [u8; 32]
 
 ### `TcapPausedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 95](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 95](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 paused: bool
@@ -3291,7 +3516,7 @@ authority: Pubkey
 
 ### `ReserveVaultInitializedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 101](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 101](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 version: u16
@@ -3303,7 +3528,7 @@ vault: Pubkey
 
 ### `AssetDepositAcceptedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 110](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 110](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 version: u16
@@ -3320,7 +3545,7 @@ accounting_epoch: u64
 
 ### `AssetDepositAcceptedV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 124](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 124](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 version: u16
@@ -3342,7 +3567,7 @@ slot: u64
 
 ### `AssetDepositPolicyUpdatedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 143](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 143](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 asset_entry: Pubkey
@@ -3351,7 +3576,7 @@ enabled: bool
 
 ### `AssetApprovalUpdatedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 149](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 149](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3367,7 +3592,7 @@ slot: u64
 
 ### `AssetStatusUpdatedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 162](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 162](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3383,7 +3608,7 @@ slot: u64
 
 ### `AssetSettlementPolicyUpdatedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 175](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 175](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3400,7 +3625,7 @@ slot: u64
 
 ### `AssetPausedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 189](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 189](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3416,7 +3641,7 @@ slot: u64
 
 ### `AssetResumedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 202](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 202](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3432,7 +3657,7 @@ slot: u64
 
 ### `AssetDeprecatedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 215](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 215](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3448,7 +3673,7 @@ slot: u64
 
 ### `CanonicalVaultInitializedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 228](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 228](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3463,7 +3688,7 @@ slot: u64
 
 ### `AssetDepositPolicyUpdatedV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 240](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 240](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3478,7 +3703,7 @@ slot: u64
 
 ### `ReserveInitializedV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 252](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 252](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3492,7 +3717,7 @@ slot: u64
 
 ### `ReserveAssetsReconciledV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 263](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 263](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 registry: Pubkey
@@ -3509,7 +3734,7 @@ slot: u64
 
 ### `MinimumInstructionVersionRaisedV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 277](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 277](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 previous_version: u16
@@ -3520,7 +3745,7 @@ slot: u64
 
 ### `FundingClaimCreatedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 285](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 285](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 version: u16
@@ -3538,7 +3763,7 @@ funding_root_sequence: u64
 
 ### `FundingClaimCreatedV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 300](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 300](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 version: u16
@@ -3562,7 +3787,7 @@ slot: u64
 
 ### `PrivateFundingDepositedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs, line 322](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/events.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/events.rs, line 322](../../tsn-protocol/programs/tcap/programs/tcap/src/events.rs).
 
 ```rust
 funding_root: Pubkey
@@ -3576,7 +3801,7 @@ root: [u8;32]
 
 ### `funding_domain_separator`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 21](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 21](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn funding_domain_separator( protocol_version: u16, domain_version: u16, asset_commitment: &[u8; 32], ) -> [u8; 32]
@@ -3584,7 +3809,7 @@ pub fn funding_domain_separator( protocol_version: u16, domain_version: u16, ass
 
 ### `depositor_authorization_commitment`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 36](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 36](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn depositor_authorization_commitment( protocol_version: u16, depositor: &Pubkey, funding_identifier: &[u8; 32], authorization_nonce: u64, expires_at_slot: u64, ) -> [u8; 32]
@@ -3592,7 +3817,7 @@ pub fn depositor_authorization_commitment( protocol_version: u16, depositor: &Pu
 
 ### `funding_domain_separator_v2`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 55](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 55](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn funding_domain_separator_v2( protocol_version: u16, domain_version: u16, asset_commitment: &[u8; 32], governance_policy: &Pubkey, extension_policy: &Pubkey, policy_version: u16, extension_config_hash: &[u8; 32], ) -> [u8; 32]
@@ -3600,7 +3825,7 @@ pub fn funding_domain_separator_v2( protocol_version: u16, domain_version: u16, 
 
 ### `depositor_authorization_commitment_v2`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 78](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 78](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn depositor_authorization_commitment_v2( protocol_version: u16, depositor: &Pubkey, asset_entry: &Pubkey, funding_identifier: &[u8; 32], authorization_nonce: u64, expires_at_slot: u64, ) -> [u8; 32]
@@ -3608,7 +3833,7 @@ pub fn depositor_authorization_commitment_v2( protocol_version: u16, depositor: 
 
 ### `funding_commitment_v2`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 99](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 99](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn funding_commitment_v2( protocol_version: u16, registry: &Pubkey, reserve_state: &Pubkey, asset: &TcapAssetIdV1, governance_policy: &Pubkey, extension_policy: &Pubkey, policy_version: u16, extension_config_hash: &[u8; 32], depositor_authorization: &[u8; 32], args: &DepositWithFundingCommitmentArgsV2, ) -> [u8; 32]
@@ -3616,7 +3841,7 @@ pub fn funding_commitment_v2( protocol_version: u16, registry: &Pubkey, reserve_
 
 ### `funding_domain_separator_v3`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 139](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 139](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn funding_domain_separator_v3( protocol_version: u16, domain_version: u16, asset_commitment: &[u8; 32], ) -> [u8; 32]
@@ -3624,7 +3849,7 @@ pub fn funding_domain_separator_v3( protocol_version: u16, domain_version: u16, 
 
 ### `depositor_authorization_commitment_v3`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 154](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 154](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn depositor_authorization_commitment_v3( protocol_version: u16, depositor: &Pubkey, asset_entry: &Pubkey, funding_identifier: &[u8; 32], authorization_nonce: u64, expires_at_slot: u64, ) -> [u8; 32]
@@ -3632,7 +3857,7 @@ pub fn depositor_authorization_commitment_v3( protocol_version: u16, depositor: 
 
 ### `funding_commitment_v3`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 175](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 175](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn funding_commitment_v3( protocol_version: u16, reserve_state: &Pubkey, token_program: &Pubkey, mint: &Pubkey, asset_commitment: &[u8; 32], depositor_authorization: &[u8; 32], args: &DepositWithFundingCommitmentArgsV2, ) -> [u8; 32]
@@ -3640,7 +3865,7 @@ pub fn funding_commitment_v3( protocol_version: u16, reserve_state: &Pubkey, tok
 
 ### `funding_commitment`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 206](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 206](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn funding_commitment( protocol_version: u16, registry: &Pubkey, reserve_state: &Pubkey, asset: &TcapAssetIdV1, depositor_authorization: &[u8; 32], args: &DepositWithFundingCommitmentArgsV1, ) -> [u8; 32]
@@ -3648,7 +3873,7 @@ pub fn funding_commitment( protocol_version: u16, registry: &Pubkey, reserve_sta
 
 ### `funding_commitment_for_program`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 225](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 225](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn funding_commitment_for_program( program_id: &Pubkey, protocol_version: u16, registry: &Pubkey, reserve_state: &Pubkey, asset: &TcapAssetIdV1, depositor_authorization: &[u8; 32], args: &DepositWithFundingCommitmentArgsV1, ) -> [u8; 32]
@@ -3656,7 +3881,7 @@ pub fn funding_commitment_for_program( program_id: &Pubkey, protocol_version: u1
 
 ### `validate_and_advance_funding_nonce`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 258](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 258](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn validate_and_advance_funding_nonce(current: u64, provided: u64) -> Result<u64>
@@ -3664,7 +3889,7 @@ pub fn validate_and_advance_funding_nonce(current: u64, provided: u64) -> Result
 
 ### `next_reserve_funding_accounting`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 268](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 268](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn next_reserve_funding_accounting( actual_assets: u64, pending_liabilities: u64, amount: u64, ) -> Result<(u64, u64)>
@@ -3672,7 +3897,7 @@ pub fn next_reserve_funding_accounting( actual_assets: u64, pending_liabilities:
 
 ### `next_funding_sequence`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 286](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 286](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn next_funding_sequence(current: u64) -> Result<u64>
@@ -3680,7 +3905,7 @@ pub fn next_funding_sequence(current: u64) -> Result<u64>
 
 ### `empty_funding_root`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 292](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 292](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn empty_funding_root(domain_separator: &[u8; 32], asset_entry: &Pubkey) -> [u8; 32]
@@ -3688,7 +3913,7 @@ pub fn empty_funding_root(domain_separator: &[u8; 32], asset_entry: &Pubkey) -> 
 
 ### `next_funding_root`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs, line 302](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding.rs, line 302](../../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs).
 
 ```rust
 pub fn next_funding_root( domain_separator: &[u8; 32], previous_root: &[u8; 32], commitment: &[u8; 32], sequence: u64, ) -> [u8; 32]
@@ -3696,7 +3921,7 @@ pub fn next_funding_root( domain_separator: &[u8; 32], previous_root: &[u8; 32],
 
 ### `FundingRootV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding_state.rs, line 27](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding_state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding_state.rs, line 27](../../tsn-protocol/programs/tcap/programs/tcap/src/funding_state.rs).
 
 ```rust
 version: u16
@@ -3710,7 +3935,7 @@ bump: u8
 
 ### `FundingClaimV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding_state.rs, line 42](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding_state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding_state.rs, line 42](../../tsn-protocol/programs/tcap/programs/tcap/src/funding_state.rs).
 
 ```rust
 version: u16
@@ -3735,7 +3960,7 @@ bump: u8
 
 ### `FundingAuthorizationNonceV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding_state.rs, line 68](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding_state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/funding_state.rs, line 68](../../tsn-protocol/programs/tcap/programs/tcap/src/funding_state.rs).
 
 ```rust
 version: u16
@@ -3748,7 +3973,7 @@ bump: u8
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/activate_commitment_root_v1.rs, line 22](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/activate_commitment_root_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/activate_commitment_root_v1.rs, line 22](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/activate_commitment_root_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<ActivateCommitmentRootV1>) -> Result<()>
@@ -3756,7 +3981,7 @@ pub fn handler(ctx: Context<ActivateCommitmentRootV1>) -> Result<()>
 
 ### `ActivateCommitmentRootV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/activate_commitment_root_v1.rs, line 8](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/activate_commitment_root_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/activate_commitment_root_v1.rs, line 8](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/activate_commitment_root_v1.rs).
 
 ```rust
 governance: Signer<'info>
@@ -3766,7 +3991,7 @@ commitment_root: Account<'info, TcapCommitmentRootStateV1>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs, line 84](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs, line 84](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<CreditGpruMemoV2>, args: CreditGpruMemoV2Args) -> Result<()>
@@ -3774,7 +3999,7 @@ pub fn handler(ctx: Context<CreditGpruMemoV2>, args: CreditGpruMemoV2Args) -> Re
 
 ### `HiddenHeadProofArgsV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs, line 14](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs, line 14](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs).
 
 ```rust
 public_inputs: [[u8; 32]; 13]
@@ -3789,7 +4014,7 @@ authorization_commitment: [u8; 32]
 
 ### `CreditGpruMemoV2Args` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs, line 26](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs, line 26](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs).
 
 ```rust
 authorization_digest: [u8; 32]
@@ -3805,7 +4030,7 @@ proof: HiddenHeadProofArgsV2
 
 ### `CreditGpruMemoV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs, line 40](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs, line 40](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs).
 
 ```rust
 payer: Signer<'info>
@@ -3826,7 +4051,7 @@ system_program: Program<'info,System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip.rs, line 45](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip.rs, line 46](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip.rs).
 
 ```rust
 pub fn handler( ctx: Context<CreditOneTimeTip>, authorization_digest: [u8; 32], previous_commitment: [u8; 32], new_commitment: [u8; 32], policy_commitment: [u8; 32], nonce: [u8; 32], sequence: u64, token_id: u32, amount: u64, valid_after_slot: u64, expires_at_slot: u64, sealed: [u8; 48], seal_commitment: [u8; 32], ) -> Result<()>
@@ -3834,7 +4059,7 @@ pub fn handler( ctx: Context<CreditOneTimeTip>, authorization_digest: [u8; 32], 
 
 ### `CreditOneTimeTip` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip.rs, line 22](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip.rs, line 23](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip.rs).
 
 ```rust
 payer: Signer<'info>
@@ -3849,7 +4074,7 @@ tsn_authorization_signer: UncheckedAccount<'info>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs, line 43](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs, line 43](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs).
 
 ```rust
 pub fn handler(ctx: Context<CreditOneTimeTipTransfer>, args: CreditOneTimeTipTransferArgs) -> Result<()>
@@ -3857,7 +4082,7 @@ pub fn handler(ctx: Context<CreditOneTimeTipTransfer>, args: CreditOneTimeTipTra
 
 ### `CreditOneTimeTipTransferArgs` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs, line 8](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs, line 8](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs).
 
 ```rust
 authorization_digest: [u8; 32]
@@ -3876,7 +4101,7 @@ seal_commitment: [u8; 32]
 
 ### `CreditOneTimeTipTransfer` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs, line 25](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs, line 25](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs).
 
 ```rust
 payer: Signer<'info>
@@ -3891,7 +4116,7 @@ tsn_authorization_signer: UncheckedAccount<'info>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs, line 60](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs, line 60](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<CreditTcapTinTipV1>, args: CreditTcapTinTipV1Args) -> Result<()>
@@ -3899,7 +4124,7 @@ pub fn handler(ctx: Context<CreditTcapTinTipV1>, args: CreditTcapTinTipV1Args) -
 
 ### `CreditTcapTinTipV1Args` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs, line 12](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs, line 12](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs).
 
 ```rust
 previous_commitment: [u8; 32]
@@ -3913,7 +4138,7 @@ nullifier: [u8; 32]
 
 ### `CreditTcapTinTipV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs, line 24](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs, line 24](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_tcap_tin_tip_v1.rs).
 
 ```rust
 payer: Signer<'info>
@@ -3928,7 +4153,7 @@ system_program: Program<'info, System>
 
 ### `tin_debit_context`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 66](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 66](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 pub fn tin_debit_context( root: &Pubkey, asset: &Pubkey, reserve: &Pubkey, tip: &Pubkey, verifier: &Pubkey, ) -> Vec<u8>
@@ -3936,7 +4161,7 @@ pub fn tin_debit_context( root: &Pubkey, asset: &Pubkey, reserve: &Pubkey, tip: 
 
 ### `tin_debit_deployment_commitment`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 88](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 88](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 pub fn tin_debit_deployment_commitment(context: &[u8]) -> [u8; 32]
@@ -3944,7 +4169,7 @@ pub fn tin_debit_deployment_commitment(context: &[u8]) -> [u8; 32]
 
 ### `tin_debit_authorization_digest`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 91](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 91](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 pub fn tin_debit_authorization_digest(context: &[u8], inputs: &[[u8; 32]; 26]) -> [u8; 32]
@@ -3952,7 +4177,7 @@ pub fn tin_debit_authorization_digest(context: &[u8], inputs: &[[u8; 32]; 26]) -
 
 ### `validate_tin_debit_statement`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 95](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 95](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 pub fn validate_tin_debit_statement(args: &DebitGpruMemoV1Args, context: &[u8]) -> Result<()>
@@ -3960,7 +4185,7 @@ pub fn validate_tin_debit_statement(args: &DebitGpruMemoV1Args, context: &[u8]) 
 
 ### `read_tin_debit_u64`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 120](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 120](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 pub fn read_tin_debit_u64(b: &[u8; 32]) -> Result<u64>
@@ -3968,7 +4193,7 @@ pub fn read_tin_debit_u64(b: &[u8; 32]) -> Result<u64>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 124](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 124](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<DebitGpruMemoV1>, args: DebitGpruMemoV1Args) -> Result<()>
@@ -3976,7 +4201,7 @@ pub fn handler(ctx: Context<DebitGpruMemoV1>, args: DebitGpruMemoV1Args) -> Resu
 
 ### `TcapHiddenHeadTinDebitProofV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 23](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 23](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 public_inputs: [[u8; 32]; 26]
@@ -3987,7 +4212,7 @@ proof_c: [u8; 64]
 
 ### `DebitGpruMemoV1Args` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 30](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 30](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 authorization_digest: [u8; 32]
@@ -3996,7 +4221,7 @@ proof: TcapHiddenHeadTinDebitProofV1
 
 ### `DebitGpruMemoV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 35](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs, line 35](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_gpru_memo_v1.rs).
 
 ```rust
 authority: Signer<'info>
@@ -4014,7 +4239,7 @@ gpru_program: UncheckedAccount<'info>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_balance_v1.rs, line 47](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_balance_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_balance_v1.rs, line 47](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_balance_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<DebitTcapBalanceV1>, args: DebitTcapBalanceV1Args) -> Result<()>
@@ -4022,7 +4247,7 @@ pub fn handler(ctx: Context<DebitTcapBalanceV1>, args: DebitTcapBalanceV1Args) -
 
 ### `DebitTcapBalanceV1Args` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_balance_v1.rs, line 13](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_balance_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_balance_v1.rs, line 13](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_balance_v1.rs).
 
 ```rust
 authorization_digest: [u8; 32]
@@ -4042,7 +4267,7 @@ seal_commitment: [u8; 32]
 
 ### `DebitTcapBalanceV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_balance_v1.rs, line 31](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_balance_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_balance_v1.rs, line 31](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_balance_v1.rs).
 
 ```rust
 authority: Signer<'info>
@@ -4056,7 +4281,7 @@ tsn_authorization_signer: UncheckedAccount<'info>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_exit_v1.rs, line 21](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_exit_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_exit_v1.rs, line 27](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_exit_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<DebitTcapExitV1>, args: DebitTcapExitArgsV1) -> Result<()>
@@ -4064,7 +4289,7 @@ pub fn handler(ctx: Context<DebitTcapExitV1>, args: DebitTcapExitArgsV1) -> Resu
 
 ### `DebitTcapExitArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_exit_v1.rs, line 7](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_exit_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_exit_v1.rs, line 13](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_exit_v1.rs).
 
 ```rust
 permit_nonce: [u8;32]
@@ -4079,7 +4304,7 @@ source_debit_signature: [u8;64]
 
 ### `DebitTcapExitV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_exit_v1.rs, line 11](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_exit_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_exit_v1.rs, line 17](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_exit_v1.rs).
 
 ```rust
 authority: Signer<'info>
@@ -4093,7 +4318,7 @@ system_program: Program<'info,System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs, line 42](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs, line 42](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs).
 
 ```rust
 pub fn handler(ctx: Context<DebitTcapGpruTipV2>, args: DebitTcapGpruTipV2Args) -> Result<()>
@@ -4101,7 +4326,7 @@ pub fn handler(ctx: Context<DebitTcapGpruTipV2>, args: DebitTcapGpruTipV2Args) -
 
 ### `DebitTcapGpruTipV2Args` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs, line 8](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs, line 8](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs).
 
 ```rust
 authorization_digest: [u8; 32]
@@ -4119,7 +4344,7 @@ debit_amount: u64
 
 ### `DebitTcapGpruTipV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs, line 24](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs, line 24](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs).
 
 ```rust
 authority: Signer<'info>
@@ -4134,7 +4359,7 @@ tsn_authorization_signer: UncheckedAccount<'info>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_asset_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_asset_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_asset_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_asset_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<DepositAssetV1>, amount: u64) -> Result<()>
@@ -4142,7 +4367,7 @@ pub fn handler(ctx: Context<DepositAssetV1>, amount: u64) -> Result<()>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_asset_v2.rs, line 59](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_asset_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_asset_v2.rs, line 59](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_asset_v2.rs).
 
 ```rust
 pub fn handler(ctx: Context<DepositAssetV2>, amount: u64) -> Result<()>
@@ -4150,7 +4375,7 @@ pub fn handler(ctx: Context<DepositAssetV2>, amount: u64) -> Result<()>
 
 ### `DepositAssetV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_asset_v2.rs, line 10](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_asset_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_asset_v2.rs, line 10](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_asset_v2.rs).
 
 ```rust
 depositor: Signer<'info>
@@ -4165,7 +4390,7 @@ token_program: Interface<'info, TokenInterface>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs, line 62](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs, line 63](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitment: [u8;32]) -> Result<()>
@@ -4173,7 +4398,7 @@ pub fn handler(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitme
 
 ### `DepositPrivateFundingV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs, line 11](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs, line 12](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs).
 
 ```rust
 depositor: Signer<'info>
@@ -4189,7 +4414,7 @@ funding_root: Box<Account<'info,TcapFundingMerkleRootV1>>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs, line 95](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs, line 95](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs).
 
 ```rust
 pub fn handler( ctx: Context<DepositWithFundingCommitmentV1>, args: DepositWithFundingCommitmentArgsV1, ) -> Result<()>
@@ -4197,7 +4422,7 @@ pub fn handler( ctx: Context<DepositWithFundingCommitmentV1>, args: DepositWithF
 
 ### `DepositWithFundingCommitmentArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs, line 14](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs, line 14](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs).
 
 ```rust
 amount: u64
@@ -4214,7 +4439,7 @@ expected_funding_commitment: [u8; 32]
 
 ### `DepositWithFundingCommitmentV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs, line 29](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs, line 29](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v1.rs).
 
 ```rust
 depositor: Signer<'info>
@@ -4234,7 +4459,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs, line 112](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs, line 112](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs).
 
 ```rust
 pub fn handler( ctx: Context<DepositWithFundingCommitmentV2>, args: DepositWithFundingCommitmentArgsV2, ) -> Result<()>
@@ -4242,7 +4467,7 @@ pub fn handler( ctx: Context<DepositWithFundingCommitmentV2>, args: DepositWithF
 
 ### `DepositWithFundingCommitmentArgsV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs, line 12](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs, line 12](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs).
 
 ```rust
 amount: u64
@@ -4259,7 +4484,7 @@ expected_funding_commitment: [u8; 32]
 
 ### `DepositWithFundingCommitmentV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs, line 29](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs, line 29](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs).
 
 ```rust
 depositor: Signer<'info>
@@ -4279,7 +4504,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs, line 55](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs, line 55](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<ExitTcapLiquidityV1>, args: ExitTcapLiquidityV1Args) -> Result<()>
@@ -4287,7 +4512,7 @@ pub fn handler(ctx: Context<ExitTcapLiquidityV1>, args: ExitTcapLiquidityV1Args)
 
 ### `ExitTcapLiquidityV1Args` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs, line 14](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs, line 14](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs).
 
 ```rust
 previous_commitment: [u8; 32]
@@ -4308,7 +4533,7 @@ proof_payload: Vec<u8>
 
 ### `ExitTcapLiquidityV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs, line 33](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs, line 33](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/exit_tcap_liquidity_v1.rs).
 
 ```rust
 payer: Signer<'info>
@@ -4325,7 +4550,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_asset_registry_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_asset_registry_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_asset_registry_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_asset_registry_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<InitializeAssetRegistryV1>) -> Result<()>
@@ -4333,7 +4558,7 @@ pub fn handler(ctx: Context<InitializeAssetRegistryV1>) -> Result<()>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_commitment_root_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_commitment_root_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_commitment_root_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_commitment_root_v1.rs).
 
 ```rust
 pub fn handler( ctx: Context<InitializeCommitmentRootV1>, args: InitializeCommitmentRootArgsV1, ) -> Result<()>
@@ -4341,7 +4566,7 @@ pub fn handler( ctx: Context<InitializeCommitmentRootV1>, args: InitializeCommit
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_nullifier_registry_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_nullifier_registry_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_nullifier_registry_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_nullifier_registry_v1.rs).
 
 ```rust
 pub fn handler( ctx: Context<InitializeNullifierRegistryV1>, args: InitializeNullifierRegistryArgsV1, ) -> Result<()>
@@ -4349,7 +4574,7 @@ pub fn handler( ctx: Context<InitializeNullifierRegistryV1>, args: InitializeNul
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs, line 28](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs, line 28](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs).
 
 ```rust
 pub fn handler(ctx: Context<InitializeOneTimeTipLiability>, args: InitializeOneTimeTipLiabilityArgs) -> Result<()>
@@ -4357,7 +4582,7 @@ pub fn handler(ctx: Context<InitializeOneTimeTipLiability>, args: InitializeOneT
 
 ### `InitializeOneTimeTipLiabilityArgs` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs, line 7](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs, line 7](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs).
 
 ```rust
 initial_available: u64
@@ -4365,7 +4590,7 @@ initial_available: u64
 
 ### `InitializeOneTimeTipLiability` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs, line 10](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs, line 10](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_one_time_tip_liability.rs).
 
 ```rust
 payer: Signer<'info>
@@ -4379,7 +4604,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_private_funding_root_v1.rs, line 16](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_private_funding_root_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_private_funding_root_v1.rs, line 16](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_private_funding_root_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<InitializePrivateFundingRootV1>) -> Result<()>
@@ -4387,7 +4612,7 @@ pub fn handler(ctx: Context<InitializePrivateFundingRootV1>) -> Result<()>
 
 ### `InitializePrivateFundingRootV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_private_funding_root_v1.rs, line 6](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_private_funding_root_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_private_funding_root_v1.rs, line 6](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_private_funding_root_v1.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4398,7 +4623,7 @@ system_program: Program<'info,System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_reserve_state_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_reserve_state_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_reserve_state_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_reserve_state_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<InitializeReserveStateV1>) -> Result<()>
@@ -4406,7 +4631,7 @@ pub fn handler(ctx: Context<InitializeReserveStateV1>) -> Result<()>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_reserve_vault_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_reserve_vault_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_reserve_vault_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_reserve_vault_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<InitializeReserveVaultV1>) -> Result<()>
@@ -4414,7 +4639,7 @@ pub fn handler(ctx: Context<InitializeReserveVaultV1>) -> Result<()>
 
 ### `initialize_tcap_tin_tip_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs, line 45](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs, line 45](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs).
 
 ```rust
 pub fn initialize_tcap_tin_tip_v1( ctx: Context<InitializeTcapTinTipV1>, args: InitializeTcapTinTipV1Args, ) -> Result<()>
@@ -4422,7 +4647,7 @@ pub fn initialize_tcap_tin_tip_v1( ctx: Context<InitializeTcapTinTipV1>, args: I
 
 ### `InitializeTcapTinTipV1Args` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs, line 14](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs, line 14](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs).
 
 ```rust
 blinded_tins_privacy_receiving_root_commitment: [u8; 32]
@@ -4432,7 +4657,7 @@ policy_commitment: [u8; 32]
 
 ### `InitializeTcapTinTipV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs, line 24](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs, line 24](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tin_tip_v1.rs).
 
 ```rust
 payer: Signer<'info>
@@ -4444,7 +4669,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs, line 31](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs, line 32](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs).
 
 ```rust
 pub fn handler(ctx: Context<InitializeTcapTipLiabilityV2>, args: InitializeTcapTipLiabilityV2Args) -> Result<()>
@@ -4452,7 +4677,7 @@ pub fn handler(ctx: Context<InitializeTcapTipLiabilityV2>, args: InitializeTcapT
 
 ### `InitializeTcapTipLiabilityV2Args` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs, line 8](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs, line 9](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs).
 
 ```rust
 initial_available: u64
@@ -4460,7 +4685,7 @@ initial_available: u64
 
 ### `InitializeTcapTipLiabilityV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs, line 13](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs, line 14](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_tip_liability_v2.rs).
 
 ```rust
 authority: Signer<'info>
@@ -4475,7 +4700,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/initialize_tcap_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/initialize_tcap_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<InitializeTcapV1>, args: InitializeTcapArgsV1) -> Result<()>
@@ -4483,7 +4708,7 @@ pub fn handler(ctx: Context<InitializeTcapV1>, args: InitializeTcapArgsV1) -> Re
 
 ### `initialize_tcap_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 45](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 45](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn initialize_tcap_v1( ctx: Context<InitializeTcapV1>, args: InitializeTcapArgsV1, ) -> Result<()>
@@ -4491,7 +4716,7 @@ pub fn initialize_tcap_v1( ctx: Context<InitializeTcapV1>, args: InitializeTcapA
 
 ### `initialize_asset_registry_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 121](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 121](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn initialize_asset_registry_v1(ctx: Context<InitializeAssetRegistryV1>) -> Result<()>
@@ -4499,7 +4724,7 @@ pub fn initialize_asset_registry_v1(ctx: Context<InitializeAssetRegistryV1>) -> 
 
 ### `register_asset_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 168](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 168](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn register_asset_v1(ctx: Context<RegisterAssetV1>, args: RegisterAssetArgsV1) -> Result<()>
@@ -4507,7 +4732,7 @@ pub fn register_asset_v1(ctx: Context<RegisterAssetV1>, args: RegisterAssetArgsV
 
 ### `update_asset_status_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 242](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 242](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn update_asset_status_v1( ctx: Context<UpdateAssetStatusV1>, status: TcapAssetStatusV1, risk: TcapRiskStateV1, ) -> Result<()>
@@ -4515,7 +4740,7 @@ pub fn update_asset_status_v1( ctx: Context<UpdateAssetStatusV1>, status: TcapAs
 
 ### `deprecate_asset_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 259](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 259](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn deprecate_asset_v1(ctx: Context<UpdateAssetStatusV1>) -> Result<()>
@@ -4523,7 +4748,7 @@ pub fn deprecate_asset_v1(ctx: Context<UpdateAssetStatusV1>) -> Result<()>
 
 ### `initialize_reserve_state_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 288](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 288](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn initialize_reserve_state_v1(ctx: Context<InitializeReserveStateV1>) -> Result<()>
@@ -4531,7 +4756,7 @@ pub fn initialize_reserve_state_v1(ctx: Context<InitializeReserveStateV1>) -> Re
 
 ### `initialize_nullifier_registry_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 337](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 337](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn initialize_nullifier_registry_v1( ctx: Context<InitializeNullifierRegistryV1>, domain_separator: [u8; 32], ) -> Result<()>
@@ -4539,7 +4764,7 @@ pub fn initialize_nullifier_registry_v1( ctx: Context<InitializeNullifierRegistr
 
 ### `initialize_commitment_root_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 373](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 373](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn initialize_commitment_root_v1( ctx: Context<InitializeCommitmentRootV1>, empty_tree_root: [u8; 32], ) -> Result<()>
@@ -4547,7 +4772,7 @@ pub fn initialize_commitment_root_v1( ctx: Context<InitializeCommitmentRootV1>, 
 
 ### `set_tcap_pause_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 405](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 405](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn set_tcap_pause_v1(ctx: Context<SetTcapPauseV1>, paused: bool) -> Result<()>
@@ -4555,7 +4780,7 @@ pub fn set_tcap_pause_v1(ctx: Context<SetTcapPauseV1>, paused: bool) -> Result<(
 
 ### `register_tsn_authorization_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 471](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 471](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn register_tsn_authorization_v1( ctx: Context<RegisterTsnAuthorizationV1>, authorization: TsnSettlementAuthorizationV1, ) -> Result<()>
@@ -4563,7 +4788,7 @@ pub fn register_tsn_authorization_v1( ctx: Context<RegisterTsnAuthorizationV1>, 
 
 ### `initialize_reserve_vault_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 774](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 774](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn initialize_reserve_vault_v1(ctx: Context<InitializeReserveVaultV1>) -> Result<()>
@@ -4571,7 +4796,7 @@ pub fn initialize_reserve_vault_v1(ctx: Context<InitializeReserveVaultV1>) -> Re
 
 ### `set_asset_deposit_policy_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 825](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 825](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn set_asset_deposit_policy_v1( ctx: Context<SetAssetDepositPolicyV1>, enabled: bool, ) -> Result<()>
@@ -4579,7 +4804,7 @@ pub fn set_asset_deposit_policy_v1( ctx: Context<SetAssetDepositPolicyV1>, enabl
 
 ### `deposit_asset_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 884](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 884](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 pub fn deposit_asset_v1(ctx: Context<DepositAssetV1>, amount: u64) -> Result<()>
@@ -4587,7 +4812,7 @@ pub fn deposit_asset_v1(ctx: Context<DepositAssetV1>, amount: u64) -> Result<()>
 
 ### `InitializeTcapArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 12](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 12](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 protocol_version: u16
@@ -4599,7 +4824,7 @@ domain_version: u16
 
 ### `InitializeTcapV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 22](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 22](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4612,7 +4837,7 @@ system_program: Program<'info, System>
 
 ### `InitializeAssetRegistryV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 104](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 104](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 registry_authority: Signer<'info>
@@ -4623,7 +4848,7 @@ system_program: Program<'info, System>
 
 ### `RegisterAssetArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 139](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 139](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 asset_commitment: [u8; 32]
@@ -4635,7 +4860,7 @@ governance_approval: [u8; 32]
 
 ### `RegisterAssetV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 148](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 148](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 registry_authority: Signer<'info>
@@ -4649,7 +4874,7 @@ system_program: Program<'info, System>
 
 ### `UpdateAssetStatusV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 231](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 231](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4660,7 +4885,7 @@ registry: Account<'info, TcapAssetRegistryV1>
 
 ### `InitializeReserveStateV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 264](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 264](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4674,7 +4899,7 @@ system_program: Program<'info, System>
 
 ### `InitializeNullifierRegistryV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 327](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 327](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4685,7 +4910,7 @@ system_program: Program<'info, System>
 
 ### `InitializeCommitmentRootV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 356](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 356](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4696,7 +4921,7 @@ system_program: Program<'info, System>
 
 ### `SetTcapPauseV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 398](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 398](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 authority: Signer<'info>
@@ -4705,7 +4930,7 @@ config: Account<'info, TcapGlobalConfigV1>
 
 ### `RegisterTsnAuthorizationV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 442](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 442](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 payer: Signer<'info>
@@ -4723,7 +4948,7 @@ system_program: Program<'info, System>
 
 ### `InitializeReserveVaultV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 746](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 746](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4739,7 +4964,7 @@ system_program: Program<'info, System>
 
 ### `SetAssetDepositPolicyV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 811](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 811](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4752,7 +4977,7 @@ token_program: Program<'info, anchor_spl::token::Token>
 
 ### `DepositAssetV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs, line 868](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/legacy.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs, line 868](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs).
 
 ```rust
 depositor: Signer<'info>
@@ -4767,7 +4992,7 @@ token_program: Interface<'info, TokenInterface>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs, line 66](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs, line 66](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs).
 
 ```rust
 pub fn handler(ctx: Context<MigrateAssetEntryCustodyGraphV2>) -> Result<()>
@@ -4775,7 +5000,7 @@ pub fn handler(ctx: Context<MigrateAssetEntryCustodyGraphV2>) -> Result<()>
 
 ### `MigrateAssetEntryCustodyGraphV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs, line 13](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs, line 13](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4793,7 +5018,7 @@ token_program: Interface<'info, TokenInterface>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_private_funding_root_v2.rs, line 18](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_private_funding_root_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_private_funding_root_v2.rs, line 18](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_private_funding_root_v2.rs).
 
 ```rust
 pub fn handler(ctx: Context<MigratePrivateFundingRootV2>) -> Result<()>
@@ -4801,7 +5026,7 @@ pub fn handler(ctx: Context<MigratePrivateFundingRootV2>) -> Result<()>
 
 ### `MigratePrivateFundingRootV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_private_funding_root_v2.rs, line 7](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_private_funding_root_v2.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_private_funding_root_v2.rs, line 7](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_private_funding_root_v2.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4812,7 +5037,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_reserve_transfer_pending_v1.rs, line 25](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_reserve_transfer_pending_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_reserve_transfer_pending_v1.rs, line 25](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_reserve_transfer_pending_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<MigrateReserveTransferPendingV1>) -> Result<()>
@@ -4820,7 +5045,7 @@ pub fn handler(ctx: Context<MigrateReserveTransferPendingV1>) -> Result<()>
 
 ### `MigrateReserveTransferPendingV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_reserve_transfer_pending_v1.rs, line 12](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_reserve_transfer_pending_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_reserve_transfer_pending_v1.rs, line 12](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_reserve_transfer_pending_v1.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4832,7 +5057,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs, line 18](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs, line 18](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<MigrateTcapConfigLayoutV1>) -> Result<()>
@@ -4840,7 +5065,7 @@ pub fn handler(ctx: Context<MigrateTcapConfigLayoutV1>) -> Result<()>
 
 ### `MigrateTcapConfigLayoutV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs, line 9](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs, line 9](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4850,7 +5075,7 @@ system_program: Program<'info, System>
 
 ### `ConfigLayoutMigratedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs, line 67](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs, line 67](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tcap_config_layout_v1.rs).
 
 ```rust
 config: Pubkey
@@ -4860,7 +5085,7 @@ target_len: u32
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tip_seal_v1.rs, line 20](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tip_seal_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tip_seal_v1.rs, line 20](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tip_seal_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<MigrateTipSealV1>) -> Result<()>
@@ -4868,7 +5093,7 @@ pub fn handler(ctx: Context<MigrateTipSealV1>) -> Result<()>
 
 ### `MigrateTipSealV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tip_seal_v1.rs, line 9](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/migrate_tip_seal_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tip_seal_v1.rs, line 9](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_tip_seal_v1.rs).
 
 ```rust
 governance: Signer<'info>
@@ -4879,7 +5104,7 @@ system_program: Program<'info, System>
 
 ### `DepositWithFundingCommitmentArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/mod.rs, line 50](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/mod.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/mod.rs, line 52](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/mod.rs).
 
 ```rust
 amount: u64
@@ -4896,7 +5121,7 @@ expected_funding_commitment: [u8; 32]
 
 ### `UpdateAssetStatusArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/mod.rs, line 73](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/mod.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/mod.rs, line 75](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/mod.rs).
 
 ```rust
 status: crate::TcapAssetStatusV1
@@ -4905,7 +5130,7 @@ risk: crate::TcapRiskStateV1
 
 ### `InitializeCommitmentRootArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/mod.rs, line 79](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/mod.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/mod.rs, line 81](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/mod.rs).
 
 ```rust
 empty_tree_root: [u8; 32]
@@ -4913,7 +5138,7 @@ empty_tree_root: [u8; 32]
 
 ### `InitializeNullifierRegistryArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/mod.rs, line 84](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/mod.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/mod.rs, line 86](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/mod.rs).
 
 ```rust
 domain_separator: [u8; 32]
@@ -4921,7 +5146,7 @@ domain_separator: [u8; 32]
 
 ### `initialize`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs, line 33](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs, line 33](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs).
 
 ```rust
 pub fn initialize( ctx: Context<InitializeOneTimeTip>, args: InitializeOneTimeTipArgs, ) -> Result<()>
@@ -4929,7 +5154,7 @@ pub fn initialize( ctx: Context<InitializeOneTimeTip>, args: InitializeOneTimeTi
 
 ### `consume_authorized`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs, line 90](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs, line 90](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs).
 
 ```rust
 pub fn consume_authorized( ctx: Context<ConsumeOneTimeTip>, args: ConsumeOneTimeTipArgs, ) -> Result<()>
@@ -4937,7 +5162,7 @@ pub fn consume_authorized( ctx: Context<ConsumeOneTimeTip>, args: ConsumeOneTime
 
 ### `InitializeOneTimeTipArgs` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs, line 11](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs, line 11](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs).
 
 ```rust
 blinded_settlement_commitment: [u8; 32]
@@ -4947,7 +5172,7 @@ token_id: u32
 
 ### `InitializeOneTimeTip` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs, line 19](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs, line 19](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs).
 
 ```rust
 payer: Signer<'info>
@@ -4957,7 +5182,7 @@ system_program: Program<'info, System>
 
 ### `ConsumeOneTimeTipArgs` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs, line 53](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs, line 53](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs).
 
 ```rust
 authorization_digest: [u8; 32]
@@ -4973,7 +5198,7 @@ gpru_scope_commitment: [u8; 32]
 
 ### `ConsumeOneTimeTip` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs, line 67](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/one_time_tip.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs, line 67](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/one_time_tip.rs).
 
 ```rust
 payer: Signer<'info>
@@ -4987,7 +5212,7 @@ system_program: Program<'info, System>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/payout_tcap_exit_v1.rs, line 23](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/payout_tcap_exit_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/payout_tcap_exit_v1.rs, line 24](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/payout_tcap_exit_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<PayoutTcapExitV1>, args: PayoutTcapExitArgsV1) -> Result<()>
@@ -4995,7 +5220,7 @@ pub fn handler(ctx: Context<PayoutTcapExitV1>, args: PayoutTcapExitArgsV1) -> Re
 
 ### `PayoutTcapExitArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/payout_tcap_exit_v1.rs, line 7](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/payout_tcap_exit_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/payout_tcap_exit_v1.rs, line 8](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/payout_tcap_exit_v1.rs).
 
 ```rust
 destination_owner: Pubkey
@@ -5003,7 +5228,7 @@ destination_owner: Pubkey
 
 ### `PayoutTcapExitV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/payout_tcap_exit_v1.rs, line 10](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/payout_tcap_exit_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/payout_tcap_exit_v1.rs, line 11](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/payout_tcap_exit_v1.rs).
 
 ```rust
 authority: Signer<'info>
@@ -5020,7 +5245,7 @@ token_program: Interface<'info,TokenInterface>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/register_asset_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/register_asset_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/register_asset_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/register_asset_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<RegisterAssetV1>, args: RegisterAssetArgsV1) -> Result<()>
@@ -5028,7 +5253,7 @@ pub fn handler(ctx: Context<RegisterAssetV1>, args: RegisterAssetArgsV1) -> Resu
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/repair_tip_seal_v1.rs, line 16](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/repair_tip_seal_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/repair_tip_seal_v1.rs, line 16](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/repair_tip_seal_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<RepairTipSealV1>) -> Result<()>
@@ -5036,7 +5261,7 @@ pub fn handler(ctx: Context<RepairTipSealV1>) -> Result<()>
 
 ### `RepairTipSealV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/repair_tip_seal_v1.rs, line 6](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/repair_tip_seal_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/repair_tip_seal_v1.rs, line 6](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/repair_tip_seal_v1.rs).
 
 ```rust
 governance: Signer<'info>
@@ -5046,7 +5271,7 @@ tip: UncheckedAccount<'info>
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/set_asset_deposit_policy_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/set_asset_deposit_policy_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/set_asset_deposit_policy_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/set_asset_deposit_policy_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<SetAssetDepositPolicyV1>, enabled: bool) -> Result<()>
@@ -5054,7 +5279,60 @@ pub fn handler(ctx: Context<SetAssetDepositPolicyV1>, enabled: bool) -> Result<(
 
 ### `handler`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/update_asset_status_v1.rs, line 4](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/update_asset_status_v1.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs, line 283](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs).
+
+```rust
+pub fn handler(ctx: Context<TinExitV1>, args: TinExitArgsV1) -> Result<()>
+```
+
+### `TcapHiddenHeadTinExitProofV1` fields
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs, line 33](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs).
+
+```rust
+public_inputs: [[u8; 32]; 21]
+proof_a: [u8; 64]
+proof_b: [u8; 128]
+proof_c: [u8; 64]
+```
+
+### `TinExitArgsV1` fields
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs, line 41](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs).
+
+```rust
+authorization_digest: [u8; 32]
+destination_owner: Pubkey
+proof: TcapHiddenHeadTinExitProofV1
+```
+
+### `TinExitV1` fields
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs, line 48](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs).
+
+```rust
+authority: Signer<'info>
+config: Box<Account<'info, TcapGlobalConfigV1>>
+commitment_root: Box<Account<'info, TcapCommitmentRootStateV1>>
+asset_entry: Box<Account<'info, TcapAssetEntryV1>>
+reserve_state: Box<Account<'info, TcapReserveStateV1>>
+tsn_program: UncheckedAccount<'info>
+tsn_authorization_signer: UncheckedAccount<'info>
+tip_route_root: UncheckedAccount<'info>
+tin_exit_verifier: UncheckedAccount<'info>
+instructions: UncheckedAccount<'info>
+gpru_program: UncheckedAccount<'info>
+governance_policy: Box<Account<'info, TcapAssetGovernancePolicyV2>>
+reserve_authority: UncheckedAccount<'info>
+vault: Box<InterfaceAccount<'info, TokenAccount>>
+destination: Box<InterfaceAccount<'info, TokenAccount>>
+mint: Box<InterfaceAccount<'info, Mint>>
+token_program: Interface<'info, TokenInterface>
+```
+
+### `handler`
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/instructions/update_asset_status_v1.rs, line 4](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/update_asset_status_v1.rs).
 
 ```rust
 pub fn handler(ctx: Context<UpdateAssetStatusV1>, args: UpdateAssetStatusArgsV1) -> Result<()>
@@ -5062,15 +5340,31 @@ pub fn handler(ctx: Context<UpdateAssetStatusV1>, args: UpdateAssetStatusArgsV1)
 
 ### `tin_debit_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 30](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 33](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn tin_debit_v1(ctx: Context<DebitGpruMemoV1>, args: DebitGpruMemoV1Args) -> Result<()>
 ```
 
+### `initialize_tin_exit_backing_v1`
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 35](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
+
+```rust
+pub fn initialize_tin_exit_backing_v1(ctx: Context<InitializeTinExitBackingV1>, args: InitializeTinExitBackingArgsV1) -> Result<()>
+```
+
+### `tin_exit_v1`
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 39](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
+
+```rust
+pub fn tin_exit_v1(ctx: Context<TinExitV1>, args: TinExitArgsV1) -> Result<()>
+```
+
 ### `account_credit_epoch_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 33](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 44](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn account_credit_epoch_v1(ctx: Context<AccountCreditEpochV1>, args: AccountCreditEpochArgsV1) -> Result<()>
@@ -5078,7 +5372,7 @@ pub fn account_credit_epoch_v1(ctx: Context<AccountCreditEpochV1>, args: Account
 
 ### `initialize_tcap_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 35](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 46](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_tcap_v1( ctx: Context<InitializeTcapV1>, args: InitializeTcapArgsV1, ) -> Result<()>
@@ -5086,7 +5380,7 @@ pub fn initialize_tcap_v1( ctx: Context<InitializeTcapV1>, args: InitializeTcapA
 
 ### `initialize_one_time_tip`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 42](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 53](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_one_time_tip( ctx: Context<InitializeOneTimeTip>, args: InitializeOneTimeTipArgs, ) -> Result<()>
@@ -5094,7 +5388,7 @@ pub fn initialize_one_time_tip( ctx: Context<InitializeOneTimeTip>, args: Initia
 
 ### `consume_one_time_tip`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 49](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 60](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn consume_one_time_tip( ctx: Context<ConsumeOneTimeTip>, args: ConsumeOneTimeTipArgs, ) -> Result<()>
@@ -5102,7 +5396,7 @@ pub fn consume_one_time_tip( ctx: Context<ConsumeOneTimeTip>, args: ConsumeOneTi
 
 ### `credit_one_time_tip`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 56](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 67](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn credit_one_time_tip( ctx: Context<CreditOneTimeTip>, authorization_digest: [u8; 32], previous_commitment: [u8; 32], new_commitment: [u8; 32], policy_commitment: [u8; 32], nonce: [u8; 32], sequence: u64, token_id: u32, amount: u64, valid_after_slot: u64, expires_at_slot: u64, sealed: [u8; 48], seal_commitment: [u8; 32], ) -> Result<()>
@@ -5110,7 +5404,7 @@ pub fn credit_one_time_tip( ctx: Context<CreditOneTimeTip>, authorization_digest
 
 ### `credit_one_time_tip_transfer`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 90](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 101](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn credit_one_time_tip_transfer( ctx: Context<CreditOneTimeTipTransfer>, args: CreditOneTimeTipTransferArgs, ) -> Result<()>
@@ -5118,7 +5412,7 @@ pub fn credit_one_time_tip_transfer( ctx: Context<CreditOneTimeTipTransfer>, arg
 
 ### `initialize_one_time_tip_liability`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 97](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 108](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_one_time_tip_liability( ctx: Context<InitializeOneTimeTipLiability>, args: InitializeOneTimeTipLiabilityArgs, ) -> Result<()>
@@ -5126,7 +5420,7 @@ pub fn initialize_one_time_tip_liability( ctx: Context<InitializeOneTimeTipLiabi
 
 ### `debit_tcap_balance_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 105](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 116](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn debit_tcap_balance_v1( ctx: Context<DebitTcapBalanceV1>, args: DebitTcapBalanceV1Args, ) -> Result<()>
@@ -5134,7 +5428,7 @@ pub fn debit_tcap_balance_v1( ctx: Context<DebitTcapBalanceV1>, args: DebitTcapB
 
 ### `tcap_exit_prepare_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 112](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 123](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn tcap_exit_prepare_v1(ctx: Context<DebitTcapExitV1>, args: DebitTcapExitArgsV1) -> Result<()>
@@ -5142,7 +5436,7 @@ pub fn tcap_exit_prepare_v1(ctx: Context<DebitTcapExitV1>, args: DebitTcapExitAr
 
 ### `tcap_exit_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 116](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 127](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn tcap_exit_v1(ctx: Context<PayoutTcapExitV1>, args: PayoutTcapExitArgsV1) -> Result<()>
@@ -5150,7 +5444,7 @@ pub fn tcap_exit_v1(ctx: Context<PayoutTcapExitV1>, args: PayoutTcapExitArgsV1) 
 
 ### `exit_tcap_liquidity_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 120](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 131](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn exit_tcap_liquidity_v1( ctx: Context<ExitTcapLiquidityV1>, args: ExitTcapLiquidityV1Args, ) -> Result<()>
@@ -5158,7 +5452,7 @@ pub fn exit_tcap_liquidity_v1( ctx: Context<ExitTcapLiquidityV1>, args: ExitTcap
 
 ### `initialize_asset_registry_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 127](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 138](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_asset_registry_v1(ctx: Context<InitializeAssetRegistryV1>) -> Result<()>
@@ -5166,7 +5460,7 @@ pub fn initialize_asset_registry_v1(ctx: Context<InitializeAssetRegistryV1>) -> 
 
 ### `migrate_reserve_transfer_pending_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 131](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 142](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn migrate_reserve_transfer_pending_v1( ctx: Context<MigrateReserveTransferPendingV1>, ) -> Result<()>
@@ -5174,7 +5468,7 @@ pub fn migrate_reserve_transfer_pending_v1( ctx: Context<MigrateReserveTransferP
 
 ### `migrate_tip_seal_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 137](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 148](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn migrate_tip_seal_v1(ctx: Context<MigrateTipSealV1>) -> Result<()>
@@ -5182,7 +5476,7 @@ pub fn migrate_tip_seal_v1(ctx: Context<MigrateTipSealV1>) -> Result<()>
 
 ### `repair_tip_seal_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 141](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 152](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn repair_tip_seal_v1(ctx: Context<RepairTipSealV1>) -> Result<()>
@@ -5190,7 +5484,7 @@ pub fn repair_tip_seal_v1(ctx: Context<RepairTipSealV1>) -> Result<()>
 
 ### `raise_minimum_instruction_version_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 145](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 156](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn raise_minimum_instruction_version_v1( ctx: Context<RaiseMinimumInstructionVersionV2>, ) -> Result<()>
@@ -5198,7 +5492,7 @@ pub fn raise_minimum_instruction_version_v1( ctx: Context<RaiseMinimumInstructio
 
 ### `register_governed_asset_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 151](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 162](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn register_governed_asset_v1( ctx: Context<RegisterGovernedAssetV2>, args: RegisterGovernedAssetArgsV2, ) -> Result<()>
@@ -5206,7 +5500,7 @@ pub fn register_governed_asset_v1( ctx: Context<RegisterGovernedAssetV2>, args: 
 
 ### `migrate_legacy_asset_policy_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 158](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 169](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn migrate_legacy_asset_policy_v1( ctx: Context<MigrateLegacyAssetPolicyV2>, args: MigrateLegacyAssetPolicyArgsV2, ) -> Result<()>
@@ -5214,7 +5508,7 @@ pub fn migrate_legacy_asset_policy_v1( ctx: Context<MigrateLegacyAssetPolicyV2>,
 
 ### `set_asset_approval_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 165](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 176](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn set_asset_approval_v1( ctx: Context<GovernAssetV2>, new_status: TcapAssetApprovalStatusV2, ) -> Result<()>
@@ -5222,7 +5516,7 @@ pub fn set_asset_approval_v1( ctx: Context<GovernAssetV2>, new_status: TcapAsset
 
 ### `set_asset_settlement_policy_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 172](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 183](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn set_asset_settlement_policy_v1( ctx: Context<GovernAssetV2>, settlements_enabled: bool, public_exit_enabled: bool, confidential_settlement_enabled: bool, ) -> Result<()>
@@ -5230,7 +5524,7 @@ pub fn set_asset_settlement_policy_v1( ctx: Context<GovernAssetV2>, settlements_
 
 ### `initialize_governed_reserve_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 186](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 197](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_governed_reserve_v1( ctx: Context<InitializeGovernedReserveV2>, ) -> Result<()>
@@ -5238,7 +5532,7 @@ pub fn initialize_governed_reserve_v1( ctx: Context<InitializeGovernedReserveV2>
 
 ### `initialize_governed_vault_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 192](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 203](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_governed_vault_v1( ctx: Context<InitializeGovernedVaultV2>, ) -> Result<()>
@@ -5246,7 +5540,7 @@ pub fn initialize_governed_vault_v1( ctx: Context<InitializeGovernedVaultV2>, ) 
 
 ### `sync_governed_asset_infrastructure_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 198](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 209](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn sync_governed_asset_infrastructure_v1( ctx: Context<SyncGovernedAssetInfrastructureV2>, ) -> Result<()>
@@ -5254,7 +5548,7 @@ pub fn sync_governed_asset_infrastructure_v1( ctx: Context<SyncGovernedAssetInfr
 
 ### `set_governed_deposit_policy_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 204](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 215](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn set_governed_deposit_policy_v1( ctx: Context<SetGovernedDepositPolicyV2>, enabled: bool, ) -> Result<()>
@@ -5262,7 +5556,7 @@ pub fn set_governed_deposit_policy_v1( ctx: Context<SetGovernedDepositPolicyV2>,
 
 ### `set_asset_operational_status_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 211](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 222](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn set_asset_operational_status_v1( ctx: Context<ManageOperationalAssetV2>, new_status: TcapAssetOperationalStatusV2, ) -> Result<()>
@@ -5270,7 +5564,7 @@ pub fn set_asset_operational_status_v1( ctx: Context<ManageOperationalAssetV2>, 
 
 ### `revoke_asset_approval_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 218](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 229](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn revoke_asset_approval_v1( ctx: Context<ManageOperationalAssetV2>, ) -> Result<()>
@@ -5278,7 +5572,7 @@ pub fn revoke_asset_approval_v1( ctx: Context<ManageOperationalAssetV2>, ) -> Re
 
 ### `initialize_nullifier_registry_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 224](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 235](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_nullifier_registry_v1( ctx: Context<InitializeNullifierRegistryV1>, domain_separator: [u8; 32], ) -> Result<()>
@@ -5286,7 +5580,7 @@ pub fn initialize_nullifier_registry_v1( ctx: Context<InitializeNullifierRegistr
 
 ### `initialize_commitment_root_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 231](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 242](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_commitment_root_v1( ctx: Context<InitializeCommitmentRootV1>, empty_tree_root: [u8; 32], ) -> Result<()>
@@ -5294,7 +5588,7 @@ pub fn initialize_commitment_root_v1( ctx: Context<InitializeCommitmentRootV1>, 
 
 ### `activate_commitment_root_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 238](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 249](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn activate_commitment_root_v1( ctx: Context<ActivateCommitmentRootV1>, ) -> Result<()>
@@ -5302,7 +5596,7 @@ pub fn activate_commitment_root_v1( ctx: Context<ActivateCommitmentRootV1>, ) ->
 
 ### `migrate_tcap_config_layout_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 244](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 255](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn migrate_tcap_config_layout_v1( ctx: Context<MigrateTcapConfigLayoutV1>, ) -> Result<()>
@@ -5310,7 +5604,7 @@ pub fn migrate_tcap_config_layout_v1( ctx: Context<MigrateTcapConfigLayoutV1>, )
 
 ### `register_tsn_authorization_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 250](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 261](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn register_tsn_authorization_v1( ctx: Context<RegisterTsnAuthorizationV1>, authorization: TsnSettlementAuthorizationV1, ) -> Result<()>
@@ -5318,7 +5612,7 @@ pub fn register_tsn_authorization_v1( ctx: Context<RegisterTsnAuthorizationV1>, 
 
 ### `tin_credit_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 258](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 269](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn tin_credit_v1( ctx: Context<CreditGpruMemoV2>, args: CreditGpruMemoV2Args, ) -> Result<()>
@@ -5326,7 +5620,7 @@ pub fn tin_credit_v1( ctx: Context<CreditGpruMemoV2>, args: CreditGpruMemoV2Args
 
 ### `initialize_tcap_tip_liability_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 265](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 276](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_tcap_tip_liability_v1( ctx: Context<InitializeTcapTipLiabilityV2>, args: InitializeTcapTipLiabilityV2Args, ) -> Result<()>
@@ -5334,7 +5628,7 @@ pub fn initialize_tcap_tip_liability_v1( ctx: Context<InitializeTcapTipLiability
 
 ### `migrate_asset_entry_custody_graph_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 272](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 283](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn migrate_asset_entry_custody_graph_v1( ctx: Context<MigrateAssetEntryCustodyGraphV2>, ) -> Result<()>
@@ -5342,7 +5636,7 @@ pub fn migrate_asset_entry_custody_graph_v1( ctx: Context<MigrateAssetEntryCusto
 
 ### `debit_tcap_tip_balance_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 278](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 289](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn debit_tcap_tip_balance_v1( ctx: Context<DebitTcapGpruTipV2>, args: DebitTcapGpruTipV2Args, ) -> Result<()>
@@ -5350,7 +5644,7 @@ pub fn debit_tcap_tip_balance_v1( ctx: Context<DebitTcapGpruTipV2>, args: DebitT
 
 ### `tcap_fund_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 286](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 297](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn tcap_fund_v1(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitment: [u8;32]) -> Result<()>
@@ -5358,7 +5652,7 @@ pub fn tcap_fund_v1(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_com
 
 ### `initialize_private_funding_root_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 291](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 302](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn initialize_private_funding_root_v1(ctx: Context<InitializePrivateFundingRootV1>) -> Result<()>
@@ -5366,7 +5660,7 @@ pub fn initialize_private_funding_root_v1(ctx: Context<InitializePrivateFundingR
 
 ### `migrate_funding_root_history_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 295](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 306](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn migrate_funding_root_history_v1(ctx: Context<MigratePrivateFundingRootV2>) -> Result<()>
@@ -5374,7 +5668,7 @@ pub fn migrate_funding_root_history_v1(ctx: Context<MigratePrivateFundingRootV2>
 
 ### `deposit_reserve_asset_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 299](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 310](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn deposit_reserve_asset_v1(ctx: Context<DepositAssetV2>, amount: u64) -> Result<()>
@@ -5382,15 +5676,84 @@ pub fn deposit_reserve_asset_v1(ctx: Context<DepositAssetV2>, amount: u64) -> Re
 
 ### `deposit_asset_commitment_v1`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs, line 303](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/lib.rs, line 314](../../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs).
 
 ```rust
 pub fn deposit_asset_commitment_v1( ctx: Context<DepositWithFundingCommitmentV2>, args: DepositWithFundingCommitmentArgsV2, ) -> Result<()>
 ```
 
+### `write_tin_exit_backing`
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs, line 97](../../tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs).
+
+```rust
+pub fn write_tin_exit_backing(reserve_info: &AccountInfo, backing: TinExitBackingV1) -> Result<()>
+```
+
+### `plan_tin_exit_backing`
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs, line 110](../../tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs).
+
+```rust
+pub fn plan_tin_exit_backing(reserve: &Account<TcapReserveStateV1>, amount: u64) -> Result<(TinExitBackingV1, u64)>
+```
+
+### `initialize`
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs, line 185](../../tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs).
+
+```rust
+pub fn initialize(ctx: Context<InitializeTinExitBackingV1>, args: InitializeTinExitBackingArgsV1) -> Result<()>
+```
+
+### `TinExitBackingV1` fields
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs, line 19](../../tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs).
+
+```rust
+native_pending: u64
+native_settled: u64
+epoch_payouts: u64
+reconciliation_hash: [u8; 32]
+```
+
+### `InitializeTinExitBackingArgsV1` fields
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs, line 133](../../tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs).
+
+```rust
+expected_reserve_hash: [u8; 32]
+expected_root: [u8; 32]
+expected_root_sequence: u64
+expected_funding_root: [u8; 32]
+expected_funding_leaf_count: u64
+expected_epoch: u64
+native_pending: u64
+native_settled: u64
+outstanding_legacy_withdrawals: u64
+reconciliation_hash: [u8; 32]
+```
+
+### `InitializeTinExitBackingV1` fields
+
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs, line 147](../../tsn-protocol/programs/tcap/programs/tcap/src/native_exit_backing.rs).
+
+```rust
+governance: Signer<'info>
+mother_authority: Signer<'info>
+mother_escrow: UncheckedAccount<'info>
+config: Box<Account<'info, TcapGlobalConfigV1>>
+asset_entry: Box<Account<'info, TcapAssetEntryV1>>
+reserve_state: Box<Account<'info, TcapReserveStateV1>>
+commitment_root: Box<Account<'info, TcapCommitmentRootStateV1>>
+funding_root: Box<Account<'info, TcapFundingMerkleRootV1>>
+vault: Box<InterfaceAccount<'info, TokenAccount>>
+system_program: Program<'info, System>
+```
+
 ### `append`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 24](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 25](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 pub fn append(&mut self, amount_commitment: [u8;32], nullifier: [u8;32]) -> Result<()>
@@ -5398,7 +5761,7 @@ pub fn append(&mut self, amount_commitment: [u8;32], nullifier: [u8;32]) -> Resu
 
 ### `scalar`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 38](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 39](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 pub fn scalar(mut value: [u8;32]) -> [u8;32]
@@ -5406,7 +5769,7 @@ pub fn scalar(mut value: [u8;32]) -> [u8;32]
 
 ### `epoch_seed`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 50](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 51](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 pub fn epoch_seed(key: &Pubkey) -> [u8;32]
@@ -5414,7 +5777,7 @@ pub fn epoch_seed(key: &Pubkey) -> [u8;32]
 
 ### `account_verified_epoch`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 55](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 56](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 pub fn account_verified_epoch(epoch: &mut TcapCreditEpochV1, reserve: &mut TcapReserveStateV1, total: u64) -> Result<()>
@@ -5422,7 +5785,7 @@ pub fn account_verified_epoch(epoch: &mut TcapCreditEpochV1, reserve: &mut TcapR
 
 ### `account_epoch`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 105](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 106](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 pub fn account_epoch(ctx:Context<AccountCreditEpochV1>,args:AccountCreditEpochArgsV1)->Result<()>
@@ -5430,7 +5793,7 @@ pub fn account_epoch(ctx:Context<AccountCreditEpochV1>,args:AccountCreditEpochAr
 
 ### `TcapCreditEpochV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 10](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 11](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 version: u16
@@ -5447,7 +5810,7 @@ accounted: bool
 
 ### `TcapEpochProofV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 72](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 73](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 public_inputs: [[u8;32];5]
@@ -5458,7 +5821,7 @@ proof_c: [u8;64]
 
 ### `AccountCreditEpochArgsV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 76](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 77](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 total: u64
@@ -5467,7 +5830,7 @@ proof: TcapEpochProofV1
 
 ### `AccountCreditEpochV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 78](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 79](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 authority: Signer<'info>
@@ -5482,7 +5845,7 @@ gpru_program: UncheckedAccount<'info>
 
 ### `TcapCreditEpochAccountedV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs, line 120](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs, line 125](../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs).
 
 ```rust
 asset_entry: Pubkey
@@ -5494,7 +5857,7 @@ digest: [u8;32]
 
 ### `validate`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs, line 40](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs, line 40](../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs).
 
 ```rust
 pub fn validate(&self) -> Result<()>
@@ -5502,7 +5865,7 @@ pub fn validate(&self) -> Result<()>
 
 ### `accepts_root`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs, line 70](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs, line 70](../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs).
 
 ```rust
 pub fn accepts_root(&self, selected: &[u8;32]) -> Result<()>
@@ -5510,7 +5873,7 @@ pub fn accepts_root(&self, selected: &[u8;32]) -> Result<()>
 
 ### `migrate_legacy_funding_root`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs, line 80](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs, line 80](../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs).
 
 ```rust
 pub fn migrate_legacy_funding_root(data: &[u8], bump: u8) -> Result<TcapFundingMerkleRootV1>
@@ -5518,7 +5881,7 @@ pub fn migrate_legacy_funding_root(data: &[u8], bump: u8) -> Result<TcapFundingM
 
 ### `funding_zero_hashes`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs, line 104](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs, line 104](../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs).
 
 ```rust
 pub fn funding_zero_hashes() -> Result<Vec<[u8;32]>>
@@ -5526,7 +5889,7 @@ pub fn funding_zero_hashes() -> Result<Vec<[u8;32]>>
 
 ### `funded_leaf`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs, line 110](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs, line 110](../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs).
 
 ```rust
 pub fn funded_leaf(note_commitment: &[u8;32], token_id: u32, amount: u64) -> Result<[u8;32]>
@@ -5534,7 +5897,7 @@ pub fn funded_leaf(note_commitment: &[u8;32], token_id: u32, amount: u64) -> Res
 
 ### `append_funded_leaf`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs, line 120](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs, line 120](../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs).
 
 ```rust
 pub fn append_funded_leaf(root: &mut TcapFundingMerkleRootV1, leaf: [u8;32]) -> Result<u32>
@@ -5542,7 +5905,7 @@ pub fn append_funded_leaf(root: &mut TcapFundingMerkleRootV1, leaf: [u8;32]) -> 
 
 ### `TcapFundingMerkleRootV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs, line 18](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs, line 18](../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs).
 
 ```rust
 version: u16
@@ -5558,7 +5921,7 @@ history_count: u16
 
 ### `FundingRootHistoryEntryV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs, line 32](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs, line 32](../../tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs).
 
 ```rust
 root: [u8; 32]
@@ -5567,7 +5930,7 @@ leaf_count: u64
 
 ### `total_liabilities`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 230](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 230](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 pub fn total_liabilities(&self) -> Option<u64>
@@ -5575,7 +5938,7 @@ pub fn total_liabilities(&self) -> Option<u64>
 
 ### `transfer_liabilities`
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 241](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 241](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 pub fn transfer_liabilities(&self) -> Option<u64>
@@ -5583,7 +5946,7 @@ pub fn transfer_liabilities(&self) -> Option<u64>
 
 ### `TCapTinTipV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 11](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 11](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5597,7 +5960,7 @@ bump: u8
 
 ### `TcapOneTimeTip` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 25](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 25](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 commitment: [u8; 32]
@@ -5613,7 +5976,7 @@ bump: u8
 
 ### `TcapTipLiabilityV2` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 52](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 52](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5626,7 +5989,7 @@ bump: u8
 
 ### `TcapGlobalConfigV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 73](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 73](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5648,7 +6011,7 @@ bump: u8
 
 ### `TcapAssetIdV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 96](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 96](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 token_program: Pubkey
@@ -5659,7 +6022,7 @@ asset_commitment: [u8; 32]
 
 ### `TcapAssetRegistryV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 121](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 121](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5674,7 +6037,7 @@ bump: u8
 
 ### `TcapAssetEntryV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 137](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 137](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5701,7 +6064,7 @@ bump: u8
 
 ### `TcapMintBindingV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 183](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 183](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 token_program: Pubkey
@@ -5710,7 +6073,7 @@ mint: Pubkey
 
 ### `TcapAssetStateV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 189](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 189](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5726,7 +6089,7 @@ bump: u8
 
 ### `TcapReserveStateV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 206](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 206](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5751,7 +6114,7 @@ transfer_pending: u64
 
 ### `TcapLiquidityPoolV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 252](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 252](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5768,7 +6131,7 @@ bump: u8
 
 ### `TcapExitReceiptV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 270](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 270](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5784,7 +6147,7 @@ bump: u8
 
 ### `TcapPendingLiabilityV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 297](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 297](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5802,7 +6165,7 @@ bump: u8
 
 ### `NullifierRegistryV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 328](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 328](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5818,7 +6181,7 @@ bump: u8
 
 ### `NullifierShardV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 345](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 345](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5832,7 +6195,7 @@ bump: u8
 
 ### `NullifierRecordV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 360](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 360](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5848,7 +6211,7 @@ bump: u8
 
 ### `TcapCommitmentRootStateV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 377](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 377](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5866,7 +6229,7 @@ bump: u8
 
 ### `TsnSettlementAuthorizationV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 403](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 403](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5896,7 +6259,7 @@ nullifier: [u8; 32]
 
 ### `TsnAuthorizationReceiptV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 430](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 430](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 version: u16
@@ -5929,7 +6292,7 @@ bump: u8
 
 ### `TcapExitPermitV1` fields
 
-[Source: tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs, line 464](../../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs).
+[Source: tsn-protocol/programs/tcap/programs/tcap/src/state.rs, line 464](../../tsn-protocol/programs/tcap/programs/tcap/src/state.rs).
 
 ```rust
 tip: Pubkey

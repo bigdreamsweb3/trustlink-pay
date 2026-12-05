@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash, createHmac, createPublicKey, randomBytes, randomInt, randomUUID, verify as verifySignature } from "node:crypto";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { inspectTinFundingOutcome } from "./funding-outcome.mjs";
+import { reviewPublicPayoutV1 } from "./public-payout-review.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const mode = process.argv.includes("--local") ? "local" : "devnet";
@@ -859,6 +860,15 @@ async function handleApi(req, res, url) {
     if (session.pendingTinCredit === prepared && result.operationId === operationId && result.kind === "AUTHORIZED_FUNDING"
         && result.status === "CONFIRMED" && result.settlement?.status === "CONFIRMED") prepared.settlementConfirmed = true;
     return json(res, 200, result);
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/tsn/sdk/review-public-payout") {
+    const body = await readJson(req).catch(() => null);
+    const review = await reviewPublicPayoutV1(body, session, async (mint) => {
+      const rpc = createRpcReadSession(await resolveRpcUrl());
+      return rpc.read(connection => connection.getAccountInfo(mint, "confirmed"));
+    });
+    return json(res, review.status, review.body);
   }
 
   if (req.method === "POST" && url.pathname === "/api/tsn/sdk/build-wallet-transfer") {

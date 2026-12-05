@@ -104,11 +104,11 @@ ZK-PRU/
 tsn-protocol-extraction/
 
 # TCAP deployment program keypair
-tsn-protocol/programs/tcap-protocol/tcap-program-keys/
+tsn-protocol/programs/tcap/tcap-program-keys/
 **/tcap-program-keypair.json
 
 # Stable-TCAP Devnet faucet deployment keys (local secrets)
-tsn-protocol/programs/tcap-protocol/stable-tcap-program-keys/
+tsn-protocol/programs/tcap/stable-tcap-program-keys/
 
 # Legacy local copies preserved during the TSN category migration.
 tsn-protocol/tsn-sdk/
@@ -133,6 +133,12 @@ blogger_tsn/
 data-guard/
 resume/
 tools/
+!/services/tsn-gpru-prover/tools/
+/services/tsn-gpru-prover/tools/*
+!/services/tsn-gpru-prover/tools/build-native-witness.sh
+!/services/tsn-gpru-prover/tools/circom-2.1.9-io-def-count.patch
+!/services/tsn-gpru-prover/tools/build-rapidsnark.sh
+!/services/tsn-gpru-prover/tools/rapidsnark-NOTICE.md
 /tools/add_blogger_updates.py
 /tools/add_blogger_search_pagination.py
 /tools/add_mobile_blogger_navigation.py

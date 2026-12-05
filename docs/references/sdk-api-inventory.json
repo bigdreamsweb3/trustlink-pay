@@ -11905,6 +11905,243 @@
       ]
     },
     {
+      "slug": "tin-exit",
+      "name": "tin-exit",
+      "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+      "symbols": [
+        {
+          "name": "reviewTinExitV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "Validate a public payout preview. This call only sends the payout terms and requests no signature.",
+          "signatures": [
+            "(params: TinExitTerms & { client: TinExitReviewClientV1; }): Promise<TinExitReviewV1>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "reviewRequest",
+            "params.client.review",
+            "validateReview"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 105,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L105"
+          }
+        },
+        {
+          "name": "sendTinExitV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "Submit one owner-approved native exit. Retry the same work and state after an uncertain response.",
+          "signatures": [
+            "(params: SendTinExitV1Params): Promise<TinExitSubmissionV1>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"TIN exit is already being prepared or submitted\")",
+            "new Error(\"TIN exit payout is unavailable\")",
+            "new Error(\"TIN exit work ID or sender TIN is invalid\")",
+            "new Error(\"TIN exit is pending. Check the original work before changing the payout, wallet, or executor\")",
+            "new Error(\"The connected wallet changed during TIN exit preparation\")",
+            "new Error(\"The recovered opening does not match the prepared TIN exit head\")",
+            "new Error(\"The connected wallet changed during TIN exit approval\")",
+            "new Error(\"TIN exit recovery requires the original signed attempt\")",
+            "new Error(\"TIN exit submission outcome is unavailable. Check the same work ID\")"
+          ],
+          "directCalls": [
+            "validateReview",
+            "reviewRequest",
+            "/^[a-zA-Z0-9_-]{1,128}$/.test",
+            "/[\\r\\n]/.test",
+            "/^[0-9]{10}$/.test",
+            "tinDebitHexV1",
+            "bytesToHex",
+            "publicKey(typeof ownerWallet.publicKey === \"string\" ? ownerWallet.publicKey : ownerWallet.publicKey.toBase58(), \"Owner wallet\").toBytes",
+            "publicKey",
+            "ownerWallet.publicKey.toBase58",
+            "ownerKey",
+            "JSON.stringify",
+            "signal?.throwIfAborted",
+            "executor.prepare",
+            "preparedContext",
+            "params.loadOpening",
+            "Object.freeze",
+            "createTinExitNonceV1",
+            "signTinExitApprovalV1",
+            "executor.submit",
+            "Number.isSafeInteger"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 148,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L148"
+          }
+        },
+        {
+          "name": "SendTinExitV1Params",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type SendTinExitV1Params = {\n  review: TinExitReviewV1;\n  senderTin: string;\n  ownerWallet: TinBalanceWallet;\n  expectedDeploymentCommitment: string;\n  workId: string;\n  executor: TinExitExecutorV1;\n  /** Recover the authenticated sender opening locally, without sending its secrets to the review endpoint. */\n  loadOpening(context: Readonly<TinExitPreparedContextV1>): Promise<TinExitOpeningV1>;\n  retryState: TinExitRetryStateV1;\n  signal?: AbortSignal;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 51,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L51"
+          }
+        },
+        {
+          "name": "TinExitExecutorV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "A configured native exit executor, authenticated by the application transport.",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type TinExitExecutorV1 = {\n  /** Return `{payoutAvailable: false}` or `{payoutAvailable: true, context: TinExitPreparedContextV1}`. */\n  prepare(request: TinExitReviewV1 & { workId: string; senderTin: string; ownerPublicKey: string }): Promise<unknown>;\n  /** Submit the exact JSON `{workId, context, approval}` over private authenticated transport.\n   * Here `context` is TinExitApprovalV1 and `approval` is the detached owner signature and key.\n   * Resolve an existing exact work ID before checking expiry and reject reuse with a different body.\n   */\n  submit(requestJson: string): Promise<unknown>;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 30,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L30"
+          }
+        },
+        {
+          "name": "TinExitOpeningV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type TinExitOpeningV1 = Pick<TinExitApprovalV1, \"balance\" | \"blinding\" | \"routeKeyCommitment\" | \"ownerSequence\" | \"previousMemoCommitment\">;",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 26,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L26"
+          }
+        },
+        {
+          "name": "TinExitPreparedContextV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type TinExitPreparedContextV1 = Omit<TinExitApprovalV1, \"balance\" | \"blinding\" | \"nonce\"> & {\n  workId: string;\n  ownerPublicKey: string;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 22,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L22"
+          }
+        },
+        {
+          "name": "TinExitRetryStateV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "Keep this state in private application memory for one exit until it is reconciled.",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type TinExitRetryStateV1 = {\n  inFlight?: boolean;\n  attempt?: Readonly<{\n    intent: string;\n    executor: TinExitExecutorV1;\n    requestJson?: string;\n    result?: TinExitSubmissionV1;\n  }>;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 41,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L41"
+          }
+        },
+        {
+          "name": "TinExitReviewClientV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type TinExitReviewClientV1 = { review(request: TinExitReviewRequest): Promise<unknown> };",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 20,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L20"
+          }
+        },
+        {
+          "name": "TinExitReviewV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type TinExitReviewV1 = TinExitReviewRequest & {\n  amountBaseUnits: string;\n  decimals: number;\n  tokenProgram: string;\n  destinationTokenAccount: string;\n  payoutAvailable: boolean;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 13,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L13"
+          }
+        },
+        {
+          "name": "TinExitSubmissionV1",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tin-exit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type TinExitSubmissionV1 = { workId: string; status: string; stateVersion: number };",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts",
+            "line": 27,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tin-exit.ts#L27"
+          }
+        }
+      ]
+    },
+    {
       "slug": "tin-local-master-seed",
       "name": "tin-local-master-seed",
       "path": "tsn-protocol/sdks/tsn-sdk/src/tin-local-master-seed.ts",
@@ -14192,8 +14429,8 @@
     }
   ],
   "counts": {
-    "modules": 62,
-    "exports": 429,
+    "modules": 63,
+    "exports": 439,
     "publicMembers": 219
   }
 }

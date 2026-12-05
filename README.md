@@ -27,7 +27,6 @@ The [offline-recipient TIN-to-TIN transfer experiment](docs/laboratory/experimen
 
 ## TrustLink Labs resources
 
-
 - [Earlier hosted TrustLink Pay application](https://trustlink-pay.vercel.app/)
 - [TSN research blog](https://tsn-protocol.blogspot.com/)
 - [TrustLink Labs GitHub organization](https://github.com/Trustlink-Labs)
@@ -287,17 +286,17 @@ Current Devnet program IDs:
 
 [Local repository security](docs/REPOSITORY-SECURITY.md) records approved Git sources, disabled automatic imports/writes, the dependency install policy and verification limits. Run `npm run security:check` before explicitly approved repository operations.
 
-| Path                                                | Purpose                                                       |
-| --------------------------------------------------- | ------------------------------------------------------------- |
-| `protocol-tests/ui/`                                | TSN XP user experience and SDK integration lab                 |
-| `frontend/`                                         | Earlier TrustLink Pay application                              |
-| `backend/`                                          | API, application records and notifications                    |
-| `tsn-protocol/programs/transfer-identity-protocol/` | TIP/TIN registrar and SDK                                     |
-| `tsn-protocol/programs/`                            | Solana TSNP, TCAP, TIP and GPRU programs                      |
-| `tsn-protocol/sdks/`                                | Canonical TSN SDK and Cranker SDK                             |
-| `tsn-protocol/services/`                            | Node, Receiver, RPC, Cranker, Cross-chain and UI services     |
-| `tsn-protocol/programs/tcap-protocol/`              | TCAP program, SDK and credit tooling                          |
-| `docs/`                                             | Architecture, security, operations and evidence documentation |
+| Path                          | Purpose                                                       |
+| ----------------------------- | ------------------------------------------------------------- |
+| `protocol-tests/ui/`          | TSN XP user experience and SDK integration lab                |
+| `frontend/`                   | Earlier TrustLink Pay application                             |
+| `backend/`                    | API, application records and notifications                    |
+| `tsn-protocol/programs/tip/`  | TIP/TIN registrar and SDK                                     |
+| `tsn-protocol/programs/`      | Solana TSNP, TCAP, TIP and GPRU programs                      |
+| `tsn-protocol/sdks/`          | Canonical TSN SDK and Cranker SDK                             |
+| `tsn-protocol/services/`      | Node, Receiver, RPC, Cranker, Cross-chain and UI services     |
+| `tsn-protocol/programs/tcap/` | TCAP program, SDK and credit tooling                          |
+| `docs/`                       | Architecture, security, operations and evidence documentation |
 
 ## Milestones and ecosystem support
 

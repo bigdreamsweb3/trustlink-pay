@@ -14,7 +14,9 @@ from settlement.proving.resource_limits import LOCAL_PROVER_LOCK
 from settlement.proving.prover_node_args import prover_node_args
 
 async def prove_epoch(witness: dict, rpc, existing_proof: dict | None = None) -> dict:
-    names = ("GPRU_EPOCH_CIRCUIT_BUILD_DIR", "GPRU_EPOCH_CIRCUIT_WASM_PATH", "GPRU_EPOCH_PROVING_KEY_PATH", "GPRU_EPOCH_VERIFICATION_KEY_PATH", "GPRU_EPOCH_PROVER_METADATA_PATH", "GPRU_EPOCH_PROVER_METADATA_SHA256")
+    names = ("GPRU_EPOCH_VERIFICATION_KEY_PATH", "GPRU_EPOCH_PROVER_METADATA_PATH", "GPRU_EPOCH_PROVER_METADATA_SHA256")
+    if existing_proof is None:
+        names += ("GPRU_EPOCH_CIRCUIT_BUILD_DIR", "GPRU_EPOCH_CIRCUIT_WASM_PATH", "GPRU_EPOCH_PROVING_KEY_PATH")
     if any(not os.environ.get(n) for n in names): raise RuntimeError("GPRU_EPOCH_PROVER_NOT_CONFIGURED")
     address, bump = Pubkey.find_program_address([b"gpru:tcap-epoch-verifier:v1"],Pubkey.from_string(GPRU))
     response = await rpc("getAccountInfo",[str(address),{"encoding":"base64","commitment":"confirmed"}])
@@ -26,7 +28,7 @@ async def prove_epoch(witness: dict, rpc, existing_proof: dict | None = None) ->
     script = PROTOCOL_ROOT/"programs/gpru/circuits/tcap_epoch_v1/scripts/node-prove.mjs"
     payload = existing_proof if existing_proof is not None else {k: [str(v) for v in x] if isinstance(x,list) else str(x) for k,x in witness.items()}
     async with LOCAL_PROVER_LOCK:
-        proc = await asyncio.create_subprocess_exec(*prover_node_args(),str(script),*(["--verify"] if existing_proof else []),stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
+        proc = await asyncio.create_subprocess_exec(*prover_node_args(),str(script),*(["--verify"] if existing_proof is not None else []),stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
         try: stdout,_ = await asyncio.wait_for(proc.communicate(json.dumps(payload,separators=(",",":")).encode("ascii")),300)
         except BaseException:
             if proc.returncode is None: proc.kill()

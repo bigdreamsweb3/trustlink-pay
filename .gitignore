@@ -107,7 +107,7 @@ ZK-PRU/
 tsn-protocol-extraction/
 
 # TCAP deployment program keypair
-tsn-protocol/programs/tcap-protocol/tcap-program-keys/
+tsn-protocol/programs/tcap/tcap-program-keys/
 **/tcap-program-keypair.json
 
 # GPRU Devnet program deployment keypair
@@ -139,7 +139,7 @@ tsn-protocol/programs/gpru/**/proof*.json
 tsn-protocol/programs/gpru/**/witness*.json
 
 # Stable-TCAP Devnet faucet deployment keys (local secrets)
-tsn-protocol/programs/tcap-protocol/stable-tcap-program-keys/
+tsn-protocol/programs/tcap/stable-tcap-program-keys/
 
 # Legacy local copies preserved during the TSN category migration.
 tsn-protocol/tsn-sdk/
@@ -185,6 +185,8 @@ protocol-tests/*
 !protocol-tests/ui/
 protocol-tests/ui/*
 !protocol-tests/ui/recipient-credit-sdk.ts
+!protocol-tests/ui/public-payout-review.mjs
+!protocol-tests/ui/public-payout-review.test.mjs
 !protocol-tests/scenarios/
 protocol-tests/scenarios/*
 !protocol-tests/scenarios/tcap-credit-bootstrap.mjs

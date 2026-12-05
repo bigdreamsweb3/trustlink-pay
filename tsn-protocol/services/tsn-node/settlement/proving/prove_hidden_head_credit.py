@@ -11,7 +11,9 @@ from settlement.proving.validate_prover_result import validate_prover_result
 
 async def prove_hidden_head_credit(witness: dict[str, Any], verifier_data: bytes, verifier_bump: int,
                                  *, existing_proof: dict[str, Any] | None = None) -> dict[str, Any]:
-    required = ("GPRU_CIRCUIT_BUILD_DIR", "GPRU_CIRCUIT_WASM_PATH", "GPRU_PROVING_KEY_PATH", "GPRU_VERIFICATION_KEY_PATH", "GPRU_PROVER_METADATA_PATH", "GPRU_PROVER_METADATA_SHA256")
+    required = ("GPRU_VERIFICATION_KEY_PATH", "GPRU_PROVER_METADATA_PATH", "GPRU_PROVER_METADATA_SHA256")
+    if existing_proof is None:
+        required += ("GPRU_CIRCUIT_BUILD_DIR", "GPRU_CIRCUIT_WASM_PATH", "GPRU_PROVING_KEY_PATH")
     if any(not os.environ.get(name) for name in required):
         raise RuntimeError("GPRU_GROTH16_PROVER_NOT_CONFIGURED: explicit pinned artifacts are required")
     script = PROTOCOL_ROOT / "programs/gpru/circuits/hidden_head_v1/scripts/node-prove.mjs"

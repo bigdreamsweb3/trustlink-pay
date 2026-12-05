@@ -158,8 +158,8 @@
   "sourceSha256": {
     "scripts/check-funded-note-public-link.mjs": "300024a62dee8405f1a7c031ba372cabd4dc098a074ae4d484e0e4fb67781942",
     "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom": "a117c1aa905aa4fbb55b90db94664c316c1e428e4764533311e425cae682bc9e",
-    "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs": "83137f2f3857d26b62569de5ea874fb012d5535d841a203edac56157e6e4acdf",
-    "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_private_funding_v1.rs": "763f7f0f3e97b373bb72d2c05f7149401f9d2e5d9e87f7807992ed09f4ec1893",
+    "tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs": "83137f2f3857d26b62569de5ea874fb012d5535d841a203edac56157e6e4acdf",
+    "tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs": "763f7f0f3e97b373bb72d2c05f7149401f9d2e5d9e87f7807992ed09f4ec1893",
     "tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts": "024549b981827a2cae49985e0fe000829bfa135cc5ed3c3dce7189ab446f02ed"
   },
   "limitations": [

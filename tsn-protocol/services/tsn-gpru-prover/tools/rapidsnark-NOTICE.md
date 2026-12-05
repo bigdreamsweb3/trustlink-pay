@@ -1,0 +1,7 @@
+# Rapidsnark third-party notice
+
+The GPRU Prover Service launches the standalone Rapidsnark executable as a separate process. The builder pins iden3 Rapidsnark v0.0.8 at `2921b0eb33369f4d329a6902e97959246b802e6c`. Rapidsnark is copyright 2021 0KIMS Association and licensed under the GNU Lesser General Public License version 3. [Release source](https://github.com/iden3/rapidsnark/tree/2921b0eb33369f4d329a6902e97959246b802e6c) · [LGPL text](https://github.com/iden3/rapidsnark/blob/2921b0eb33369f4d329a6902e97959246b802e6c/COPYING)
+
+The standalone target uses FFiasm at `aa90166dc4c5a075b835a398e15cc1e06ac90e95` under LGPL-3.0, nlohmann/json at `350ff4f7ced7c4117eae2fb93df02823c8021fcb` under MIT, and GNU GMP 6.3.0 under its dual LGPL/GPL terms. The source archives contain the applicable notices and license texts. [FFiasm license](https://github.com/iden3/ffiasm/blob/aa90166dc4c5a075b835a398e15cc1e06ac90e95/COPYING) · [nlohmann/json license](https://github.com/nlohmann/json/blob/350ff4f7ced7c4117eae2fb93df02823c8021fcb/LICENSE.MIT) · [GNU GMP license](https://gmplib.org/)
+
+For a redistributed executable or container image, convey the required license texts and notices and make the exact corresponding source and build instructions available under the applicable license terms. The builder preserves the four pinned archives, this notice and the build recipe alongside the binary. Maintain these materials and the ability to rebuild a replacement when packaging a release.

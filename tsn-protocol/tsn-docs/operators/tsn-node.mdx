@@ -16,7 +16,7 @@ This site explains protocol roles and application SDK use. Node deployment, conf
 
 ## Integration and operating prerequisites
 
-The inspected Node uses authenticated Receiver work leases and signs an allowlisted execution projection. Its verification credential, Receiver worker credential and Mother chain authority have distinct roles. Native credit also requires pinned circuit/WASM/key/metadata artifacts, root-matching witness snapshots, a matching initialized GPRU verifier, active TCAP state and a valid recipient route. A Node HTTP health response does not prove these conditions.
+The inspected Node uses authenticated Receiver work leases and signs an allowlisted execution projection. Its verification credential, Receiver worker credential and Mother chain authority have distinct roles. Native credit proof generation requires pinned circuit/WASM/key/metadata artifacts and root-matching witness snapshots. To reverify a stored proof, Node uses the circuit source, verification key and pinned metadata, then checks the statement and the enabled on-chain verifier before authorizing settlement. A valid recipient route and active TCAP state are also required.
 
 Node has separate provers for wallet-funded credit, TIN debit and epoch accounting. Credit reads the base `GPRU_` artifact settings. Debit and epoch accounting read `GPRU_TIN_DEBIT_` and `GPRU_EPOCH_` respectively. Each adapter checks the artifacts against the matching verifier for its circuit.
 

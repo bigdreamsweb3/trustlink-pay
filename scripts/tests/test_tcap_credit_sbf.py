@@ -25,7 +25,7 @@ from solders.transaction import Transaction
 from solders.transaction_metadata import FailedTransactionMetadata
 
 ROOT = Path(__file__).resolve().parents[2]
-BINARY = Path(sys.argv.pop(1)) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else ROOT / 'tsn-protocol/programs/tcap-protocol/target/deploy/tcap.so'
+BINARY = Path(sys.argv.pop(1)) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else ROOT / 'tsn-protocol/programs/tcap/target/deploy/tcap.so'
 TSNP_BINARY = Path(sys.argv.pop(1)) if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else ROOT / 'tsn-protocol/programs/tsn/protocol/target/deploy/trustlink_escrow.so'
 TCAP = Pubkey.from_string('tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF')
 TSNP = Pubkey.from_string('TSN31jddtsmUg4D5aEdhY31nwB1e53VJJg9X8NoRP8V')

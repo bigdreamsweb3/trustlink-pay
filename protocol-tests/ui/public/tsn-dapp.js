@@ -5,6 +5,7 @@
   let networkStatus;
   let activeWallet;
   let ownerTinIdentity;
+  let payoutWalletSession;
   let balanceInFlight;
   let balanceController;
   let pendingTinCredit;
@@ -16,6 +17,10 @@
   };
   const events = [];
   const $ = (id) => document.getElementById(id);
+  const publicPayoutReviews = {
+    tin: { prefix: "tinExit", button: "reviewTinExit", sourceLabel: "TIN balance", unavailable: "Payout execution is unavailable." },
+    wallet: { prefix: "walletPayout", button: "reviewWalletPayout", sourceLabel: "Connected wallet", unavailable: "Funding and payout execution are unavailable." },
+  };
 
   function walletCandidate() {
     const candidates = [
@@ -93,6 +98,8 @@
   function handleWalletDisconnect(wallet) {
     if (wallet !== activeWallet) return;
     activeWallet = null;
+    payoutWalletSession = null;
+    invalidatePublicPayoutReviews();
     invalidateTinFundingApproval();
     ownerTinIdentity = null;
     if (pendingTinDebitId) tinDebitRetryState.workId = pendingTinDebitId;
@@ -188,6 +195,8 @@
       const publicKey = (connected.publicKey ?? wallet.publicKey)?.toBase58();
       if (!publicKey) throw new Error("Wallet did not return a Solana public key.");
       activeWallet = wallet;
+      payoutWalletSession = null;
+      invalidatePublicPayoutReviews();
       renderTinFundingControls();
       setWalletConnectedView(true);
       if (typeof wallet.on === "function") {
@@ -199,6 +208,9 @@
       const tinOwnerWallet = $("tinOwnerWallet");
       if (tinOwnerWallet) tinOwnerWallet.value = publicKey;
       await api("/api/session/wallet", { method: "POST", body: JSON.stringify({ publicKey }) });
+      if (wallet === activeWallet && wallet.publicKey?.toBase58() === publicKey) {
+        payoutWalletSession = { wallet, publicKey, session };
+      }
       if ($("walletStatus")) $("walletStatus").textContent = `${name} connected`;
       if ($("walletKey")) $("walletKey").textContent = publicKey;
       if ($("overviewWallet")) $("overviewWallet").textContent = `${publicKey.slice(0, 6)}…${publicKey.slice(-6)}`;
@@ -317,6 +329,7 @@
     const issueButton = $("issueTinAction");
     if (issueButton) issueButton.hidden = true;
     ownerTinIdentity = { tin: identity.tin, displayName };
+    resetPublicPayoutReview(publicPayoutReviews.tin);
     $("refreshTinBalance").disabled = false;
     log("TIN RECOVERED", `Wallet-authorized recovery / TIN ${identity.tin}${displayName ? ` · ${displayName}` : ""}`);
     await refreshTinBalance();
@@ -489,6 +502,7 @@
           if ($("overviewAccountStatus")) $("overviewAccountStatus").textContent = "TIN secured to wallet";
           if ($("issueTinAction")) $("issueTinAction").hidden = true;
           ownerTinIdentity = { tin: current.tin, displayName: current.displayName ?? $("tinDisplayName").value.trim() };
+          resetPublicPayoutReview(publicPayoutReviews.tin);
           $("refreshTinBalance").disabled = false;
           $("tinBalanceStatus").textContent = "Open your newly issued TIN balance with wallet authorization.";
           const result = $("tinCreationResult");
@@ -949,6 +963,87 @@
     if (current()) log("TIN CREDIT STATUS PENDING", `Check Receiver work ${operationId} for its latest Node and Cranker state.`);
   }
 
+  function resetPublicPayoutReview(review) {
+    review.controller?.abort();
+    review.controller = null;
+    $(review.button).disabled = false;
+    $(`${review.prefix}Review`).textContent = `Review only. ${review.unavailable}`;
+  }
+
+  function invalidatePublicPayoutReviews() {
+    Object.values(publicPayoutReviews).forEach(resetPublicPayoutReview);
+  }
+
+  async function reviewPublicPayout(source) {
+    const review = publicPayoutReviews[source];
+    if (review.controller) return;
+    const status = $(`${review.prefix}Review`);
+    const connected = payoutWalletSession;
+    const identity = ownerTinIdentity;
+    const walletIsCurrent = () => connected && connected === payoutWalletSession
+      && connected.session === session && connected.wallet === activeWallet
+      && connected.publicKey === activeWallet?.publicKey?.toBase58();
+    if (!walletIsCurrent()) {
+      status.textContent = "Connect a wallet before reviewing a payout.";
+      return;
+    }
+    if (source === "tin" && !identity) {
+      status.textContent = "Open the TIN associated with your connected wallet first.";
+      return;
+    }
+
+    const request = {
+      recipientWallet: $(`${review.prefix}Recipient`).value.trim(),
+      tokenMintAddress: $(`${review.prefix}Mint`).value.trim(),
+      amount: $(`${review.prefix}Amount`).value.trim(),
+    };
+    const controller = new AbortController();
+    review.controller = controller;
+    const current = () => review.controller === controller && walletIsCurrent()
+      && (source !== "tin" || identity === ownerTinIdentity);
+    const button = $(review.button);
+    button.disabled = true;
+    status.textContent = "Checking payout details…";
+    try {
+      const sdk = window.TsnTinCreationSdk;
+      if (source === "tin" && !sdk?.reviewTinExitV1) throw new Error("Rebuild the XP browser SDK to review a TIN exit.");
+      const requestReview = (body) => api("/api/tsn/sdk/review-public-payout", {
+        method: "POST",
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      const result = source === "tin"
+        ? await sdk.reviewTinExitV1({ ...request, client: { review: requestReview } })
+        : await requestReview({ source, ...request });
+      if (!current()) return;
+      if (result?.source !== source || result.payoutAvailable !== false
+        || result.amount !== request.amount || result.tokenMintAddress !== request.tokenMintAddress
+        || result.recipientWallet !== request.recipientWallet
+        || typeof result.amountBaseUnits !== "string" || !/^[1-9]\d*$/.test(result.amountBaseUnits)
+        || typeof result.destinationTokenAccount !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(result.destinationTokenAccount)
+        || !Number.isInteger(result.decimals) || result.decimals < 0 || result.decimals > 18) {
+        throw new Error("The payout review did not match the requested details.");
+      }
+      status.textContent = [
+        `Source · ${review.sourceLabel}`,
+        `Amount · ${result.amount} (${result.amountBaseUnits} base units, ${result.decimals} decimals)`,
+        `Token mint · ${result.tokenMintAddress}`,
+        `Recipient wallet · ${result.recipientWallet}`,
+        `Destination token account · ${result.destinationTokenAccount}`,
+        review.unavailable,
+      ].join("\n");
+    } catch (error) {
+      if (current()) status.textContent = error instanceof Error ? error.message : "Could not review the payout.";
+    } finally {
+      if (current()) {
+        review.controller = null;
+        button.disabled = false;
+      } else if (review.controller === controller) {
+        resetPublicPayoutReview(review);
+      }
+    }
+  }
+
   async function buildWalletTransfer() {
     try {
       requireWallet();
@@ -1013,6 +1108,14 @@
   $("approveTinFunding").onclick = approveTinFunding;
   $("cancelTinFunding").onclick = cancelTinFundingApproval;
   $("buildWalletTransfer").onclick = buildWalletTransfer;
+  for (const [source, review] of Object.entries(publicPayoutReviews)) {
+    const form = $(`${review.prefix}Form`);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void reviewPublicPayout(source);
+    });
+    form.addEventListener("input", () => resetPublicPayoutReview(review));
+  }
   configureCurrentTinPath();
   document.querySelectorAll('.tab-panel:not(#panel-status)').forEach((panel) => {
     if (panel.querySelector('.modal-close')) return;

@@ -45,10 +45,10 @@ Receiver acceptance, Node verification, Cranker submission, reserve-funding conf
 
 ## Canonical source pointers
 
-- TIP Registrar: `tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/`
+- TIP Registrar: `tsn-protocol/programs/tip/src/`
 - GPRU program and circuit: `tsn-protocol/programs/gpru/src/` and `tsn-protocol/programs/gpru/circuits/hidden_head_v1/`
 - TSNP authorization CPI: `tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_credit_authorization_v2.rs`
-- TCAP atomic credit instruction: `tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs`
+- TCAP atomic credit instruction: `tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs`
 - Prover/key lifecycle: `./GROTH16-PROVER-AND-KEY-ARTIFACTS.md`
 
 Use these contracts over historical design notes. Historical experiments and smoke-test runbooks are labeled as such and are not normative for the current proof ABI.

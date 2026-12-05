@@ -69,7 +69,7 @@ Program ID: TinseNnU588NkmRZBe4ADJbxqrqQma92678UFP6VuwT
 ```
 
 After the repository reorganization, the Anchor workspace is located at
-`tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program`.
+`tsn-protocol/programs/tip/tin-registrar/program`.
 The old repository-root path `/transfer-identity-protocol/tin-registrar/program`
 must not be used.
 

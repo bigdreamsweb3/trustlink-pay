@@ -1,0 +1,40 @@
+{
+  "nativeWitnessDir": "../build/native-witness/credit-debit-epoch-exit-20261205T121453Z",
+  "rapidsnark": {
+    "executable": "../build/rapidsnark/v0.0.8-portable-20261205T150103Z/bin/prover",
+    "sha256": "a47eee4bfdee6471e2f606c63b5b83bb01c7b23ca164efe506e0976e48acb2e8",
+    "revision": "2921b0eb33369f4d329a6902e97959246b802e6c"
+  },
+  "workflows": {
+    "credit": {
+      "witnessManifestSha256": "f5c0b84417217ab55226bc78f3380aee85e542ac59230a11e9c7780f800ce5c8",
+      "keys": {
+        "provingKey": "../../../../protocol-test-runs/private-credit-20261107/credit/dev/hidden_head_dev_only.zkey",
+        "verificationKey": "../../../../protocol-test-runs/private-credit-20261107/credit/dev/verification_key.json",
+        "metadata": "../../../../protocol-test-runs/private-credit-20261107/credit/dev/dev-setup.json",
+        "metadataSha256": "028dc2b78eecbebecc15c3be52e4e54adcab8009a05502622653ff0b8f26dd1a"
+      }
+    },
+    "debit": {
+      "witnessManifestSha256": "25b4b504777085ebe624d11c62c7fd0c13a831a1cd38a893b6e58d9db3437a82",
+      "keys": {
+        "provingKey": "../../../programs/gpru/circuits/hidden_head_tin_debit_v1/build/native-tin-debit/dev/tin_debit_dev_only.zkey",
+        "verificationKey": "../../../programs/gpru/circuits/hidden_head_tin_debit_v1/build/native-tin-debit/dev/verification_key.json",
+        "metadata": "../../../programs/gpru/circuits/hidden_head_tin_debit_v1/build/native-tin-debit/dev/metadata.json",
+        "metadataSha256": "6c877b506a167bac185cdce011501b23def6cf2a4dea5136e4ff0859dc607316"
+      }
+    },
+    "epoch": {
+      "witnessManifestSha256": "42dcd5e9390b38b215d1540ffd9522a5ecb3d013a8e44b7311b11698d900bc5c",
+      "keys": {
+        "provingKey": "../../../../protocol-test-runs/private-credit-20261107/epoch/dev/tcap_epoch_dev_only.zkey",
+        "verificationKey": "../../../../protocol-test-runs/private-credit-20261107/epoch/dev/verification_key.json",
+        "metadata": "../../../../protocol-test-runs/private-credit-20261107/epoch/dev/dev-setup.json",
+        "metadataSha256": "e4b6a961f6bd118dbdc85216a16a757624825785b08469799520d427f1c9acfa"
+      }
+    },
+    "exit": {
+      "witnessManifestSha256": "43a4a50e4992027a166016743ea7a4d89829207eb0a85de88728626e55ef5a54"
+    }
+  }
+}

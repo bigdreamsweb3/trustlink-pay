@@ -655,7 +655,7 @@
       "meaning": "TCAP event emitted after successful proof and atomic root/liability mutation.",
       "formedBy": "event discriminator + previous/current root + LE64(sequence) + LE32(tokenId) + transition digest. Digest is SHA256(TCAP_GPRU_MEMO_CREDIT_V1\\0 || oldRoot || newRoot || authDigest || nullifier || LE32(tokenId) || LE64(amount) || memoField).",
       "nextCredit": "Name/discriminator/asset can repeat; roots/sequence/digest follow state progression.",
-      "source": "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
+      "source": "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
     },
     {
       "group": "TCAP event",
@@ -664,7 +664,7 @@
       "meaning": "TCAP event emitted after successful proof and atomic root/liability mutation.",
       "formedBy": "event discriminator + previous/current root + LE64(sequence) + LE32(tokenId) + transition digest. Digest is SHA256(TCAP_GPRU_MEMO_CREDIT_V1\\0 || oldRoot || newRoot || authDigest || nullifier || LE32(tokenId) || LE64(amount) || memoField).",
       "nextCredit": "Name/discriminator/asset can repeat; roots/sequence/digest follow state progression.",
-      "source": "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
+      "source": "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
     },
     {
       "group": "TCAP event",
@@ -673,7 +673,7 @@
       "meaning": "TCAP event emitted after successful proof and atomic root/liability mutation.",
       "formedBy": "event discriminator + previous/current root + LE64(sequence) + LE32(tokenId) + transition digest. Digest is SHA256(TCAP_GPRU_MEMO_CREDIT_V1\\0 || oldRoot || newRoot || authDigest || nullifier || LE32(tokenId) || LE64(amount) || memoField).",
       "nextCredit": "Name/discriminator/asset can repeat; roots/sequence/digest follow state progression.",
-      "source": "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
+      "source": "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
     },
     {
       "group": "TCAP event",
@@ -682,7 +682,7 @@
       "meaning": "TCAP event emitted after successful proof and atomic root/liability mutation.",
       "formedBy": "event discriminator + previous/current root + LE64(sequence) + LE32(tokenId) + transition digest. Digest is SHA256(TCAP_GPRU_MEMO_CREDIT_V1\\0 || oldRoot || newRoot || authDigest || nullifier || LE32(tokenId) || LE64(amount) || memoField).",
       "nextCredit": "Name/discriminator/asset can repeat; roots/sequence/digest follow state progression.",
-      "source": "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
+      "source": "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
     },
     {
       "group": "TCAP event",
@@ -691,7 +691,7 @@
       "meaning": "TCAP event emitted after successful proof and atomic root/liability mutation.",
       "formedBy": "event discriminator + previous/current root + LE64(sequence) + LE32(tokenId) + transition digest. Digest is SHA256(TCAP_GPRU_MEMO_CREDIT_V1\\0 || oldRoot || newRoot || authDigest || nullifier || LE32(tokenId) || LE64(amount) || memoField).",
       "nextCredit": "Name/discriminator/asset can repeat; roots/sequence/digest follow state progression.",
-      "source": "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
+      "source": "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
     },
     {
       "group": "TCAP event",
@@ -700,7 +700,7 @@
       "meaning": "TCAP event emitted after successful proof and atomic root/liability mutation.",
       "formedBy": "event discriminator + previous/current root + LE64(sequence) + LE32(tokenId) + transition digest. Digest is SHA256(TCAP_GPRU_MEMO_CREDIT_V1\\0 || oldRoot || newRoot || authDigest || nullifier || LE32(tokenId) || LE64(amount) || memoField).",
       "nextCredit": "Name/discriminator/asset can repeat; roots/sequence/digest follow state progression.",
-      "source": "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
+      "source": "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
     },
     {
       "group": "TCAP event",
@@ -709,7 +709,7 @@
       "meaning": "TCAP event emitted after successful proof and atomic root/liability mutation.",
       "formedBy": "event discriminator + previous/current root + LE64(sequence) + LE32(tokenId) + transition digest. Digest is SHA256(TCAP_GPRU_MEMO_CREDIT_V1\\0 || oldRoot || newRoot || authDigest || nullifier || LE32(tokenId) || LE64(amount) || memoField).",
       "nextCredit": "Name/discriminator/asset can repeat; roots/sequence/digest follow state progression.",
-      "source": "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
+      "source": "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
     },
     {
       "group": "TCAP event",
@@ -718,7 +718,7 @@
       "meaning": "TCAP event emitted after successful proof and atomic root/liability mutation.",
       "formedBy": "event discriminator + previous/current root + LE64(sequence) + LE32(tokenId) + transition digest. Digest is SHA256(TCAP_GPRU_MEMO_CREDIT_V1\\0 || oldRoot || newRoot || authDigest || nullifier || LE32(tokenId) || LE64(amount) || memoField).",
       "nextCredit": "Name/discriminator/asset can repeat; roots/sequence/digest follow state progression.",
-      "source": "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
+      "source": "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs"
     },
     {
       "group": "Metadata",
@@ -872,7 +872,7 @@
     "scripts/inspect-native-credit.py",
     "scripts/inspect-native-credit.py / V1 builder",
     "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom",
-    "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+    "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
     "tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_credit_authorization_v2.rs",
     "tsn-protocol/services/tsn-node/dbrix_transaction_record.py",
     "tsn-protocol/services/tsn-node/server.py / tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom",

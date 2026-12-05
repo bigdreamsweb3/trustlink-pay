@@ -2,10 +2,17 @@ from pathlib import Path
 import copy
 from hidden_head_witness import hex_field
 import os
+from unittest.mock import patch
 
 async def run(points, prove_epoch, rpc, self, witness, /):
     proof = await prove_epoch(witness, rpc)
-    self.assertEqual(proof, await prove_epoch(witness, rpc, existing_proof=proof))
+    with patch.dict(os.environ, {
+        "GPRU_EPOCH_CIRCUIT_BUILD_DIR": "",
+        "GPRU_EPOCH_CIRCUIT_WASM_PATH": "",
+        "GPRU_EPOCH_PROVING_KEY_PATH": "",
+        "TSN_PROVER_WASM_PAGES": "invalid",
+    }):
+        self.assertEqual(proof, await prove_epoch(witness, rpc, existing_proof=proof))
     if os.environ.get('TSN_GPRU_EPOCH_PROOF_FIXTURE'):
         encoded = points + b''.join((bytes.fromhex(v) for v in proof['publicInputs'])) + b''.join((bytes.fromhex(proof[k]) for k in ('proofA', 'proofB', 'proofC')))
         self.assertEqual(len(encoded), 1248)

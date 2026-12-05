@@ -93,9 +93,9 @@ Relevant contracts:
   is consumed by GPRU and TCAP hidden-head verification; it is not disposable
   bookkeeping.
 
-Source: [TIP program](../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/),
-[TIP state and layouts](../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs),
-[TIP instruction ABI](../tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/instruction_auto.rs),
+Source: [TIP program](../tsn-protocol/programs/tip/src/),
+[TIP state and layouts](../tsn-protocol/programs/tip/src/state.rs),
+[TIP instruction ABI](../tsn-protocol/programs/tip/src/instruction_auto.rs),
 [TIN SDK](../tsn-protocol/sdks/tsn-sdk/src/tins.ts),
 [Receiver work contract](../tsn-protocol/services/tsn-receiver/lib/work-contract.ts),
 [Node verification](../tsn-protocol/services/tsn-node/server.py),
@@ -132,7 +132,7 @@ Source: [Receiver work store](../tsn-protocol/services/tsn-receiver/lib/store.ts
 [Receiver work API](../tsn-protocol/services/tsn-receiver/app/api/cranker/work/route.ts),
 [Node settlement gate](../tsn-protocol/services/tsn-node/server.py),
 [TSN hidden-head authorization](../tsn-protocol/programs/tsn/protocol/programs/trustlink-escrow/src/tsn/instructions/register_tcap_credit_authorization_v2.rs),
-[TCAP hidden-head credit](../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs),
+[TCAP hidden-head credit](../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs),
 [GPRU hidden-head verifier](../tsn-protocol/programs/gpru/src/hidden_head.rs),
 [circuit status and ABI](../tsn-protocol/programs/gpru/circuits/hidden_head_v1/README.md).
 
@@ -168,13 +168,13 @@ removal:
   liability/root initialization, and versioned migrations are administrative
   protocol functions, not redundant product UI.
 
-Source: [TCAP instruction surface](../tsn-protocol/programs/tcap-protocol/programs/tcap/src/lib.rs),
-[TCAP accounts](../tsn-protocol/programs/tcap-protocol/programs/tcap/src/state.rs),
-[funding-commitment deposit](../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs),
-[TCAP funding helpers](../tsn-protocol/programs/tcap-protocol/programs/tcap/src/funding.rs),
-[one-time transfer credit](../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs),
-[GPRU TIP debit gate](../tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs),
-[TCAP SDK/scripts/tests](../tsn-protocol/programs/tcap-protocol/).
+Source: [TCAP instruction surface](../tsn-protocol/programs/tcap/programs/tcap/src/lib.rs),
+[TCAP accounts](../tsn-protocol/programs/tcap/programs/tcap/src/state.rs),
+[funding-commitment deposit](../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_with_funding_commitment_v2.rs),
+[TCAP funding helpers](../tsn-protocol/programs/tcap/programs/tcap/src/funding.rs),
+[one-time transfer credit](../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_one_time_tip_transfer.rs),
+[GPRU TIP debit gate](../tsn-protocol/programs/tcap/programs/tcap/src/instructions/debit_tcap_gpru_tip_v2.rs),
+[TCAP SDK/scripts/tests](../tsn-protocol/programs/tcap/).
 
 ### D. TSN epoch vault, private payout, and cross-network work
 
@@ -210,22 +210,22 @@ Source: [GPRU program ABI](../tsn-protocol/programs/gpru/src/lib.rs),
 
 ## Runtime and package map
 
-| Area | Responsibility | Cleanup notes |
-|---|---|---|
-| `programs/transfer-identity-protocol/tin-registrar/` | TIP program, Rust instruction builders/processors, route root, identity accounts | Program ID, seeds, tags, account layouts and migration/state compatibility are protocol surface. |
-| `programs/tsn/protocol/` | TSN Anchor program and deployment/test harness | Keep Mother, Cranker, vault, epoch, private payout/refund and TCAP CPI capabilities distinct. |
-| `programs/tcap-protocol/programs/tcap/` | Governed asset/reserve/funding/settlement program | Preserve commitment deposit and transfer liability semantics; migrations need chain-state review. |
-| `programs/tcap-protocol/programs/stable_tcap_faucet/` | Test/dev token faucet | Likely environment-specific, but confirm deployment/test dependencies before excluding. |
-| `programs/gpru/` | On-chain proof/key program, Circom circuit, setup/prover scripts | Circuit/key artifacts are generated outputs and must remain out of Git; source ABI is not proof of readiness. |
-| `sdks/tsn-sdk/` | TIN, identity encryption, payment auth, TCAP deposit, GPRU, devices, receipts, sessions, threshold and exit helpers | Public exports are API contracts; inspect downstream frontend/tests before removal. |
-| `sdks/tsn-cranker-sdk/` | Cranker operator instructions/PDA and setup helpers | Separate from daemon implementation; check consumers before merging or dropping. |
-| `services/tsn-receiver/` | Firestore-backed ingress, verification projection, leases, authenticated APIs, receipts, wake notifications | Existing Firestore records and compatibility projections may require one-time migration rather than deletion. |
-| `services/tsn-node/` | Python verifier/worker, authorization boundaries, chain reads, threshold and route services | Runtime owns no user keys; Mother authority and Node decision-signing keys are different secrets. |
-| `services/tsn-cranker-op-daemon/` | Receiver-driven operator, submits verified funding/TIN work, settlement when enabled | Operator key/config is user-managed; do not clean local state or rotate keys as repo cleanup. |
-| `services/tsn-crosschain/` | Cross-network adapters and transaction submission | Distinct network capability; verify deployments and supported networks before excluding. |
-| `services/tsn-rpc-gateway/` | Shared Solana JSON-RPC/WebSocket proxy and upstream failover | Deployment credentials belong in service configuration, not checked-in source. |
-| `services/tsn-mempool-ui/` | Mempool/operator-facing UI | Classify as product surface or demo only after finding package and deployment callers. |
-| `tsn-docs/`, `docs/`, package scripts | Public docs, runbooks, tests, deploy/admin scripts | Some prose is stale; update docs and scripts in the same change as any approved removal. |
+| Area                                                  | Responsibility                                                                                                      | Cleanup notes                                                                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `programs/transfer-identity-protocol/tin-registrar/`  | TIP program, Rust instruction builders/processors, route root, identity accounts                                    | Program ID, seeds, tags, account layouts and migration/state compatibility are protocol surface.              |
+| `programs/tsn/protocol/`                              | TSN Anchor program and deployment/test harness                                                                      | Keep Mother, Cranker, vault, epoch, private payout/refund and TCAP CPI capabilities distinct.                 |
+| `programs/tcap-protocol/programs/tcap/`               | Governed asset/reserve/funding/settlement program                                                                   | Preserve commitment deposit and transfer liability semantics; migrations need chain-state review.             |
+| `programs/tcap-protocol/programs/stable_tcap_faucet/` | Test/dev token faucet                                                                                               | Likely environment-specific, but confirm deployment/test dependencies before excluding.                       |
+| `programs/gpru/`                                      | On-chain proof/key program, Circom circuit, setup/prover scripts                                                    | Circuit/key artifacts are generated outputs and must remain out of Git; source ABI is not proof of readiness. |
+| `sdks/tsn-sdk/`                                       | TIN, identity encryption, payment auth, TCAP deposit, GPRU, devices, receipts, sessions, threshold and exit helpers | Public exports are API contracts; inspect downstream frontend/tests before removal.                           |
+| `sdks/tsn-cranker-sdk/`                               | Cranker operator instructions/PDA and setup helpers                                                                 | Separate from daemon implementation; check consumers before merging or dropping.                              |
+| `services/tsn-receiver/`                              | Firestore-backed ingress, verification projection, leases, authenticated APIs, receipts, wake notifications         | Existing Firestore records and compatibility projections may require one-time migration rather than deletion. |
+| `services/tsn-node/`                                  | Python verifier/worker, authorization boundaries, chain reads, threshold and route services                         | Runtime owns no user keys; Mother authority and Node decision-signing keys are different secrets.             |
+| `services/tsn-cranker-op-daemon/`                     | Receiver-driven operator, submits verified funding/TIN work, settlement when enabled                                | Operator key/config is user-managed; do not clean local state or rotate keys as repo cleanup.                 |
+| `services/tsn-crosschain/`                            | Cross-network adapters and transaction submission                                                                   | Distinct network capability; verify deployments and supported networks before excluding.                      |
+| `services/tsn-rpc-gateway/`                           | Shared Solana JSON-RPC/WebSocket proxy and upstream failover                                                        | Deployment credentials belong in service configuration, not checked-in source.                                |
+| `services/tsn-mempool-ui/`                            | Mempool/operator-facing UI                                                                                          | Classify as product surface or demo only after finding package and deployment callers.                        |
+| `tsn-docs/`, `docs/`, package scripts                 | Public docs, runbooks, tests, deploy/admin scripts                                                                  | Some prose is stale; update docs and scripts in the same change as any approved removal.                      |
 
 Receiver work is versioned and stateful:
 `RECEIVED -> NODE_VERIFYING -> VERIFIED/REJECTED -> CRANKER_LEASED ->
@@ -294,9 +294,9 @@ state/deployment obligations, and the exact behavior intentionally retired.
 
 ## Useful verification entry points
 
-- TIP package tests/build: `tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/`
-- TCAP tests and SDK: `tsn-protocol/programs/tcap-protocol/tests/` and
-  `tsn-protocol/programs/tcap-protocol/tcap-sdk/`
+- TIP package tests/build: `tsn-protocol/programs/tip/`
+- TCAP tests and SDK: `tsn-protocol/programs/tcap/tests/` and
+  `tsn-protocol/programs/tcap/tcap-sdk/`
 - TSNP program tests: `tsn-protocol/programs/tsn/protocol/tests/`
 - SDK tests: `tsn-protocol/sdks/tsn-sdk/tests/`
 - Receiver tests: `tsn-protocol/services/tsn-receiver/tests/`

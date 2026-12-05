@@ -26,9 +26,7 @@
       "@trustlink/tsn-cranker-sdk": [
         "../tsn-protocol/sdks/tsn-cranker-sdk/src"
       ],
-      "@trustlink/tip-sdk": [
-        "../tsn-protocol/programs/transfer-identity-protocol/tip-sdk/src"
-      ],
+      "@trustlink/tip-sdk": ["../tsn-protocol/programs/tip/tip-sdk/src"],
       "@coral-xyz/anchor": ["./node_modules/@coral-xyz/anchor"],
       "@solana/spl-token": ["./node_modules/@solana/spl-token"],
       "@solana/web3.js": ["./node_modules/@solana/web3.js"]
@@ -36,7 +34,7 @@
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": [
-    "../tsn-protocol/programs/transfer-identity-protocol/tip-sdk",
+    "../tsn-protocol/programs/tip/tip-sdk",
     "../tsn-protocol/sdks/tsn-cranker-sdk",
     "../tsn-protocol/sdks/tsn-sdk",
     ".next",

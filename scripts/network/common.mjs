@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
-import { decodeAssetEntry, deriveAssetAddresses, inspectAsset } from "../../tsn-protocol/programs/tcap-protocol/scripts/tcap-asset-admin.mjs";
+import { decodeAssetEntry, deriveAssetAddresses, inspectAsset } from "../../tsn-protocol/programs/tcap/scripts/tcap-asset-admin.mjs";
 
 export const TCAP = new PublicKey("tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF");
 export const TSN = new PublicKey("TSN31jddtsmUg4D5aEdhY31nwB1e53VJJg9X8NoRP8V");
@@ -24,7 +24,7 @@ function loadDefaults(file) {
 }
 loadDefaults(DEFAULTS);
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const anchorConfigPath = path.join(repositoryRoot, "tsn-protocol/programs/tcap-protocol/Anchor.toml");
+const anchorConfigPath = path.join(repositoryRoot, "tsn-protocol/programs/tcap/Anchor.toml");
 const anchorConfig = fs.existsSync(anchorConfigPath) ? fs.readFileSync(anchorConfigPath, "utf8") : "";
 const configuredAnchorRpc = anchorConfig.match(/^cluster\s*=\s*"([^"]+)"/m)?.[1];
 export const DEVNET_RPC = configuredAnchorRpc ?? process.env.TCAP_RPC_URL ?? process.env.ANCHOR_PROVIDER_URL ?? process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";

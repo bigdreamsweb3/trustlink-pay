@@ -35,7 +35,7 @@ From the repository root in PowerShell, install the local package dependencies i
 
 ```powershell
 npm ci --ignore-scripts
-npm --prefix tsn-protocol/programs/tcap-protocol/tcap-sdk ci --ignore-scripts
+npm --prefix tsn-protocol/programs/tcap/tcap-sdk ci --ignore-scripts
 npm --prefix tsn-protocol/sdks/tsn-sdk ci --ignore-scripts
 npm run tsn:sdk:build
 npm --prefix tsn-protocol/sdks/tsn-cranker-sdk ci --ignore-scripts
@@ -160,6 +160,26 @@ cargo build --locked --release `
 
 This produces `release/tsn_gpru_proof_contract.dll`. Linux Python requires `libtsn_gpru_proof_contract.so`; macOS requires the `.dylib`. The SBF deployment `.so` is a different build target. The funded-leaf calculation needs Poseidon arity four, and the current adapter supports arities one through five. Anchor host-build warnings are distinct from a failed compilation; require the final release result and a native smoke test.
 
+### Native C++ witness calculators
+
+From the repository root in Ubuntu WSL or Linux, use Circom 2.1.9, the lockfile-pinned circomlib installation, a C++ compiler, GNU Make, NASM, GNU `patch`, `readelf` and the GMP and nlohmann JSON development headers. The script accepts a Circom binary from `PATH` or the path in `GPRU_CIRCOM`. Set `GPRU_CIRCOM_SHA256` to enforce a reviewed binary hash. [Native witness builder](../tsn-protocol/services/tsn-gpru-prover/tools/build-native-witness.sh)
+
+```bash
+bash tsn-protocol/services/tsn-gpru-prover/tools/build-native-witness.sh
+```
+
+The builder writes to `tsn-protocol/services/tsn-gpru-prover/build/native-witness/`. A full build directory is named `credit-debit-epoch-exit-<UTC timestamp>`. A single-calculator build uses `credit`, `debit`, `epoch` or `exit` as its prefix. Pass `hidden_head_v1`, `hidden_head_tin_debit_v1`, `tcap_epoch_v1` or `hidden_head_tin_exit_v1` to select a circuit, or omit the selector to build all four into their own subdirectories. Use a build with a `COMPLETE` marker and keep each `main_c_cpp/main_c` with its sibling `main_c.dat`. Rebuilds preserve previous output directories.
+
+The builder compares the generated R1CS files byte for byte with the retained artifacts. For debit, it applies the repository's Circom 2.1.9 loader patch to generated C++ so each I/O definition table uses its serialized entry count. It links each calculator with `-z noexecstack` and checks for a non-executable ELF `GNU_STACK`. The run records tool versions and hashes in `BUILD-INFO.txt` and installed circuit dependency hashes in `CIRCOMLIB.sha256`. Each circuit directory records source and baseline hashes in `INPUTS.sha256` and output hashes in `SHA256SUMS`. Run `sha256sum -c SHA256SUMS` from a circuit output directory to check its artifacts. To check reproducibility, repeat the build using the same pinned Linux toolchain, headers and libraries, then compare each circuit's `SHA256SUMS` across runs.
+
+The x86-64 calculators require BMI2 and ADX at runtime. Check the target CPU before running them, even when compilation succeeds. QEMU user-mode emulation can exercise synthetic correctness on an older CPU. Measure performance on compatible native hardware. Proof generation, service integration and live exit activation have separate verification requirements.
+
+### Standalone GPRU Prover Service development
+
+From the repository root in Linux or Ubuntu WSL, build the pinned standalone Rapidsnark executable with `bash tsn-protocol/services/tsn-gpru-prover/tools/build-rapidsnark.sh`. The builder verifies the source archives, builds the portable x86-64 profile and records the corresponding source, build tools and executable hashes in a new `build/rapidsnark/` directory. The executable and the four Circom calculators have separate CPU requirements. Use the complete build directories and pin the exact executable and circuit/key metadata in the Rust service registry. The checkout includes a retained development configuration and an authenticated loopback fixture interface. [Service configuration and tests](../tsn-protocol/services/tsn-gpru-prover/README.md) · [Rapidsnark notices](../tsn-protocol/services/tsn-gpru-prover/tools/rapidsnark-NOTICE.md)
+
+The fixture interface covers proof compatibility and the Rust epoch witness preparation adapter. It has no settlement cutover. The TSN Node continues its existing runtime workflow until dedicated preparation, integration and recovery checks pass. The service reports exit proof generation as unavailable until the matching exit keys and execution path exist.
+
 ## 7. Initialize the funding root and enroll the verifier
 
 First inspect the actual state:
@@ -222,7 +242,7 @@ Both checks should report an already-matching verifier with no transactions need
 
 ## 8. Persist Node artifact settings and witness state
 
-The credit prover for `hidden_head_v1` reads `GPRU_CIRCUIT_*` and the related `GPRU_` key and metadata settings. The separate `GPRU_EPOCH_` and `GPRU_TIN_DEBIT_` settings select the accounting and debit provers. Each circuit has its own proving key, verification key and metadata pin. The [current circuit inventory](../tsn-protocol/programs/gpru/README.md#active-circuits) identifies their inputs and adapters.
+The credit prover for `hidden_head_v1` reads `GPRU_CIRCUIT_*` and the related `GPRU_` key and metadata settings. The separate `GPRU_EPOCH_` and `GPRU_TIN_DEBIT_` settings select the accounting and debit provers. Each circuit has its own proving key, verification key and metadata pin. Keep all six settings per circuit on a Node that generates proofs. Rechecking a serialized proof uses the configured verification key, metadata path and metadata pin, together with the circuit source and the enabled on-chain verifier. The adapter reads R1CS, witness WASM and the proving key only during generation. The [current circuit inventory](../tsn-protocol/programs/gpru/README.md#active-circuits) identifies their inputs and adapters.
 
 Place the following in `tsn-protocol/services/tsn-node/.env`, using absolute paths for that machine. This example assumes the default artifact directory; a retained matching artifact set may use a different stable directory.
 
@@ -465,6 +485,25 @@ No cross-network settlement destination is enabled. Node discovery returns an em
 The root `test:real-integration` alias forwarded a nonexistent external-service test command and is removed without a replacement. The retained EVM package supports only `npm --prefix tsn-protocol/services/tsn-crosschain run build`, a non-emitting TypeScript check. Solidity research and local validators do not enable an adapter. Base, Arbitrum and Polygon remain planning targets; Ethereum L1 is outside the current integration scope.
 
 After adopting this source update, operators review and rebuild the SDK and existing Cranker package before their own authorized reload. Native Solana IDs, account/instruction layouts, signing, funding, private credit, epoch accounting and recovery procedures retain their existing contracts. This task performs no service reload, deployment, signing or chain operation. The [November 22 maintenance record](references/TSN-POSITIONING-20261122.md) and [Node verification](../tsn-protocol/services/tsn-node/docs/verification.md#external-route-retirement-november-22-2026) record offline results and artifact limitations.
+
+## TIN-to-public-wallet exit development
+
+The [exit architecture record](laboratory/architecture-map.md#tin-to-public-wallet-exit-development) explains the experimental v1 circuit and the reserve and service changes required for activation. The [Node approval contract](../tsn-protocol/services/tsn-node/settlement/exit/README.md) verifies the exact wallet review message and destination against a synthetic SDK fixture.
+
+With the existing pinned circuit tools, Python environment and Node native library installed, compile the exit circuit and check its synthetic witnesses from the workspace root in PowerShell:
+
+```powershell
+node tsn-protocol/programs/gpru/circuits/hidden_head_tin_exit_v1/tools/compile.mjs
+node tsn-protocol/programs/gpru/circuits/hidden_head_tin_exit_v1/tools/test.mjs
+```
+
+The build writes R1CS, WASM and source hashes under `hidden_head_tin_exit_v1/build/native-tin-exit`. The test checks the 21-input statement and synthetic balance, destination and replay cases. These checks cover circuit constraints. Key enrollment and execution are pending. [Exit verification record](references/TSN-OPERATOR-GUIDE-20261105.md#tin-exit-proof-and-approval-november-28-2026)
+
+The programs implement the native atomic payout under `tin_exit_v1`. For an established asset, governance and Mother must first reconcile the native backing and the outstanding retained withdrawal permits. `initialize_tin_exit_backing_v1` binds their approved totals to the exact reserve account hash, current shared root and sequence, funding root and leaf count, and accounting epoch. The program rejects a stale or insolvent snapshot. The governance policy must enable public exit on the asset, and the destination associated token account must exist when TCAP executes the payout. Live exit requires matching proving and verification keys, an authenticated executor and recovery from finalized owner history.
+
+In XP, choose **TIN exit** after opening the connected owner's TIN, or **Wallet-to-wallet** with a connected wallet. Enter the recipient wallet, token mint, and amount, then select **Review payout** or **Review payment**. XP displays the exact base-unit amount and recipient's associated token account. Both paths are review-only. Restart XP using its existing command to load the matching review handler and browser bundle.
+
+XP calls `reviewTinExitV1` through its browser SDK. The method verifies the returned amount and independently derives the destination using the reviewed mint and token program. The separate `sendTinExitV1` method needs an authenticated native executor and a local owner opening loader. It checks readiness and the prepared payout terms before requesting approval. Preserve the same work ID and private retry state if submission has an uncertain outcome. [TIN exit SDK reference](../tsn-protocol/tsn-docs/api-reference/sdk/modules/tin-exit.mdx)
 
 ## TIN-Debit implementation and local verification
 

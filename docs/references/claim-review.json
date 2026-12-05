@@ -20,7 +20,7 @@
       "status": "CURRENT",
       "reason": "Native call/asset custody descriptions match inspected handlers.",
       "evidence": [
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ]
     },
@@ -53,8 +53,8 @@
       "status": "EXPERIMENTAL",
       "reason": "Private credit appends root/transcript with no liability reclassification; a complete separate epoch proof authenticates aggregate conservation.",
       "evidence": [
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_epoch.rs"
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs"
       ]
     },
     {
@@ -74,9 +74,7 @@
       "contains": "`HiddenHeadWitnessStore.prepare_credit`",
       "status": "CURRENT",
       "reason": "Root-selected witness construction and candidate behavior are implemented.",
-      "evidence": [
-        "tsn-protocol/services/tsn-node/hidden_head_witness.py"
-      ]
+      "evidence": ["tsn-protocol/services/tsn-node/hidden_head_witness.py"]
     },
     {
       "id": "C-008",
@@ -95,9 +93,7 @@
       "contains": "`readyForNativeTransactions` covers Node, Receiver, and RPC reachability",
       "status": "CURRENT",
       "reason": "Readiness is reachability; account/proof installation is not probed.",
-      "evidence": [
-        "tsn-protocol/sdks/tsn-sdk/src/network-status.ts"
-      ]
+      "evidence": ["tsn-protocol/sdks/tsn-sdk/src/network-status.ts"]
     },
     {
       "id": "C-010",
@@ -200,9 +196,7 @@
       "contains": "both `TSN_RECEIVER_STORE=file`",
       "status": "CURRENT",
       "reason": "Local mode needs both explicit flags per Firebase module.",
-      "evidence": [
-        "tsn-protocol/services/tsn-receiver/lib/firebase.ts"
-      ]
+      "evidence": ["tsn-protocol/services/tsn-receiver/lib/firebase.ts"]
     },
     {
       "id": "C-020",
@@ -267,7 +261,7 @@
       "status": "VERIFIED",
       "reason": "Current state constants and captured registry header agree; older layout compatibility not inferred.",
       "evidence": [
-        "tsn-protocol/programs/transfer-identity-protocol/tin-registrar/program/src/state.rs",
+        "tsn-protocol/programs/tip/src/state.rs",
         "protocol-test-runs/cranker-transaction-map-20261102/evidence.json"
       ]
     },
@@ -376,7 +370,7 @@
         "docs/references/funded-note-public-link-20261105.json",
         "scripts/check-funded-note-public-link.mjs",
         "tsn-protocol/programs/gpru/circuits/hidden_head_v1/main.circom",
-        "tsn-protocol/programs/tcap-protocol/programs/tcap/src/private_funding.rs"
+        "tsn-protocol/programs/tcap/programs/tcap/src/private_funding.rs"
       ]
     },
     {
@@ -385,9 +379,7 @@
       "contains": "Its unblinded action and authorization commitments permitted amount-guessing checks",
       "status": "HISTORICAL",
       "reason": "November 5 disclosure finding retained for historical amount-public ABI.",
-      "evidence": [
-        "docs/references/funded-note-public-link-20261105.json"
-      ]
+      "evidence": ["docs/references/funded-note-public-link-20261105.json"]
     },
     {
       "id": "C-036",

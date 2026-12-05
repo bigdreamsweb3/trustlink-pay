@@ -143,7 +143,7 @@ test.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
 
 function run({ scenario = 'success', env: overrides = {}, configuredRpc = primary, automaticBuffer = false, operation = 'deploy', requested = 'tcap', wsl = false, useDefaultReadAttempts = false, importOnly = false } = {}) {
   const fixture = path.join(temporary, `run-${++runId}`);
-  const workspace = path.join(fixture, 'tsn-protocol/programs/tcap-protocol');
+  const workspace = path.join(fixture, 'tsn-protocol/programs/tcap');
   const artifactDirectory = path.join(workspace, 'target/deploy');
   fs.mkdirSync(artifactDirectory, { recursive: true });
   const wallet = path.join(fixture, "wallet owner's fixture.json");

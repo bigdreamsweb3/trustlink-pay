@@ -74,6 +74,10 @@
       "import": "./dist/tin-debit.js",
       "types": "./dist/tin-debit.d.ts"
     },
+    "./tin-exit": {
+      "import": "./dist/tin-exit.js",
+      "types": "./dist/tin-exit.d.ts"
+    },
     "./tcap-gpru-tin-debit": {
       "import": "./dist/tcap-gpru-tin-debit.js",
       "types": "./dist/tcap-gpru-tin-debit.d.ts"

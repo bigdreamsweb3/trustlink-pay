@@ -25,6 +25,6 @@ def setUp(self):
     evidence = {'verificationType': 'TSN_FUNDING_AUTHORIZATION_READY', 'authorizationPreflight': self.preflight, 'fundingReadiness': readiness, 'receiverLease': lease}
     with patch.object(server, '_node_verification_signing_key', return_value=self.key):
         attestation = server._sign_node_verification(work={**self.work, 'payloadCommitment': '22' * 32}, status='FUNDING_READY', evidence=evidence, verification_type=evidence['verificationType'])
-    self.work.update({'fundingPhase': 'SIGNED_DEPOSIT', 'authorizationPayloadCommitment': '22' * 32,
+    self.work.update({'fundingPhase': 'SIGNED_PERMIT', 'authorizationPayloadCommitment': '22' * 32,
                       'authorizationPreflight': self.preflight, 'fundingReadiness': readiness, 'fundingReadinessAttestation': attestation,
                       'fundingReadinessReceiverLease': lease, 'stateVersion': 4})

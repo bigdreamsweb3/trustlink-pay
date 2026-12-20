@@ -12,7 +12,8 @@ test("idle lanes share read-only polling and authenticate only periodic recovery
     claims += eligible.filter(Boolean).length;
   }
   assert.equal(claims, 10080);
-  assert.equal(reads, 43200);
+  // Both lanes can skip the shared hint when their scheduled recoveries align.
+  assert.equal(reads, 43200 - (24 * 60 - 1));
 });
 
 test("a changed hint wakes both lanes and a busy lane drains without additional hint reads", async () => {
@@ -30,6 +31,30 @@ test("a changed hint wakes both lanes and a busy lane drains without additional 
   assert.equal(reads, before);
   gate.receivedWork("FUNDING", false);
   assert.equal(await gate.shouldClaim("FUNDING"), false);
+});
+
+test("a scheduled funding recovery claim bypasses an in-flight wake read", async () => {
+  let now = 0, cursor = "first";
+  let finishWake!: (cursor: string) => void;
+  const pendingWake = new Promise<string>(resolve => { finishWake = resolve; });
+  const gate = createCrankerWakeGate({ clock: () => now, pollMs: 2000,
+    recoveryMs: lane => lane === "FUNDING" ? 10000 : 60000,
+    readCursor: async () => now === 10000 ? pendingWake : cursor });
+  assert.deepEqual(await Promise.all([gate.shouldClaim("FUNDING"), gate.shouldClaim("NATIVE")]), [true, true]);
+
+  now = 10000;
+  const native = gate.shouldClaim("NATIVE");
+  const funding = await Promise.race([
+    gate.shouldClaim("FUNDING"),
+    new Promise(resolve => setImmediate(() => resolve("waiting for wake"))),
+  ]);
+  cursor = "second";
+  finishWake(cursor);
+  assert.equal(await native, true);
+  assert.equal(funding, true);
+
+  now = 12000;
+  assert.equal(await gate.shouldClaim("FUNDING"), true);
 });
 
 test("failed hint reads retain periodic recovery, and failed claims retain normal retries", async () => {

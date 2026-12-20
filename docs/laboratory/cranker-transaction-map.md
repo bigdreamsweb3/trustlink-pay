@@ -11,7 +11,7 @@ Receiver persists work and controls versioned leases. Node verifies the request 
 ```mermaid
 flowchart TB
   subgraph S1["1 Â· Owner / application"]
-    A["Approve the request<br/>Funding: sign exact deposit wire<br/>TIN: sign creation intent"]
+    A["Approve the request<br/>Funding: sign the one-time permit<br/>TIN: sign creation intent"]
   end
   subgraph S2["2 Â· Receiver and Node"]
     R["Receiver persists RECEIVED work<br/>Node leases and verifies it"]
@@ -20,7 +20,7 @@ flowchart TB
   end
   subgraph S3["3 Â· Cranker dispatch"]
     C["Claim VERIFIED work<br/>Verify receipt context, signature<br/>and execution commitment"]
-    F["AUTHORIZED_FUNDING<br/>Unchanged owner-signed deposit"]
+    F["AUTHORIZED_FUNDING<br/>Cranker gets fresh blockhash and signs<br/>Receiver checkpoints the attempt"]
     I["TIN_OPERATION<br/>Direct creation or staged uploads + finalize"]
     H["SETTLEMENT / native credit<br/>Requires complete current-lease authorization<br/>and Mother co-signature"]
     C --> F
@@ -30,7 +30,7 @@ flowchart TB
     C --> Q
   end
   subgraph S4["4 Â· Chain execution"]
-    PF["TCAP deposit_private_funding_v1<br/>Reserve receives assets; funded leaf appends"]
+    PF["TCAP tcap_fund_with_permit_v1<br/>Reserve funding, funded leaf and one-time receipt"]
     PI["TIP creation<br/>Registry, recovery and shared route root"]
     PH["One native-credit transaction<br/>TSNP â†’ TCAP â†’ GPRU, followed by Memo<br/>Atomic root / blinded epoch transcript"]
   end
@@ -65,7 +65,7 @@ The settlement arrows describe the implemented submitter branches and their requ
 
 The source defines short payment entrypoints with the exact eight-byte Anchor selectors below. The program ID distinguishes the outer TSNP instruction from any TCAP instruction with the same name.
 
-- **TCAP Fund** calls TCAP `tcap_fund_v1` (`796d5df99b1c7fa4`) to move tokens into the reserve and record the funded note.
+- **TCAP Fund** uses `tcap_fund_with_permit_v1` (`68f0e15453108f6c`) after canonical Ed25519 approval. The retained direct wallet instruction is `tcap_fund_v1` (`796d5df99b1c7fa4`).
 - **TIN Credit** calls TSNP and TCAP `tin_credit_v1` (`fba5448a87409db1`). TCAP calls GPRU `verify_tin_credit_v1` (`d9e394a9fe369538`).
 - **TIN Debit** calls TSNP and TCAP `tin_debit_v1` (`cedb1fd730d98a24`).
 - **TCAP Exit** calls TSNP and TCAP `tcap_exit_v1` (`148b88901de9422d`) for payout. The prior permit-creation transaction calls `tcap_exit_prepare_v1` (`537046174d229889`). End-to-end payout remains unverified.
@@ -80,13 +80,13 @@ At finalized context slot 527247659, the TSNP and TCAP Anchor IDL accounts were 
 
 | Receiver work / branch  | Normal chain transactions                 | Transaction signer and fee payer                                                                       | Submission path                                             | Result evidence                                                   |
 | ----------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------- |
-| `AUTHORIZED_FUNDING`    | One owner-approved TCAP deposit           | Signers and payer already fixed in the wallet-signed wire; the current SDK sets the depositor as payer | Web3 legacy `sendRawTransaction`, byte-for-byte unchanged   | `TCAP_FUND_V1_CONFIRMED` and deposit signature                    |
+| `AUTHORIZED_FUNDING`    | One permitted TCAP reserve deposit        | Cranker signs and pays the fee and receipt rent. The owner signs the separate permit and any needed SPL allowance. | Checkpoint, then Web3 legacy `sendRawTransaction` | `TCAP_FUND_WITH_PERMIT_V1_CONFIRMED` or `TCAP_FUND_WITH_PERMIT_V1_RECONCILED`, with finalized deposit signature |
 | `TIN_OPERATION`, direct | One creation transaction                  | Cranker signs and pays; owner approval is an Ed25519 instruction                                       | Web3 legacy transaction, complete size at most 1,232 bytes  | `TIN_V1_REGISTRY_CREATED` and final signature                     |
 | `TIN_OPERATION`, staged | Initializer + bounded uploads + finalizer | Cranker signs and pays each transaction; owner approval is checked at finalization                     | Separate Web3 legacy transactions, each at most 1,232 bytes | Final signature, stage address and all staging signatures         |
 | `SETTLEMENT`, native    | One TSNP credit call followed by its Memo | Cranker is fee payer; Mother authority also signs the exact message                                    | Application-owned Kit V1 builder with HTTP confirmation     | `TCAP_GPRU_MEMO_CREDIT_V1_CONFIRMED`, signature and root sequence |
 | `TCAP_EPOCH_ACCOUNTING` | One complete epoch-accounting call        | Cranker pays; Mother co-signs exact authorized message                                                 | Native wire and HTTP confirmation                           | `TCAP_EPOCH_ACCOUNTING_V1_CONFIRMED` and signature                |
 
-The daemon does not pay the owner-signed funding transaction's network fee merely because it broadcasts that wire. TIN rent and Cranker network fees are distinct from asset amounts and protocol fee policy. Individual private credit leaves public liabilities unchanged; complete epoch accounting reclassifies the authenticated aggregate once.
+TIN rent and Cranker network fees are distinct from asset amounts and protocol fee policy. Individual private credit leaves public liabilities unchanged. Complete epoch accounting reclassifies the authenticated aggregate once.
 
 ## Common service gates and reporting
 
@@ -102,15 +102,9 @@ Source: [daemon](../../tsn-protocol/services/tsn-cranker-op-daemon/scripts/crank
 
 ## 1. Wallet reserve funding
 
-`processAuthorizedFunding()` accepts only verified `senderFundingMode=tcap_funded_note_v1` work containing the sender-signed wire. It decodes canonical base64, parses a legacy transaction, requires all transaction signatures to verify, and requires reserialization to match the original bytes. The wire contains the note commitment and canonical global funding-root account; Cranker receives no private opening. It never changes the payer, blockhash, instruction accounts or amount.
+`processAuthorizedFunding()` accepts the Node-attested `tcap_funded_note_v1` mode and exact `senderFundingDepositPermit`. Cranker verifies the detached wallet approval and checks for a finalized redemption. For an unredeemed valid permit, it fetches a fresh confirmed blockhash, signs the Ed25519 and TCAP instruction pair as payer, and records the signature, hash, lifetime, wire digest and permit digest before sending. [One-time deposit ABI](credit-abi.md#one-time-deposit-permit)
 
-The SDK funded-note builder sets depositor as payer. `tcap_fund_v1` supplies depositor, config, asset entry, reserve, source token account, vault, mint, Token Program and writable global funding root. TCAP validates policy/relationships and the actual token transfer, creates pending obligations and appends an exact asset/amount-bound leaf. Retained `deposit_reserve_asset_v1` is a distinct general-deposit capability; native funded-note credit requires the nine-account leaf-producing deposit.
-
-The daemon uses `sendRawTransaction(wire, {skipPreflight: false, preflightCommitment: "confirmed"})`, requires the returned signature to equal the existing transaction signature, then polls signature status until `confirmed` or `finalized` with no error. Success reports `TCAP_DEPOSIT_ASSET_V2_CONFIRMED`. Confirmed funding makes the linked settlement eligible for independent Node verification; it does not complete recipient credit.
-
-An `already processed` response triggers status reconciliation of the existing signature. A `Blockhash not found` response may send the **same wire** through `TSN_RPC_FALLBACK_URL`, or public Devnet when that variable is absent, provided it differs from the selected RPC. This handles an RPC visibility difference; it cannot revive an expired signature. Expiry requires a rebuilt transaction and fresh owner approval/signature through the normal application flow.
-
-Source: [deposit builder](../../tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts), [funding note](../../tsn-protocol/sdks/tsn-sdk/src/gpru/funding-note.ts), [funded deposit handler](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_private_funding_v1.rs), `processAuthorizedFunding()` in the daemon.
+The daemon sends with confirmed preflight and the blockhash issuing context after checking a twenty-block margin. `BlockhashNotFound` can retry the same signed wire through `TSN_RPC_FALLBACK_URL`. A successful report binds the actual finalized transaction and TCAP marker. If a different sponsor redeemed the permit, Cranker can identify the corresponding finalized legacy or v0 transaction through the receipt address. Node checks the funded leaf and receipt independently before preparing linked settlement. [Daemon](../../tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts) · [Cranker SDK](../../tsn-protocol/sdks/tsn-cranker-sdk/src/tcapDepositPermit.ts)
 
 ## 2. Direct TIN creation
 

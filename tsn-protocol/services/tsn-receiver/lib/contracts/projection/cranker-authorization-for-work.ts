@@ -38,16 +38,18 @@ export function crankerAuthorizationForWork(work: ReceiverWork, authorization: R
 /** Compare the authorized facts to the exact Node-verified public facts, including during recovery. */
 export function projectTinCreditAuthorization(work: ReceiverWork, authorization: Record<string, unknown>): Record<string, unknown> {
   const received = authorization.transition;
-  if (work.kind !== "SETTLEMENT" || !received || typeof received !== "object" || Array.isArray(received)) {
+  if (work.kind !== "AUTHORIZED_FUNDING" || !received || typeof received !== "object" || Array.isArray(received)) {
     throw new Error("SETTLEMENT_AUTHORIZATION_TRANSITION_REQUIRED");
   }
-  const expected = crankerExecutionPayload("SETTLEMENT", verifiedPayloadForWork(work) ?? {}).tcapCreditTransition as
-    { fundingRootAccount?: unknown; proof?: { publicInputs?: unknown } } | undefined;
-  const transition = crankerExecutionPayload("SETTLEMENT", { tcapCreditTransition: received }).tcapCreditTransition;
+  const expected = crankerExecutionPayload(work.kind, verifiedPayloadForWork(work) ?? {}).tcapCreditTransition as
+    { fundingRootAccount?: unknown; atomicDeposit?: unknown; proof?: { publicInputs?: unknown } } | undefined;
+  const transition = crankerExecutionPayload(work.kind, { tcapCreditTransition: received }).tcapCreditTransition;
   // The current V1 authorization name was also used by an earlier ABI.
   // Restrict the label to the current funded-note proof shape.
-  if (!expected?.fundingRootAccount || !Array.isArray(expected.proof?.publicInputs)
-      || expected.proof.publicInputs.length !== 13 || payloadCommitment(expected) !== payloadCommitment(transition)) {
+  if (!expected?.fundingRootAccount
+      || (expected.proof && (!Array.isArray(expected.proof.publicInputs) || expected.proof.publicInputs.length !== 13))
+      || (work.kind === "AUTHORIZED_FUNDING" && expected.atomicDeposit !== true)
+      || payloadCommitment(expected) !== payloadCommitment(transition)) {
     throw new Error("SETTLEMENT_AUTHORIZATION_TRANSITION_MISMATCH");
   }
   const allowed = new Set(["kind", "workStateVersion", "leaseId", "leaseVersion", "leaseExpiresAt", "expiresAtTs"]);

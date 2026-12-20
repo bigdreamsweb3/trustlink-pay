@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import {
-  Keypair,
+  type Signer,
   PublicKey,
   SYSVAR_RENT_PUBKEY,
   SystemProgram,
@@ -103,7 +103,7 @@ function encodeOptionU16(value?: number | null) {
 
 
 export async function tsnInitializeMotherEscrowOnChain(params: {
-  authority?: Keypair;
+  authority?: Signer;
   tinsProgramId: PublicKey;
   protocolSeed32: Buffer;
   epochSeconds: bigint;
@@ -164,7 +164,7 @@ export async function tsnInitializeMotherEscrowOnChain(params: {
 }
 
 export async function tsnMigrateMotherEscrowOnChain(params: {
-  authority?: Keypair;
+  authority?: Signer;
   tinsProgramId: PublicKey;
   protocolSeed32: Buffer;
   epochSeconds: bigint;
@@ -216,7 +216,7 @@ export async function tsnMigrateMotherEscrowOnChain(params: {
 
 
 
-export async function tsnRegisterCrankerOnChain(params: { operator?: Keypair; rpcUrl?: string; secretKey?: string | null }) {
+export async function tsnRegisterCrankerOnChain(params: { operator?: Signer; rpcUrl?: string; secretKey?: string | null }) {
   if (!params.operator && (params.secretKey === null || params.secretKey === undefined)) return { mode: "mock" as const, signature: null as string | null };
   const connection = getConnection(params.rpcUrl); const operator = params.operator ?? getEscrowAuthorityKeypair(params.secretKey); const motherEscrow = getTsnMotherEscrowPda();
   const cranker = getTsnCrankerPda({ motherEscrow, operator: operator.publicKey }); if (await connection.getAccountInfo(cranker, "confirmed")) return { mode: "devnet" as const, signature: null as string | null };
@@ -224,27 +224,27 @@ export async function tsnRegisterCrankerOnChain(params: { operator?: Keypair; rp
   const signature = await sendAndConfirmTransaction(connection, new Transaction().add(ix), [operator], { commitment: "confirmed" }); return { mode: "devnet" as const, signature };
 }
 
-export async function tsnSetCrankerFundingPolicyOnChain(params: { operator: Keypair; allowExternalFunding: boolean; rpcUrl?: string }) {
+export async function tsnSetCrankerFundingPolicyOnChain(params: { operator: Signer; allowExternalFunding: boolean; rpcUrl?: string }) {
   const connection = getConnection(params.rpcUrl); const motherEscrow = getTsnMotherEscrowPda(); const cranker = getTsnCrankerPda({ motherEscrow, operator: params.operator.publicKey });
   const ix = new TransactionInstruction({ programId: getVerifiedTsnProgramId(), keys: [{ pubkey: params.operator.publicKey, isSigner: true, isWritable: true }, { pubkey: motherEscrow, isSigner: false, isWritable: false }, { pubkey: cranker, isSigner: false, isWritable: true }], data: Buffer.concat([instructionDiscriminator("tsn_set_cranker_funding_policy"), Buffer.from([params.allowExternalFunding ? 1 : 0])]) });
   const signature = await sendAndConfirmTransaction(connection, new Transaction().add(ix), [params.operator], { commitment: "confirmed" }); return { mode: "devnet" as const, signature };
 }
 
-export async function tsnInitializeCrankerVaultOnChain(params: { payer?: Keypair; operator: PublicKey; tokenMint: PublicKey; rpcUrl?: string; secretKey?: string | null }) {
+export async function tsnInitializeCrankerVaultOnChain(params: { payer?: Signer; operator: PublicKey; tokenMint: PublicKey; rpcUrl?: string; secretKey?: string | null }) {
   if (!params.payer && (params.secretKey === null || params.secretKey === undefined)) return { mode: "mock" as const, signature: null as string | null };
   const connection = getConnection(params.rpcUrl); const payer = params.payer ?? getEscrowAuthorityKeypair(params.secretKey); const motherEscrow = getTsnMotherEscrowPda(); const cranker = getTsnCrankerPda({ motherEscrow, operator: params.operator }); const crankerVault = getTsnCrankerVaultPda({ cranker, tokenMint: params.tokenMint }); const vaultAuthority = getTsnCrankerVaultAuthorityPda({ crankerVault }); const vaultTokenAccount = getTsnCrankerVaultTokenPda({ crankerVault });
   const ix = new TransactionInstruction({ programId: getVerifiedTsnProgramId(), keys: [{ pubkey: payer.publicKey, isSigner: true, isWritable: true }, { pubkey: motherEscrow, isSigner: false, isWritable: false }, { pubkey: cranker, isSigner: false, isWritable: true }, { pubkey: params.tokenMint, isSigner: false, isWritable: false }, { pubkey: crankerVault, isSigner: false, isWritable: true }, { pubkey: vaultAuthority, isSigner: false, isWritable: false }, { pubkey: vaultTokenAccount, isSigner: false, isWritable: true }, { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false }, { pubkey: SystemProgram.programId, isSigner: false, isWritable: false }, { pubkey: SYSVAR_RENT_PUBKEY, isSigner: false, isWritable: false }], data: instructionDiscriminator("tsn_initialize_cranker_vault") });
   const signature = await sendAndConfirmTransaction(connection, new Transaction().add(ix), [payer], { commitment: "confirmed" }); return { mode: "devnet" as const, signature };
 }
 
-export async function tsnFundCrankerOnChain(params: { funder: Keypair; operator: PublicKey; tokenMint: PublicKey; funderTokenAccount: PublicKey; amountBaseUnits: bigint; rpcUrl?: string }) {
+export async function tsnFundCrankerOnChain(params: { funder: Signer; operator: PublicKey; tokenMint: PublicKey; funderTokenAccount: PublicKey; amountBaseUnits: bigint; rpcUrl?: string }) {
   const connection = getConnection(params.rpcUrl); const motherEscrow = getTsnMotherEscrowPda(); const cranker = getTsnCrankerPda({ motherEscrow, operator: params.operator }); const crankerVault = getTsnCrankerVaultPda({ cranker, tokenMint: params.tokenMint }); const vaultTokenAccount = getTsnCrankerVaultTokenPda({ crankerVault }); const liquidityPosition = getTsnLiquidityPositionPda({ crankerVault, funder: params.funder.publicKey });
   const ix = new TransactionInstruction({ programId: getVerifiedTsnProgramId(), keys: [{ pubkey: params.funder.publicKey, isSigner: true, isWritable: true }, { pubkey: motherEscrow, isSigner: false, isWritable: false }, { pubkey: cranker, isSigner: false, isWritable: false }, { pubkey: crankerVault, isSigner: false, isWritable: true }, { pubkey: params.funderTokenAccount, isSigner: false, isWritable: true }, { pubkey: vaultTokenAccount, isSigner: false, isWritable: true }, { pubkey: liquidityPosition, isSigner: false, isWritable: true }, { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false }, { pubkey: SystemProgram.programId, isSigner: false, isWritable: false }], data: Buffer.concat([instructionDiscriminator("tsn_fund_cranker"), encodeU64(params.amountBaseUnits)]) });
   const signature = await sendAndConfirmTransaction(connection, new Transaction().add(ix), [params.funder], { commitment: "confirmed" }); return { mode: "devnet" as const, signature };
 }
 
 export async function tsnWithdrawCrankerFundsOnChain(params: {
-  funder: Keypair;
+  funder: Signer;
   operator: PublicKey;
   tokenMint: PublicKey;
   funderTokenAccount: PublicKey;

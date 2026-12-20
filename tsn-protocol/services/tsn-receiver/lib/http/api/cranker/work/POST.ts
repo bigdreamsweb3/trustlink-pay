@@ -19,15 +19,11 @@ export async function POST(dependencies: Pick<Dependencies, "NATIVE_REVERIFY_REA
             supportedKinds?: Parameters<typeof leaseForCranker>[1];
         };
         let work = await dependencies.leaseForCranker(operator, body.supportedKinds);
-        if (work && ["SETTLEMENT", "TIN_DEBIT", "TCAP_EPOCH_ACCOUNTING"].includes(work.kind)) {
+        if (work && ["AUTHORIZED_FUNDING", "TIN_DEBIT", "TCAP_EPOCH_ACCOUNTING"].includes(work.kind)) {
             const { configured, response } = await dependencies.requestNodeAuthorization("/internal/settlement-authorizations/settlement", { workId: work.id, crankerPubkey: operator });
             if (!configured)
                 throw new Error("TSN Node authorization service is not configured");
             if (!response) {
-                const native = work.kind !== "SETTLEMENT"
-                    || work.verification?.verificationType === "TSN_TCAP_GPRU_HIDDEN_HEAD_V1";
-                if (!native)
-                    throw new Error("TSN Node authorization service is unavailable");
                 const requeued = await dependencies.retryLeasedSettlementFundingRoot({
                     id: work.id, expectedVersion: work.stateVersion, owner: operator,
                     reason: "TSN_NODE_SIGNING_SERVICE_UNAVAILABLE", requestedBy: "authenticated-node-authorization",

@@ -1,11 +1,9 @@
 import { runInWsl } from "./run-in-wsl.mjs";
-
-runInWsl();
+import { buildDevnetSbfV3, defaultDeployBuffer, devnetWslEnv, resolveDevnetDeployCli, resolveDevnetToolchain, runAnchorDeploy } from "./lib/devnet-sbf.mjs";
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { tmpdir } from "node:os";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
@@ -18,47 +16,39 @@ const plans = {
   tsn: {
     label: "TSN",
     workspace: "tsn-protocol/programs/tsn/protocol",
+    manifest: "programs/trustlink-escrow/Cargo.toml",
     anchor: "tsn-protocol/programs/tsn/protocol/Anchor.toml",
     program: "trustlink_escrow",
     programId: "TSN31jddtsmUg4D5aEdhY31nwB1e53VJJg9X8NoRP8V",
     artifact: "tsn-protocol/programs/tsn/protocol/target/deploy/trustlink_escrow.so",
-    artifactRelative: "target/deploy/trustlink_escrow.so",
     keypair: "target/deploy/trustlink_escrow-keypair.json",
   },
   tcap: {
     label: "TCap",
     workspace: "tsn-protocol/programs/tcap",
+    manifest: "programs/tcap/Cargo.toml",
     anchor: "tsn-protocol/programs/tcap/Anchor.toml",
     program: "tcap",
     programId: "tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF",
     artifact: "tsn-protocol/programs/tcap/target/deploy/tcap.so",
-    artifactRelative: "target/deploy/tcap.so",
     keypair: "target/deploy/tcap-keypair.json",
   },
   gpru: {
     label: "GPRU",
     workspace: "tsn-protocol/programs/gpru",
+    manifest: "Cargo.toml",
     anchor: "tsn-protocol/programs/gpru/Anchor.toml",
     program: "tsn_gpru_proof_contract",
     programId: "6XsdcNRG7SkSceLduXmEvbrpCqgHfM6oj12Qx49o1hVR",
     artifact: "tsn-protocol/programs/gpru/target/deploy/tsn_gpru_proof_contract.so",
-    artifactRelative: "target/deploy/tsn_gpru_proof_contract.so",
     keypair: "gpru-program-keys/gpru-program-keypair.json",
   },
 };
 
 const devnetGenesisHash = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const publicDevnetRpc = "https://api.devnet.solana.com";
+let tools;
 
-function shellQuote(value) {
-  return `'${String(value).replaceAll("'", "'\"'\"'")}'`;
-}
-
-function toWslPath(value) {
-  const match = /^([A-Za-z]):[\\/](.*)$/.exec(value);
-  if (!match) return value.replaceAll("\\", "/");
-  return `/mnt/${match[1].toLowerCase()}/${match[2].replaceAll("\\", "/")}`;
-}
 
 function displayArgs(args) {
   return args.map(redactRpcCredentials);
@@ -68,39 +58,11 @@ function redactRpcCredentials(value) {
   return String(value).replace(/https?:\/\/[^\s\\)]+/gi, safeRpc);
 }
 
-function useWslForPrograms() {
-  return process.platform === "win32" && process.env.TSN_NATIVE_SOLANA_TOOLS !== "1";
-}
-
 function runProgram(command, args, cwd, label, env = {}, capture = false, timeout) {
   const mergedEnv = { ...process.env, ...env };
-  if (!useWslForPrograms()) {
-    console.log(`\n[devnet] ${label}`);
-    console.log(`[devnet] $ ${command} ${displayArgs(args).join(" ")}`);
-    const result = spawnSync(command, args, { cwd, env: mergedEnv, encoding: capture ? "utf8" : undefined, stdio: capture ? "pipe" : "inherit", timeout });
-    if (result.error) throw commandStartError(label, result.error);
-    if (result.status !== 0) {
-      const error = new Error(`${label} failed with exit code ${result.status ?? "unknown"}.`);
-      error.commandOutput = redactRpcCredentials(`${result.stdout ?? ""}\n${result.stderr ?? ""}`.trim());
-      throw error;
-    }
-    return capture ? result.stdout.trim() : "";
-  }
-
-  const assignmentEntries = Object.entries(env)
-    .filter(([key]) => ["ANCHOR_PROVIDER_URL", "ANCHOR_WALLET", "SOLANA_WALLET"].includes(key))
-    .map(([key, value]) => [key, key.includes("WALLET") ? toWslPath(value) : value]);
-  const assignments = assignmentEntries.map(([key, value]) => `export ${key}=${shellQuote(value)}`).join(" && ");
-  const unixCwd = toWslPath(cwd);
-  const unixArgs = args.map((arg) => /^[A-Za-z]:[\\/]/.test(arg) ? toWslPath(arg) : arg);
-  const unixCommand = [command, ...unixArgs].map(shellQuote).join(" ");
-  const script = `${assignments ? `${assignments} && ` : ""}cd ${shellQuote(unixCwd)} && ${unixCommand}`;
   console.log(`\n[devnet] ${label}`);
-  const loggedAssignments = assignmentEntries.map(([key, value]) => `export ${key}=${shellQuote(redactRpcCredentials(value))}`).join(" && ");
-  const loggedCommand = [command, ...displayArgs(unixArgs)].map(shellQuote).join(" ");
-  const loggedScript = `${loggedAssignments ? `${loggedAssignments} && ` : ""}cd ${shellQuote(unixCwd)} && ${loggedCommand}`;
-  console.log(`[devnet] wsl.exe bash -lc ${shellQuote(loggedScript)}`);
-  const result = spawnSync("wsl.exe", ["bash", "-lc", script], { encoding: capture ? "utf8" : undefined, env: process.env, stdio: capture ? "pipe" : "inherit", timeout });
+  console.log(`[devnet] $ ${command} ${displayArgs(args).join(" ")}`);
+  const result = spawnSync(command, args, { cwd, env: mergedEnv, encoding: capture ? "utf8" : undefined, stdio: capture ? "pipe" : "inherit", timeout });
   if (result.error) throw commandStartError(label, result.error);
   if (result.status !== 0) {
     const error = new Error(`${label} failed with exit code ${result.status ?? "unknown"}.`);
@@ -118,13 +80,16 @@ function commandStartError(label, cause) {
 }
 
 function isRpcAvailabilityError(error) {
-  const output = `${error.message ?? ""}\n${error.commandOutput ?? ""}`;
+  const commandOutput = error.commandOutput ?? "";
+  const output = `${error.message ?? ""}\n${commandOutput}`;
   if (/unauthorized|forbidden|invalid (?:api[- ]?key|params|request)|certificate|TLS|SSL/i.test(output)) return false;
   // Status codes need HTTP context: an account error mentioning 512 bytes is
   // not an unavailable RPC, and a hostname can legitimately contain "401".
   const httpStatus = output.match(/\b(?:HTTP(?:\/[\d.]+)?(?:\s+(?:status|response))?(?:\s+(?:client|server))?(?:\s+error)?|status(?:\s+code)?)\s*[:=( ]+\s*(\d{3})\b/i)?.[1];
   if (httpStatus === "401" || httpStatus === "403") return false;
-  return httpStatus === "429" || /^5\d\d$/.test(httpStatus ?? "") ||
+  // Agave's genesis-hash command can omit the underlying transport error.
+  const agaveTransportFailure = /^Error: error sending request for url \([^\r\n]+\)$/im.test(commandOutput);
+  return agaveTransportFailure || httpStatus === "429" || /^5\d\d$/.test(httpStatus ?? "") ||
     /dns error|failed to (?:lookup|resolve)|name or service not known|temporary failure in name resolution|EAI_AGAIN|ENOTFOUND|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENETUNREACH|EHOSTUNREACH|timed? ?out|connection (?:reset|refused|closed)|network is unreachable|no route to host|too many requests|service unavailable|bad gateway|gateway timeout/i.test(output);
 }
 
@@ -144,7 +109,7 @@ async function runRpcRead(commandArgs, workspace, label, env) {
   const attempts = rpcReadAttempts();
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      return runProgram("solana", commandArgs, workspace, label, env, true, 30_000);
+      return runProgram(tools.solana, commandArgs, workspace, label, env, true, 30_000);
     } catch (error) {
       if (!isRpcAvailabilityError(error) || attempt === attempts) throw error;
       const delay = Math.min(2_000 * 2 ** (attempt - 1), 8_000);
@@ -227,7 +192,7 @@ function programIdFromKeypair(plan) {
   if (!existsSync(keypairPath)) {
     throw new Error(`Program keypair missing: ${keypairPath}`);
   }
-  const output = runProgram("solana", ["address", "-k", plan.keypair], join(root, plan.workspace), `Verify ${plan.label} program ID`, {}, true);
+  const output = runProgram(tools.solana, ["address", "-k", plan.keypair], join(root, plan.workspace), `Verify ${plan.label} program ID`, {}, true);
   if (plan.programId && output !== plan.programId) {
     throw new Error(`${plan.label} keypair resolves to ${output}, expected ${plan.programId}`);
   }
@@ -242,42 +207,30 @@ function printPlan(plan, rpc, wallet) {
   console.log(`wallet: ${wallet}`);
   console.log(`program: ${plan.program}`);
   console.log(`program id: ${plan.programId ?? "read from the GPRU deployment keypair"}`);
-  console.log(`build: ${plan.buildCommand ? plan.buildCommand.join(" ") : "anchor build --no-idl"}`);
-  if (!plan.buildCommand) console.log("note: IDL generation skipped due to host toolchain compatibility; deploying SBF artifact only.");
+  console.log(`build: ${tools.builder} --arch v3`);
 }
 
 function build(plan) {
   const rpc = resolveRpc(plan);
   const wallet = resolveWallet(plan);
   printPlan(plan, rpc, wallet);
-  runProgram("npm", ["run", "deploy:lockfiles:stabilize"], root, "Re-stabilize deploy lockfiles immediately before build", { ANCHOR_PROVIDER_URL: rpc, ANCHOR_WALLET: wallet, SOLANA_WALLET: wallet });
-  const lockfilePath = join(root, plan.workspace, "Cargo.lock");
-  if (existsSync(lockfilePath)) {
-    const lockfile = readFileSync(lockfilePath, "utf8");
-    const lockVersion = lockfile.match(/^version = (\d+)$/m)?.[1];
-    if (lockVersion !== "3") {
-      throw new Error(`${lockfilePath} must use Cargo.lock format version 3 before the Solana/SBF 1.18.x build; found ${lockVersion ?? "unknown"}.`);
-    }
-  }
-  if (plan.buildCommand) {
-    runProgram(plan.buildCommand[0], plan.buildCommand.slice(1), join(root, plan.workspace), `Build ${plan.label} SBF program`, { ANCHOR_PROVIDER_URL: rpc, ANCHOR_WALLET: wallet, SOLANA_WALLET: wallet });
-  } else {
-    runProgram("anchor", ["build", "--no-idl"], join(root, plan.workspace), `Build ${plan.label} program with --no-idl`, { ANCHOR_PROVIDER_URL: rpc, ANCHOR_WALLET: wallet, SOLANA_WALLET: wallet });
-  }
+  const workspace = join(root, plan.workspace);
   const artifact = join(root, plan.artifact);
-  if (!existsSync(artifact)) throw new Error(`SBF artifact was not produced: ${artifact}`);
-  console.log(`artifact: ${artifact}`);
   const programId = programIdFromKeypair(plan);
-  return { rpc, wallet, programId, artifact };
+  const image = buildDevnetSbfV3(tools, {
+    workspace, artifact, manifest: plan.manifest, keypair: join(workspace, plan.keypair),
+  });
+  console.log(`artifact: ${artifact}`);
+  return { rpc, wallet, programId, image };
 }
 
-function ensureBufferSigner(plan, workspace) {
+function ensureBufferSigner(plan, workspace, image) {
   const configured = process.env.TRUSTLINK_DEPLOY_BUFFER_SIGNER;
-  const path = configured ?? join(tmpdir(), `trustlink-${plan.program}-buffer-signer.json`);
+  const path = configured ?? defaultDeployBuffer(plan.program, image);
   const generated = !configured;
   if (!existsSync(path)) {
     console.log(`creating persistent deploy buffer signer: ${path}`);
-    runProgram("solana-keygen", ["new", "--no-bip39-passphrase", "--silent", "-o", path], workspace, `Create ${plan.label} deploy buffer signer`);
+    runProgram(tools.keygen, ["new", "--no-bip39-passphrase", "--silent", "-o", path], workspace, `Create ${plan.label} deploy buffer signer`);
     runProgram("chmod", ["600", path], workspace, `Protect ${plan.label} deploy buffer signer`);
   } else {
     console.log(`reusing deploy buffer signer: ${path}`);
@@ -285,19 +238,26 @@ function ensureBufferSigner(plan, workspace) {
   return { path, generated };
 }
 
-function deployWithRecovery(plan, deployArgs, workspace, env, preferredTransport, bufferSigner) {
+async function deployWithRecovery(plan, { solanaArgs, workspace, env, rpc, wallet, preferredTransport, bufferSigner, image }) {
   const transports = preferredTransport === "quic" ? ["quic", "rpc"] : ["rpc", "quic"];
   const rounds = recoveryRounds();
 
   let lastError;
   for (let round = 1; round <= rounds; round += 1) {
     for (const transport of transports) {
-      const transportFlag = transport === "quic" ? "--use-quic" : "--use-rpc";
+      const args = [...solanaArgs];
+      if (transport === "rpc") args.push("--use-rpc");
       console.log(`\n[devnet] Upload recovery attempt ${round}/${rounds} via ${transport.toUpperCase()} (same buffer signer)`);
       try {
-        runProgram("solana", [...deployArgs, "--buffer", bufferSigner, transportFlag], workspace, `Deploy ${plan.label} SBF artifact via ${transport.toUpperCase()}`, env);
+        await runAnchorDeploy({
+          solana: tools.solana, workspace, program: plan.program, keypair: plan.keypair,
+          rpc, wallet, solanaArgs: args, env, bufferSigner, image,
+        });
         return;
       } catch (error) {
+        if (/\bELF error\b/i.test(error.commandOutput ?? "")) {
+          throw new Error(`${plan.label} ELF rejected. Rebuild the artifact before retrying. Buffer signer retained at ${bufferSigner}.`, { cause: error });
+        }
         lastError = error;
         console.warn(`[devnet] ${transport.toUpperCase()} upload failed; trying the next recovery path.`);
       }
@@ -313,11 +273,11 @@ function deployWithRecovery(plan, deployArgs, workspace, env, preferredTransport
 }
 
 async function deploy(plan) {
-  const { rpc: preferredRpc, wallet, programId, artifact } = build(plan);
+  const { rpc: preferredRpc, wallet, programId, image } = build(plan);
   // Leave room for future instruction growth only when the existing
   // ProgramData account must be extended. Reusing that headroom on every
   // upgrade needlessly increases the temporary buffer rent requirement.
-  const artifactBytes = statSync(artifact).size;
+  const artifactBytes = image.length;
   const requiredLength = Math.ceil(artifactBytes / 1024) * 1024;
   const growthHeadroom = 64 * 1024;
   const transport = (process.env.TRUSTLINK_DEPLOY_TRANSPORT ?? "rpc").toLowerCase();
@@ -335,7 +295,7 @@ async function deploy(plan) {
   console.log("Deploying SBF artifact to Devnet...");
   const workspace = join(root, plan.workspace);
   const { rpc, env, currentShow, initialDeploy } = await inspectDeploymentRpc(plan, preferredRpc, wallet, programId);
-  const buffer = ensureBufferSigner(plan, workspace);
+  const buffer = ensureBufferSigner(plan, workspace, image);
   const bufferSigner = buffer.path;
   console.log(`buffer signer: ${bufferSigner}`);
   const currentLength = Number.parseInt(currentShow.match(/Data Length:\s*([\d,]+)/)?.[1]?.replaceAll(",", "") ?? "0", 10);
@@ -348,18 +308,14 @@ async function deploy(plan) {
     console.log(`extending ProgramData by ${extension} bytes (${currentLength} -> ${maxLen})`);
     // `program extend` does not accept the transport flags used by
     // `program deploy` in older Solana CLIs. The URL already selects RPC.
-    runProgram("solana", ["program", "extend", programId, String(extension), "--keypair", wallet, "--url", rpc], workspace, `Extend ${plan.label} ProgramData`, env);
+    runProgram(tools.solana, ["program", "extend", programId, String(extension), "--keypair", wallet, "--url", rpc], workspace, `Extend ${plan.label} ProgramData`, env);
   } else {
     console.log(`ProgramData capacity: ${currentLength || "unknown"}; target: ${maxLen}`);
   }
-  deployWithRecovery(
-    plan,
-    ["program", "deploy", plan.artifactRelative, "--program-id", plan.keypair, "--keypair", wallet, "--max-len", String(maxLen), "--max-sign-attempts", String(maxSignAttempts), "--commitment", "confirmed", "--url", rpc],
-    workspace,
-    env,
-    transport,
-    bufferSigner,
-  );
+  await deployWithRecovery(plan, {
+    solanaArgs: ["--max-len", String(maxLen), "--max-sign-attempts", String(maxSignAttempts), "--commitment", "confirmed"],
+    workspace, env, rpc, wallet, preferredTransport: transport, bufferSigner, image,
+  });
   console.log(`=== ${plan.label} post-deploy program show ===`);
   try {
     const postShow = await runRpcRead(["program", "show", "--url", rpc, programId], workspace, `${plan.label} post-deploy program show`, env);
@@ -380,6 +336,8 @@ async function main() {
   }
   rpcReadAttempts();
   if (operation === "deploy") recoveryRounds();
+  tools = resolveDevnetToolchain();
+  if (operation === "deploy") Object.assign(tools, resolveDevnetDeployCli());
   console.log(`TrustLink Devnet program ${operation}: ${requested}`);
   console.log("No localnet path is available or permitted.");
   const bootstrapPlan = plans[requested === "all" ? "tsn" : requested];
@@ -387,7 +345,8 @@ async function main() {
   const bootstrapWallet = resolveWallet(bootstrapPlan);
   const bootstrapEnv = { ANCHOR_PROVIDER_URL: bootstrapRpc, ANCHOR_WALLET: bootstrapWallet, SOLANA_WALLET: bootstrapWallet };
   runProgram("npm", ["run", "deploy:lockfiles:stabilize"], root, "Stabilize Devnet lockfiles", bootstrapEnv);
-  runProgram("npm", ["run", "deploy:doctor"], root, "Run Devnet deploy doctor", bootstrapEnv);
+  const doctorArgs = operation === "build" ? ["--", "--build-only"] : [];
+  runProgram("npm", ["run", "deploy:doctor", ...doctorArgs], root, "Run Devnet deploy doctor", bootstrapEnv);
 
   for (const key of requested === "all" ? ["tsn", "tcap", "gpru"] : [requested]) {
     if (operation === "build") build(plans[key]);
@@ -398,5 +357,6 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  if (process.env.TSN_NATIVE_SOLANA_TOOLS !== "1") runInWsl({ forwardEnv: devnetWslEnv });
   await main();
 }

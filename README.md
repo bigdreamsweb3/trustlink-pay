@@ -60,7 +60,7 @@ flowchart TB
         direction TB
         A["Review recipient identity<br/>TIN, display name and resolved owner commitment"]
         B["Create private funding note; approve payment<br/>TIN, asset, amount, fee, nonce, expiry and note commitment"]
-        C["After Node readiness: explicitly approve funding<br/>Fresh blockhash and exact TCAP deposit signature"]
+        C["After Node readiness: sign one-time deposit permit<br/>Wallet sends exact SPL approval if needed"]
         A --> B
     end
 
@@ -75,16 +75,16 @@ flowchart TB
     subgraph NODE["3. TSN Node — funding verification"]
         direction TB
         G["Verify signed intent, recipient and asset<br/>Read advisory wallet balance; sign FUNDING_READY"]
-        GD["Check remaining block height and attach signed deposit<br/>Receiver creates settlement; Node verifies unchanged wire"]
+        GD["Check signed permit against original readiness<br/>Receiver attaches permit and creates settlement"]
         H["Return final signed VERIFIED projection<br/>Cranker receives permitted execution fields"]
         G --> C --> GD --> H
     end
 
-    subgraph FUNDING["4. First Solana transaction — reserve funding"]
+    subgraph FUNDING["4. Solana reserve deposit — permit redemption"]
         direction TB
-        I["Cranker checks attestation and leases funding<br/>Submit unchanged owner-signed wire"]
-        J["TCAP verifies exact vault transfer delta<br/>Append funded leaf; increase assets and pending liability atomically"]
-        K["Receiver records funding CONFIRMED<br/>Linked settlement becomes eligible for Node verification"]
+        I["Cranker verifies attestation and leases funding<br/>Select fresh hash; sign and checkpoint deposit"]
+        J["TCAP verifies Ed25519 permit and allowance<br/>Transfer tokens, append funded leaf and record receipt atomically"]
+        K["Receiver records finalized deposit and receipt<br/>Linked settlement becomes eligible for Node verification"]
         I --> J --> K
     end
 
@@ -156,15 +156,14 @@ flowchart TB
     class AC chain;
 ```
 
-The first transaction transfers sender assets into the TCAP reserve; the
-second advances confidential state after independent settlement verification.
-Receiver verifies a message-only intent before explicit funding approval and
-creates settlement work at signed deposit attachment, gating its verification on
-confirmed funding. Credit does not pay a recipient wallet. If settlement fails,
-its state mutations roll back; the earlier confirmed deposit remains separate.
-An expired owner-signed funding wire requires fresh wallet approval and a
-new signature, and a stale proof/root or lease requires re-verification rather
-than reuse of the old execution projection.
+The sender first signs the payment intent. After readiness, the sender signs a
+one-time deposit permit and, when needed, grants its exact SPL allowance in a
+separate wallet-paid transaction. Receiver creates settlement work when Node
+attaches the permit. Cranker pays the TCAP deposit fee and receipt rent. Node
+checks the finalized deposit and matching receipt before proving the private
+credit. Credit failure rolls back the credit changes while the deposit remains
+in the reserve. Reconcile the existing receipt before seeking fresh approval.
+[Funding ABI](docs/laboratory/credit-abi.md#one-time-deposit-permit)
 
 The private-credit replacement proves exact funded-note asset/amount membership with secret-derived nullifiers and fresh blinded amount commitments. It omits public note/leaf/index/opening and plaintext credit amount. A single genuine confirmed deposit is eligible through the existing global funding account and its bounded authenticated root history; no pool account, capture transaction or source-count wait remains. Separate epoch totals, public deposits, token/roots/points/ciphertext/timing and Node knowledge remain observable or trusted. Full unlinkability and recipient-registry privacy remain unproven. [November 8 changes and checks](docs/laboratory/experiments/EXP-20261108-remove-funding-pools.md) distinguish source/offline validation from unperformed migration, deployment and complete live payment/accounting.
 

@@ -4,7 +4,6 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash, createHmac, createPublicKey, randomBytes, randomInt, randomUUID, verify as verifySignature } from "node:crypto";
 import { Connection, PublicKey } from "@solana/web3.js";
-import { inspectTinFundingOutcome } from "./funding-outcome.mjs";
 import { reviewPublicPayoutV1 } from "./public-payout-review.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -62,6 +61,15 @@ async function resolveRpcUrl() {
 function isTransientRpcReadError(error) {
   const message = error instanceof Error ? `${error.message} ${error.cause instanceof Error ? error.cause.message : ""}` : String(error);
   return /fetch failed|operation was aborted|abort(ed)? due to timeout|timed? ?out|ECONN|ENET|UND_ERR|429|502|503|504|failed to get (?:info|token accounts) about account|SolanaJSONRPCError/i.test(message);
+}
+function fundingPermitTermsView(terms) {
+  return {
+    route: terms.route, owner: terms.owner.toBase58(), source: terms.source.toBase58(),
+    config: terms.config.toBase58(), assetEntry: terms.assetEntry.toBase58(), mint: terms.mint.toBase58(),
+    tokenProgram: terms.tokenProgram.toBase58(), target: terms.target.toBase58(), vault: terms.vault.toBase58(),
+    fundingRoot: terms.fundingRoot.toBase58(), amountBaseUnits: terms.amountBaseUnits.toString(),
+    fundingNoteCommitment: terms.fundingNoteCommitment, expiresAt: terms.expiresAt,
+  };
 }
 
 function rpcLabel(url) {
@@ -192,51 +200,57 @@ async function handleApi(req, res, url) {
   if (req.method !== "GET" && req.headers["x-trustlink-csrf"] !== session.csrfToken) return json(res, 403, { error: "CSRF_VALIDATION_FAILED" });
   session.touchedAt = Date.now();
 
-  async function readNodeBlockhash() {
-    const nodeUrl = configuredNodeUrl();
-    if (!nodeUrl) return void json(res, 503, { error: "TSN_NODE_URL_NOT_CONFIGURED_FOR_BLOCKHASH" });
-    let blockhashResponse;
-    try {
-      blockhashResponse = await fetchNodeResponse(fetch, `${nodeUrl}/network/recent-blockhash`, {
-        cache: "no-store", signal: AbortSignal.timeout(90_000),
-      });
-    } catch (error) {
-      return void json(res, 503, { error: "TSN_NODE_BLOCKHASH_UNAVAILABLE", detail: error instanceof Error ? error.message : String(error) });
-    }
-    const latestBlockhash = await blockhashResponse.json().catch(() => ({}));
-    if (!blockhashResponse.ok) {
-      return void json(res, 503, { error: "TSN_NODE_BLOCKHASH_UNAVAILABLE", detail: latestBlockhash.detail ?? latestBlockhash.error ?? "Node returned an invalid blockhash response" });
-    }
-    try {
-      const context = tsnSdk.assertSenderFundingBlockhashContext({
-        blockhash: latestBlockhash.recentBlockhash,
-        lastValidBlockHeight: latestBlockhash.lastValidBlockHeight,
-        contextSlot: latestBlockhash.contextSlot,
-      });
-      return { recentBlockhash: context.blockhash, lastValidBlockHeight: context.lastValidBlockHeight, contextSlot: context.contextSlot };
-    } catch {
-      return void json(res, 503, { error: "TSN_NODE_BLOCKHASH_UNAVAILABLE", detail: "Node returned an invalid blockhash context" });
-    }
-  }
-
-  if (req.method === "POST" && url.pathname === "/api/tsn/sdk/refresh-tin-credit-blockhash") {
+  if (req.method === "POST" && ["/api/tsn/sdk/prepare-tin-credit-allowance", "/api/tsn/sdk/submit-tin-credit-allowance"].includes(url.pathname)) {
     const body = await readJson(req), prepared = session.pendingTinCredit;
-    if (prepared?.recoveryInFlight) return json(res, 409, { error: "TIN_CREDIT_RECOVERY_IN_PROGRESS" });
-    if (!prepared?.readiness || prepared.completion || prepared.senderWallet !== session.wallet
-        || prepared.expiresAt <= Date.now() || Date.parse(prepared.readiness.expiresAt) <= Date.now()
-        || body.operationId !== prepared.workId || body.expectedStateVersion !== prepared.readiness.stateVersion
-        || body.authorizationPayloadCommitment !== prepared.readiness.authorizationPayloadCommitment) {
-      return json(res, 409, { error: "TIN_CREDIT_FUNDING_READINESS_REQUIRED" });
+    if (!prepared || prepared.senderWallet !== session.wallet || prepared.expiresAt <= Date.now()
+        || prepared.recoveryInFlight || prepared.allowanceInFlight) {
+      return json(res, 409, { error: "TIN_CREDIT_PREPARATION_UNAVAILABLE" });
     }
-    const latestBlockhash = await readNodeBlockhash();
-    if (!latestBlockhash) return;
-    prepared.senderFundingBlockhashContext = { blockhash: latestBlockhash.recentBlockhash,
-      lastValidBlockHeight: latestBlockhash.lastValidBlockHeight, contextSlot: latestBlockhash.contextSlot };
-    return json(res, 200, latestBlockhash);
+    prepared.allowanceInFlight = true;
+    try {
+      if (url.pathname === "/api/tsn/sdk/prepare-tin-credit-allowance") {
+        const { senderAuthorizationMessage, fundingNote, expiresAt } = body;
+        const signed = tsnSdk.parsePaymentIntentMessage(senderAuthorizationMessage);
+        if (signed.amountBaseUnits.toString() !== prepared.amountBaseUnits
+            || signed.tokenMintAddress !== prepared.mint || signed.recipientTin !== prepared.recipientTin
+            || signed.fundingNoteCommitment !== fundingNote?.commitment) {
+          return json(res, 409, { error: "TIN_CREDIT_PREPARATION_DIFFERS_FROM_SIGNED_PAYMENT" });
+        }
+        const { terms } = tsnSdk.createTsnFundingDepositPermit({
+          senderWallet: prepared.senderWallet, tokenMintAddress: prepared.mint, senderAuthorizationMessage,
+          fundingNote, amountBaseUnits: prepared.amountBaseUnits, depositAccounts: prepared.depositAccounts,
+          expiresAt, tcapProgramId: new PublicKey(prepared.tcapProgramId),
+        });
+        const rpcUrl = await resolveRpcUrl();
+        const context = await tsnSdk.prepareTcapDepositAllowance(new Connection(rpcUrl, "confirmed"), terms);
+        prepared.allowance = { rpcUrl, context, terms, termsView: fundingPermitTermsView(terms), decimals: prepared.decimals };
+        return json(res, 200, { ready: context === null, ...(context ? { context } : {}), terms: prepared.allowance.termsView });
+      }
+
+      const allowance = prepared.allowance;
+      const encoded = body.signedAllowanceB64;
+      if (!allowance?.context || typeof encoded !== "string" || encoded.length > 1644) {
+        return json(res, 422, { error: "TIN_CREDIT_ALLOWANCE_TRANSACTION_REQUIRED" });
+      }
+      const wire = Buffer.from(encoded, "base64");
+      if (!wire.length || wire.toString("base64") !== encoded) return json(res, 422, { error: "TIN_CREDIT_ALLOWANCE_TRANSACTION_INVALID" });
+      try { tsnSdk.assertSignedTcapDepositAllowanceTransaction(wire, allowance.terms, allowance.decimals, allowance.context); }
+      catch { return json(res, 422, { error: "TIN_CREDIT_ALLOWANCE_TRANSACTION_INVALID" }); }
+      const { signature } = await tsnSdk.submitTcapDepositAllowance(new Connection(allowance.rpcUrl, "confirmed"), wire,
+        allowance.terms, allowance.decimals, allowance.context);
+      prepared.allowance = null;
+      return json(res, 200, { ready: true, signature });
+    } catch {
+      return json(res, 409, { error: "TIN_CREDIT_ALLOWANCE_UNAVAILABLE" });
+    } finally {
+      prepared.allowanceInFlight = false;
+    }
   }
 
   if (url.pathname === "/api/tsn/sdk/network-status") {
     const network = await tsnSdk.getTsnNetworkStatus({
+      // Allow time for the gateway to try another upstream provider.
+      timeoutMs: 10_000,
       local: {
         node: process.env.TSN_LOCAL_NODE_URL ?? "http://127.0.0.1:8000",
         receiver: process.env.TSN_LOCAL_RECEIVER_URL ?? "http://127.0.0.1:8010",
@@ -632,8 +646,8 @@ async function handleApi(req, res, url) {
   if (req.method === "POST" && url.pathname === "/api/tsn/sdk/prepare-tin-credit") {
     const body = await readJson(req);
     const previous = session.pendingTinCredit, senderWallet = session.wallet;
-    if (previous?.request && !previous.settlementConfirmed) return json(res, 409, { error: "TIN_CREDIT_AUTHORIZATION_ALREADY_STARTED" });
-    if (previous?.recoveryInFlight) return json(res, 409, { error: "TIN_CREDIT_RECOVERY_IN_PROGRESS" });
+    if (previous?.request && !previous.creditConfirmed && !previous.workRejected) return json(res, 409, { error: "TIN_CREDIT_AUTHORIZATION_ALREADY_STARTED" });
+    if (previous?.allowanceInFlight) return json(res, 409, { error: "TIN_CREDIT_ALLOWANCE_IN_PROGRESS" });
     const recipientTin = String(body.recipientTin ?? "").trim();
     const resolved = session.resolvedTin;
     if (!resolved || resolved.tin !== recipientTin || resolved.expiresAt < Date.now()) return json(res, 409, { error: "TIN_RESOLUTION_REQUIRED" });
@@ -659,17 +673,41 @@ async function handleApi(req, res, url) {
     if (fraction.length > asset.decimals) return json(res, 422, { error: "AMOUNT_EXCEEDS_TOKEN_DECIMALS" });
     const amountBaseUnits = BigInt(whole + fraction.padEnd(asset.decimals, "0"));
     if (amountBaseUnits <= 0n || amountBaseUnits > 0xffff_ffff_ffff_ffffn) return json(res, 422, { error: "TOKEN_AMOUNT_OUT_OF_RANGE" });
+    const tokenAccounts = await rpc.read(connection => connection.getParsedTokenAccountsByOwner(
+      new PublicKey(session.wallet), { mint }, "confirmed"));
+    let source = "";
+    let bestBalance = -1n;
+    for (const item of tokenAccounts.value) {
+      const info = item.account.data?.parsed?.info;
+      if (!info || info.owner !== session.wallet || info.mint !== mint.toBase58() || info.state !== "initialized") continue;
+      let balance;
+      try { balance = BigInt(info.tokenAmount.amount); } catch { continue; }
+      const address = item.pubkey.toBase58();
+      if (balance < amountBaseUnits) continue;
+      if (balance > bestBalance || balance === bestBalance && (!source || address < source)) {
+        source = address;
+        bestBalance = balance;
+      }
+    }
+    if (!source) return json(res, 422, { error: "WALLET_HAS_NO_ACTIVE_TOKEN_ACCOUNT_WITH_SUFFICIENT_FUNDS" });
+    const depositAccounts = {
+      depositor: session.wallet, tcapProgramId: tcapProgram.toBase58(), config: asset.config.toBase58(),
+      assetEntry: asset.assetEntry.toBase58(), reserveState: asset.reserveState.toBase58(), source,
+      vault: asset.vault.toBase58(), mint: mint.toBase58(), tokenProgram: tokenProgram.toBase58(),
+      fundingRootAccount: asset.fundingRootAccount.toBase58(),
+    };
     if (session.pendingTinCredit !== previous || session.wallet !== senderWallet || session.resolvedTin !== resolved
         || resolved.expiresAt <= Date.now()) return json(res, 409, { error: "TIN_CREDIT_PREPARATION_SESSION_CHANGED" });
     if (previous?.request) {
-      (session.tinCreditAttempts ??= []).push({ prepared: previous, outcome: { status: "CREDIT_CONFIRMED" }, clearedAt: Date.now() });
+      (session.tinCreditAttempts ??= []).push({ prepared: previous,
+        outcome: { status: previous.creditConfirmed ? "CREDIT_CONFIRMED" : "NODE_REJECTED" }, clearedAt: Date.now() });
     }
     session.pendingTinCreditOperationId = null;
     session.pendingTinCredit = { recipientTin, recipientHash: resolved.ownerPubkeyHash, mint: mint.toBase58(),
       senderWallet: session.wallet, amountBaseUnits: amountBaseUnits.toString(), decimals: asset.decimals,
-      tcapProgramId: tcapProgram.toBase58(), expiresAt: Date.now() + 5 * 60_000 };
+      tcapProgramId: tcapProgram.toBase58(), depositAccounts, expiresAt: Date.now() + 5 * 60_000 };
     return json(res, 200, { recipientTin, tokenMintAddress: mint.toBase58(), decimals: asset.decimals,
-      amountBaseUnits: amountBaseUnits.toString(), tcapProgramId: tcapProgram.toBase58() });
+      amountBaseUnits: amountBaseUnits.toString(), tcapProgramId: tcapProgram.toBase58(), depositAccounts });
   }
 
   if (req.method === "POST" && url.pathname === "/api/tsn/sdk/submit-tin-credit") {
@@ -680,7 +718,7 @@ async function handleApi(req, res, url) {
         || request.recipientTin !== prepared.recipientTin || request.recipientHash !== prepared.recipientHash
         || request.tokenMintAddress !== prepared.mint) return json(res, 409, { error: "TIN_CREDIT_REQUEST_DIFFERS_FROM_PREPARATION" });
     if ("senderSignedFundingTransaction" in request || "senderFundingDepositTxB64" in request || "senderFundingBlockhashContext" in request) {
-      return json(res, 422, { error: "TSN_INITIAL_INTENT_REQUIRES_MESSAGE_AUTHORIZATION_ONLY" });
+      return json(res, 422, { error: "TSN_INTENT_REQUIRES_A_DETACHED_FUNDING_PERMIT" });
     }
     try {
       const note = tsnSdk.assertFundingNoteV1(request.fundingNote), signed = tsnSdk.parsePaymentIntentMessage(request.senderAuthorizationMessage);
@@ -688,6 +726,16 @@ async function handleApi(req, res, url) {
           || signed.amountBaseUnits.toString() !== prepared.amountBaseUnits || signed.tokenMintAddress !== prepared.mint
           || signed.recipientTin !== prepared.recipientTin || signed.expires.getTime() <= Date.now()) {
         return json(res, 409, { error: "TIN_CREDIT_REQUEST_DIFFERS_FROM_PREPARATION" });
+      }
+      const suppliedPermit = tsnSdk.readSignedTcapDepositPermit(request.senderFundingDepositPermit, new PublicKey(prepared.tcapProgramId));
+      const expected = tsnSdk.createTsnFundingDepositPermit({
+        senderWallet: prepared.senderWallet, tokenMintAddress: prepared.mint,
+        senderAuthorizationMessage: request.senderAuthorizationMessage, fundingNote: request.fundingNote,
+        amountBaseUnits: prepared.amountBaseUnits, depositAccounts: prepared.depositAccounts,
+        expiresAt: suppliedPermit.terms.expiresAt, tcapProgramId: new PublicKey(prepared.tcapProgramId),
+      });
+      if (JSON.stringify(fundingPermitTermsView(suppliedPermit.terms)) !== JSON.stringify(fundingPermitTermsView(expected.terms))) {
+        return json(res, 409, { error: "TIN_CREDIT_PERMIT_DIFFERS_FROM_PREPARATION" });
       }
       prepared.expiresAt = Math.min(prepared.expiresAt, signed.expires.getTime());
     } catch { return json(res, 422, { error: "INVALID_PRIVATE_FUNDING_AUTHORIZATION" }); }
@@ -706,146 +754,6 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ...result, sdk: "@trustlink/tsn-sdk.buildPaymentAuthorizationIntentRequest -> TSN Node /intents" });
   }
 
-  if (req.method === "POST" && url.pathname === "/api/tsn/sdk/prepare-tin-credit-funding") {
-    const body = await readJson(req), prepared = session.pendingTinCredit;
-    if (prepared?.recoveryInFlight) return json(res, 409, { error: "TIN_CREDIT_RECOVERY_IN_PROGRESS" });
-    if (!prepared?.request || prepared.senderWallet !== session.wallet || prepared.expiresAt <= Date.now()
-        || body.operationId !== prepared.workId || prepared.completion) return json(res, 409, { error: "TIN_CREDIT_FUNDING_PREPARATION_UNAVAILABLE" });
-    const nodeUrl = configuredNodeUrl();
-    if (!nodeUrl) return json(res, 503, { error: "TSN_NODE_URL_NOT_CONFIGURED_FOR_LIVE_MODE" });
-    const response = await fetchNodeResponse(fetch, `${nodeUrl}/network/funding/readiness`, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ workId: prepared.workId, senderPubkey: prepared.senderWallet, authorizationSignature: prepared.request.senderAuthorizationSignature }),
-      signal: AbortSignal.timeout(90_000) });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) return json(res, response.status, result);
-    try { prepared.readiness = tsnSdk.assertTsnFundingReadiness(result, prepared.request, prepared.workId, new PublicKey(prepared.tcapProgramId)); }
-    catch { return json(res, 409, { error: "TIN_CREDIT_READINESS_DIFFERS_FROM_AUTHORIZATION" }); }
-    return json(res, 200, prepared.readiness);
-  }
-
-  if (req.method === "POST" && url.pathname === "/api/tsn/sdk/complete-tin-credit") {
-    const body = await readJson(req), prepared = session.pendingTinCredit, completion = body.completion;
-    if (prepared?.recoveryInFlight) return json(res, 409, { error: "TIN_CREDIT_RECOVERY_IN_PROGRESS" });
-    if (!prepared?.request || !prepared.readiness || prepared.senderWallet !== session.wallet || !completion) {
-      return json(res, 409, { error: "TIN_CREDIT_FUNDING_PREPARATION_UNAVAILABLE" });
-    }
-    const serialized = JSON.stringify(completion);
-    const completionHash = createHash("sha256").update(serialized).digest("hex");
-    if (prepared.expiredCompletionHash === completionHash) {
-      return json(res, 409, { error: "TIN_CREDIT_FUNDING_APPROVAL_TOO_OLD" });
-    }
-    if (prepared.completion && JSON.stringify(prepared.completion) !== serialized) {
-      return json(res, 409, { error: "TIN_CREDIT_SIGNED_ATTEMPT_ALREADY_SAVED" });
-    }
-    if (prepared.completionInFlight) return json(res, 409, { error: "TIN_CREDIT_FUNDING_COMPLETION_IN_PROGRESS" });
-    if (!prepared.completion) {
-      const issued = prepared.senderFundingBlockhashContext, supplied = completion.senderFundingBlockhashContext;
-      if (!issued || supplied?.blockhash !== issued.blockhash || supplied?.lastValidBlockHeight !== issued.lastValidBlockHeight
-          || supplied?.contextSlot !== issued.contextSlot) return json(res, 409, { error: "TIN_CREDIT_BLOCKHASH_CONTEXT_DIFFERS_FROM_ISSUANCE" });
-      try {
-        const checked = tsnSdk.buildCompleteTsnFundingRequest({ request: prepared.request, readiness: prepared.readiness, workId: prepared.workId,
-          senderFundingDepositTxB64: completion.senderFundingDepositTxB64, senderFundingBlockhashContext: supplied,
-          tcapProgramId: new PublicKey(prepared.tcapProgramId) });
-        if (JSON.stringify(checked) !== serialized) return json(res, 409, { error: "TIN_CREDIT_COMPLETION_DIFFERS_FROM_APPROVAL" });
-      } catch { return json(res, 422, { error: "SIGNED_FUNDING_TRANSACTION_DIFFERS_FROM_APPROVAL" }); }
-      // A lost response never permits a replacement wire or blockhash.
-      prepared.completion = completion;
-    }
-    const nodeUrl = configuredNodeUrl();
-    if (!nodeUrl) return json(res, 503, { error: "TSN_NODE_URL_NOT_CONFIGURED_FOR_LIVE_MODE" });
-    const priorOutcomeUnknown = prepared.completionOutcomeUnknown;
-    prepared.completionInFlight = true;
-    prepared.completionOutcomeUnknown = true;
-    try {
-      const response = await fetchNodeResponse(fetch, `${nodeUrl}/network/funding/complete`, { method: "POST", headers: { "content-type": "application/json" },
-        body: serialized, signal: AbortSignal.timeout(90_000) });
-      const result = await response.json().catch(() => ({}));
-      if (!priorOutcomeUnknown && response.status === 409 && result?.detail === "FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT") {
-        // Keep the same refusal available if the browser lost this response.
-        prepared.expiredCompletionHash = completionHash;
-        prepared.completion = null;
-        prepared.completionOutcomeUnknown = false;
-        return json(res, 409, { error: "TIN_CREDIT_FUNDING_APPROVAL_TOO_OLD" });
-      }
-      if (!priorOutcomeUnknown && response.status === 503 && result?.detail === "FUNDING_BLOCK_HEIGHT_UNAVAILABLE_BEFORE_ATTACHMENT") {
-        prepared.completionOutcomeUnknown = false;
-      }
-      if (!response.ok) return json(res, response.status, result);
-      prepared.attached = true;
-      return json(res, 200, result);
-    } finally {
-      prepared.completionInFlight = false;
-    }
-  }
-
-  if (req.method === "POST" && url.pathname === "/api/tsn/sdk/cancel-tin-credit") {
-    await readJson(req);
-    if (session.pendingTinCredit?.recoveryInFlight) return json(res, 409, { error: "TIN_CREDIT_RECOVERY_IN_PROGRESS" });
-    if (session.pendingTinCredit?.completion) return json(res, 409, { error: "TIN_CREDIT_SIGNED_ATTEMPT_REQUIRES_RECONCILIATION" });
-    session.pendingTinCredit = null;
-    session.pendingTinCreditOperationId = null;
-    return json(res, 200, { status: "LOCAL_FUNDING_APPROVAL_CANCELLED" });
-  }
-
-  if (req.method === "POST" && url.pathname === "/api/tsn/sdk/recover-tin-credit") {
-    const body = await readJson(req), operationId = String(body.operationId ?? "");
-    // Return a lost clearance response without releasing a newer active attempt.
-    const archived = session.tinCreditAttempts?.find(attempt => attempt.prepared.workId === operationId
-      && attempt.prepared.senderWallet === session.wallet);
-    if (archived) return json(res, 200, archived.outcome);
-    const prepared = session.pendingTinCredit, senderWallet = session.wallet;
-    if (!operationId || !prepared?.request || prepared.workId !== operationId || prepared.senderWallet !== senderWallet
-        || session.pendingTinCreditOperationId !== operationId) return json(res, 404, { error: "TIN_CREDIT_OPERATION_NOT_FOUND_IN_SESSION" });
-    if (prepared.recoveryInFlight) return json(res, 409, { error: "TIN_CREDIT_RECOVERY_IN_PROGRESS" });
-    prepared.recoveryInFlight = true;
-    const completion = prepared.completion;
-    const current = () => session.pendingTinCredit === prepared && session.wallet === senderWallet
-      && session.pendingTinCreditOperationId === operationId && prepared.completion === completion;
-    const receiverUrl = (mode === "local" ? process.env.TSN_LOCAL_RECEIVER_URL ?? "http://127.0.0.1:8010"
-      : process.env.TSN_RECEIVER_URL ?? "https://tsn-receiver-kappa.vercel.app").replace(/\/$/, "");
-    const readStatus = async () => {
-      const response = await fetch(`${receiverUrl}/api/work-status/${encodeURIComponent(operationId)}`,
-        { cache: "no-store", signal: AbortSignal.timeout(10_000) });
-      if (!response.ok) throw new Error("TIN_CREDIT_RECOVERY_STATUS_UNAVAILABLE");
-      const work = await response.json();
-      if (work.operationId !== operationId || work.kind !== "AUTHORIZED_FUNDING" || !Number.isSafeInteger(work.stateVersion)
-          || work.stateVersion < 1) throw new Error("TIN_CREDIT_RECOVERY_STATUS_INVALID");
-      return work;
-    };
-    try {
-      const work = await readStatus();
-      if (!current()) return json(res, 409, { error: "TIN_CREDIT_RECOVERY_SESSION_CHANGED" });
-      let outcome;
-      if (work.status === "CONFIRMED" && work.settlement?.status === "CONFIRMED") {
-        outcome = { status: "CREDIT_CONFIRMED", reason: "The original funding and credit are confirmed." };
-      } else if (!["REJECTED", "FAILED"].includes(work.status)
-          || (work.settlement && (!["RECEIVED", "REJECTED"].includes(work.settlement.status) || work.settlement.result?.signature))) {
-        return json(res, 200, { status: "OUTCOME_UNKNOWN", reason: "Preserve the original funding and reconcile its existing settlement; a replacement deposit is unavailable." });
-      } else if (!completion) {
-        if (work.fundingPhase !== "AUTHORIZATION" || work.result?.signature) {
-          return json(res, 200, { status: "OUTCOME_UNKNOWN", reason: "The original signed funding is unavailable in this session. Preserve the work for reconciliation." });
-        }
-        outcome = { status: "UNSIGNED_INTENT_RELEASED", reason: "The rejected authorization has no signed funding transaction." };
-      } else {
-        if (work.fundingPhase !== "SIGNED_DEPOSIT") return json(res, 200,
-          { status: "OUTCOME_UNKNOWN", reason: "Receiver funding phase does not match the saved signed attempt." });
-        outcome = await inspectTinFundingOutcome({ completion, rpcUrl: await resolveRpcUrl() });
-        if (work.result?.signature && work.result.signature !== outcome.signature) return json(res, 200,
-          { status: "OUTCOME_UNKNOWN", reason: "Receiver reports a different funding signature. Preserve both records for reconciliation." });
-        if (outcome.status !== "NONEXECUTION_CONFIRMED") return json(res, 200, outcome);
-      }
-      // Receiver terminal version and the exact owner session must survive every read.
-      const checked = await readStatus();
-      if (!current() || JSON.stringify(checked) !== JSON.stringify(work)) return json(res, 409, { error: "TIN_CREDIT_RECOVERY_STATE_CHANGED" });
-      (session.tinCreditAttempts ??= []).push({ prepared, workStatus: checked, outcome, clearedAt: Date.now() });
-      session.pendingTinCredit = null;
-      session.pendingTinCreditOperationId = null;
-      return json(res, 200, outcome);
-    } catch {
-      return json(res, 200, { status: "OUTCOME_UNKNOWN", reason: "Funding outcome could not be established. Keep the original attempt and check again." });
-    } finally { prepared.recoveryInFlight = false; }
-  }
-
   if (req.method === "GET" && url.pathname === "/api/tsn/sdk/tin-credit-status") {
     const operationId = String(url.searchParams.get("operationId") ?? "");
     const prepared = session.pendingTinCredit?.workId === operationId ? session.pendingTinCredit
@@ -858,7 +766,9 @@ async function handleApi(req, res, url) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) return json(res, response.status, result);
     if (session.pendingTinCredit === prepared && result.operationId === operationId && result.kind === "AUTHORIZED_FUNDING"
-        && result.status === "CONFIRMED" && result.settlement?.status === "CONFIRMED") prepared.settlementConfirmed = true;
+        && result.status === "CONFIRMED") prepared.creditConfirmed = true;
+    if (session.pendingTinCredit === prepared && result.operationId === operationId && result.kind === "AUTHORIZED_FUNDING"
+        && result.status === "REJECTED") prepared.workRejected = true;
     return json(res, 200, result);
   }
 

@@ -108,6 +108,7 @@
               "api-reference/sdk/modules/quote",
               "api-reference/sdk/modules/send-estimate",
               "api-reference/sdk/modules/settlement-economics",
+              "api-reference/sdk/modules/tcap-deposit-permit",
               "api-reference/sdk/modules/token-registry",
               "api-reference/sdk/modules/tsn-exit",
               "api-reference/sdk/modules/wallet-transfer"

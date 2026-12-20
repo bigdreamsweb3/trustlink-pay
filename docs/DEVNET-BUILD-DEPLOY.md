@@ -3,19 +3,64 @@
 TrustLink program builds and deployments are Devnet-only. There is no localnet
 workflow for these programs.
 
-## Why `--no-idl`
+## Current Devnet upgrades
 
-The deploy artifact is the SBF `.so`. Full Anchor IDL generation can fail on a
-host Rust 1.94 toolchain with Anchor 0.30.1 and the `proc-macro2` macro chain.
-The supported deployment path therefore stabilizes lockfiles, runs the deploy
-doctor, builds with `anchor build --no-idl`, and deploys the resulting SBF
-artifact. The helper prints:
+Devnet enables sBPF v3 and disables new deployments and upgrades of v0–v2.
+The loader rejected a fully uploaded TSNP v0 binary on December 8, 2026 with
+`Detected sbpf_version required by the executable which are not enabled`.
+The deployment tasks now build and check an sBPF v3 ELF before uploading.
+[Validation record](references/TSN-OPERATOR-GUIDE-20261105.md#devnet-sbpf-v3-upgrade-recovery-2026-12-08)
 
-> IDL generation skipped due to host toolchain compatibility; deploying SBF artifact only.
+### Build the v3 artifacts
+
+The Windows npm tasks forward to Ubuntu before building TIP, TSNP, TCAP or
+GPRU. The reference setup uses Agave 4.2.2, `cargo-build-sbf` 4.1.0 and
+platform-tools v1.54. Set `TRUSTLINK_AGAVE_BIN` to the matching Agave `bin`
+directory to select it explicitly. On a fresh WSL installation, run that
+directory's `cargo-build-sbf --install-only --tools-version v1.54` to cache
+the compiler. The artifact check requires the current `EM_BPF` machine value
+and sBPF v3 flags. If the target library is absent, Cargo
+builds it from the bundled Rust sources and may fetch their pinned dependencies.
+Each build uses its existing lockfile and publishes the `.so` in its own
+`target/deploy` directory. Anchor IDL generation is a separate step.
+[Build and verifier results](references/TSN-OPERATOR-GUIDE-20261105.md#current-format-sbpf-v3-artifacts-and-anchor-upload-2026-12-08)
+
+### Upgrade from the v3 artifacts
+
+The npm wrappers upload through `anchor deploy` in the program's workspace.
+Anchor 0.30.1 hands the prepared artifact to `solana program deploy` from its
+process `PATH`. The wrappers place the selected Agave 4 CLI first on that
+`PATH` and pass the verified Devnet RPC, wallet and exact program keypair.
+`TRUSTLINK_AGAVE_DEPLOY_BIN` selects that CLI explicitly. `npm run deploy:doctor`
+prints the build and upload tools. The uploader enforces feature verification
+and normal transaction preflight.
+
+Use the [npm commands below](#one-click-commands) with the configured Devnet RPC
+and authorized upgrade wallet. The wrapper builds the artifact before sending
+transactions. For TSNP, TCAP and GPRU, the default buffer signer includes the
+program name and artifact hash. Keep a signer if its upload needs to resume.
+A retained buffer for an older binary remains available for reconciliation.
+
+During each upload attempt, the wrapper starts a confirmed `getAccountInfo`
+read for the staging buffer as soon as Anchor starts, then samples about every
+15 seconds. The same terminal shows the count and percentage of matching
+nonzero ELF bytes. `Buffer matches the ELF. Awaiting upgrade result` confirms
+an exact artifact match with any extra buffer capacity zero-filled. Anchor
+reports the upgrade result separately.
+
+`upload buffer absent` means the confirmed RPC read found no buffer account.
+`upload progress unavailable` reports a failed buffer read or validation. The
+samples are informational. Anchor's result and the existing retry rules
+determine how the attempt ends.
+
+After an upgrade, dump the program at finalized commitment and compare the local
+artifact with the corresponding prefix of the deployed bytes. Any remaining
+ProgramData capacity should contain zero padding. Reconcile an uncertain CLI
+result before retrying.
 
 ## TIP-only retry and visible upload progress
 
-`npm run programs:devnet:deploy:all` runs TIP first, then the separate TSNP/TCAP/GPRU wrapper. A successful TIP build does not establish a successful deploy, and an interrupted TIP stage prevents that invocation from reaching the later wrapper. If the other three binaries already match chain, retry TIP alone from the same configured WSL prompt:
+`npm run programs:devnet:deploy:all` runs TIP first, then the TSNP/TCAP/GPRU wrapper. An interrupted TIP stage prevents the other builds. To retry TIP alone, run the following in WSL Bash.
 
 ```bash
 ANCHOR_PROVIDER_URL=https://api.devnet.solana.com \
@@ -24,16 +69,13 @@ TRUSTLINK_DEPLOY_MAX_SIGN_ATTEMPTS=5 \
 npm run tip:deploy
 ```
 
-The TIP script accepts explicit RPC/transport/signing-round overrides while preserving configured wallet and program identity. Its default remains RPC transport with twenty signing rounds. `--use-rpc` sends writes through the RPC provider; QUIC sends through validator TPU connections. The Solana CLI describes each signing round as roughly one blockhash lifetime, about a minute; twenty rounds can therefore mean a long upload retry period. Five rounds bounds that retry budget more tightly, and actual completion depends on network/provider conditions.
+The TIP script accepts explicit RPC, transport and signing-round overrides while preserving the configured wallet and program identity. Its default is RPC transport with twenty signing rounds. Agave 4 uses `--use-rpc` for sends through the RPC provider and its default QUIC transport for validator TPU connections. Each signing round is roughly one blockhash lifetime, about a minute. Five rounds give a shorter retry budget than twenty. Actual completion depends on network and provider conditions.
 
-Verbose CLI output and a fifteen-second elapsed-time heartbeat distinguish an active child process from a completed result; the heartbeat does not measure upload percentage. RPC/QUIC failures must still be reconciled with deployed program state. A CLI success or byte match does not initialize the verifier, activate a TCAP root, update Node settings or migrate an old TIN. Use the [documentation/verification ledger](DOCUMENTATION_STATUS.md) for the latest dated program observation and remaining first-credit gates.
+TIP creates or reuses a buffer signer in the WSL temporary directory. Its filename includes the artifact's SHA-256. If Anchor fails, the wrapper keeps the signer for a retry with the same artifact. The wrapper removes the signer file after Anchor exits successfully. Reconcile RPC or QUIC failures with deployed program state before retrying. Verifier initialization, TCAP root activation, Node configuration and TIN migrations follow their own procedures. [Deployment and first-credit evidence](DOCUMENTATION_STATUS.md)
 
 ## One-click commands
 
-The helper uses the existing cross-platform WSL forwarding pattern. When
-invoked from Windows, it forwards lockfile stabilization, doctor checks,
-Anchor/SBF builds, and Solana deployment commands into Ubuntu/WSL before any
-Devnet action starts. No localnet path exists.
+From the repository root, run `npm run deploy:doctor` to check toolchain selection before upgrading. The Windows npm tasks forward the command and configured deployment overrides to Ubuntu.
 
 From the repository root in Ubuntu/WSL, configure the existing Devnet RPC and
 authorized upgrade wallet:
@@ -51,33 +93,49 @@ You may explicitly enter Ubuntu first if needed:
 wsl.exe -d Ubuntu
 ```
 
-Then run the npm command inside the Ubuntu prompt. The repository path is
-normally `/mnt/c/Users/codepara/Desktop/trust-link`.
+The reference checkout is `/mnt/c/Users/codepara/Desktop/trust-link` in WSL.
+Run `npm run programs:devnet:deploy:all` to build and deploy all four programs.
+Run `npm run programs:devnet:deploy` for TSNP, TCAP and GPRU.
 
-Deploy TSNP, TCAP (Transfer Confidential Asset Protocol) and GPRU using the root wrapper:
-
-```bash
-npm run programs:devnet:deploy
-```
-
-Deploy one program:
+Deploy one program from the WSL prompt.
 
 ```bash
+npm run tip:deploy
 npm run tsn:program:deploy:devnet
 npm run tcap:program:deploy:devnet
+npm run gpru:program:deploy:devnet
 ```
 
-Build only (no Devnet write):
+Build only.
 
 ```bash
-npm run tsn:program:build:devnet
-npm run tcap:program:build:devnet
+npm run tip:build
+node scripts/devnet-program-deploy.mjs build all
 ```
 
-Each command runs `deploy:lockfiles:stabilize`, `deploy:doctor`,
-`anchor build --no-idl`, `solana program deploy`, and `solana program show`.
-It prints the working directory, safely redacted RPC host, wallet path,
-program ID, artifact path, build mode and deploy result.
+### Run Anchor directly in WSL
+
+After a successful build, use the matching Agave 4 `bin` directory on `PATH`
+before calling Anchor. This example upgrades TIP on public Devnet from the
+repository root using the existing reference wallet.
+
+```bash
+export PATH="$HOME/.local/share/solana/install/releases/trustlink-cli-v4.2.2/solana-release/bin:$PATH"
+cd tsn-protocol/programs/tip
+anchor deploy --program-name tins_program \
+  --program-keypair target/deploy/tins_program-keypair.json \
+  --provider.cluster devnet --provider.wallet "$HOME/.config/solana/id.json" \
+  -- --use-rpc --commitment confirmed --max-sign-attempts 5
+```
+
+GPRU requires `--program-name tsn_gpru_proof_contract` and
+`--program-keypair gpru-program-keys/gpru-program-keypair.json` in its
+workspace. The npm commands provide preflight keypair and capacity checks,
+provider fallback and buffer recovery.
+
+The TSNP/TCAP/GPRU wrapper runs `deploy:lockfiles:stabilize` and `deploy:doctor`.
+Its deploy mode verifies Devnet before upload and checks ProgramData afterward.
+TIP also verifies Devnet genesis before uploading.
 
 The TSNP/TCAP/GPRU wrapper keeps each workspace's `Anchor.toml` cluster first by
 default, then uses `ANCHOR_PROVIDER_URL` or `SOLANA_RPC_URL` if that cluster is
@@ -90,6 +148,8 @@ Before creating a buffer or submitting a transaction, the wrapper verifies
 Devnet's genesis hash and inspects ProgramData capacity. Each read retries
 temporary DNS, connection, timeout, HTTP 429 and server failures three times,
 with two- and four-second waits and a thirty-second limit per command.
+The bare Agave message `Error: error sending request for url` also triggers
+these read retries.
 `TRUSTLINK_DEPLOY_RPC_READ_ATTEMPTS` accepts 1–5 attempts. After repeated
 availability failure, it checks `TRUSTLINK_DEPLOY_RPC_FALLBACK_URL`, defaulting
 to public Devnet; set that variable to `none` to disable backup selection.
@@ -106,6 +166,25 @@ The expected Devnet program IDs are:
 TSN  TSN31jddtsmUg4D5aEdhY31nwB1e53VJJg9X8NoRP8V
 TCAP tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF
 ```
+
+### Repair WSL DNS before retrying
+
+If the configured RPC and public Devnet both fail during the genesis check,
+compare Windows and Ubuntu DNS from PowerShell. Replace the Helius hostname
+with your configured provider's hostname if it differs.
+
+```powershell
+Resolve-DnsName devnet.helius-rpc.com
+Resolve-DnsName api.devnet.solana.com
+wsl.exe -d Ubuntu -- getent ahostsv4 devnet.helius-rpc.com api.devnet.solana.com
+```
+
+If Windows resolves both hostnames and Ubuntu times out, inspect
+`/etc/resolv.conf` in Ubuntu. With `generateResolvConf = false` in
+`/etc/wsl.conf`, a static nameserver can become unreachable after a network
+change. Back up the resolver file and configure a primary and secondary
+nameserver that answer from Ubuntu. Recheck both hostnames in Ubuntu after a
+short delay before retrying the deployment command.
 
 ### Required upgrade gate before credit bootstrap
 
@@ -145,11 +224,11 @@ Compilation and deployment remain separate from a live credit.
 The deploy helper uses `confirmed` commitment and 20 signing attempts by
 default because large SBF upgrades can exceed a single blockhash window. It
 only pre-extends an existing ProgramData account when the artifact does not
-fit. The npm aliases select RPC first for TCAP/GPRU and QUIC first for TSNP/all,
-with one recovery round that tries each transport using the same buffer.
+fit. The individual TSNP and TCAP aliases select QUIC first, and the individual
+GPRU alias selects RPC first. Each uses one recovery round with the same buffer.
 `TRUSTLINK_DEPLOY_MAX_SIGN_ATTEMPTS` overrides the per-upload signing budget.
 To override transport or recovery rounds, invoke the wrapper directly because
-the npm aliases set those two variables themselves:
+the individual aliases set those two variables themselves.
 
 ```bash
 TRUSTLINK_DEPLOY_TRANSPORT=quic TRUSTLINK_DEPLOY_RECOVERY_ROUNDS=2 \
@@ -159,10 +238,11 @@ node scripts/devnet-program-deploy.mjs deploy tcap
 The direct wrapper defaults to RPC first and three recovery rounds;
 `TRUSTLINK_DEPLOY_RECOVERY_ROUNDS` accepts 1–5.
 
-Before uploading, the helper creates or reuses a protected persistent buffer
-signer in the system temporary directory. This prevents an interrupted upload
-from losing the buffer recovery keypair. A successful upload and post-deploy
-inspection remove an automatically created signer. Exhausted uploads or a
+Before uploading TSNP, TCAP or GPRU, the helper creates or reuses a protected
+buffer signer in the WSL temporary directory. Its default name includes the
+artifact's SHA-256, so retries of the same binary can reuse its buffer. A
+successful upload and post-deploy inspection remove an automatically created
+signer. Exhausted uploads or a
 failed post-deploy inspection retain it and report the incomplete outcome.
 Inspect chain state and deployed bytes before resuming an uncertain upload.
 Set `TRUSTLINK_DEPLOY_BUFFER_SIGNER` to take ownership of a specific signer

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Keypair, PublicKey, ComputeBudgetProgram, SystemProgram } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
+import nacl from "tweetnacl";
 import { createPaymentAuthorization, buildPaymentAuthorizationIntentRequest } from "../dist/payment-authorization.js";
 import { createFundingNoteV1 } from "../dist/gpru/funding-note.js";
-import { assertTsnFundingReadiness, buildCompleteTsnFundingRequest, waitForTsnFundingReadiness } from "../dist/funding-authorization.js";
-import { buildTcapGpruWalletDepositTransaction, GPRU_TCAP_PROGRAM_ID } from "../dist/tcap-gpru-credit.js";
+import { createTsnFundingDepositPermit } from "../dist/funding-authorization.js";
+import { buildTcapDepositPermitInstructions, readSignedTcapDepositPermit } from "../dist/tcap-deposit-permit.js";
+import { GPRU_TCAP_PROGRAM_ID } from "../dist/tcap-gpru-credit.js";
 
 function fixture() {
   const wallet = Keypair.fromSeed(new Uint8Array(32).fill(1)), key = value => new PublicKey(new Uint8Array(32).fill(value));
@@ -18,74 +20,50 @@ function fixture() {
   const authorization = createPaymentAuthorization({ senderWallet: wallet.publicKey.toBase58(), senderIdentity: wallet.publicKey.toBase58(),
     receiverIdentity: "tin:1234567890", tokenMintAddress: mint.toBase58(), tokenDecimals: 6, amount: "1.25", senderFeeAmount: "0",
     totalTokenRequiredUi: 1.25, fundingNoteCommitment: note.commitment });
+  const expiresAt = Math.floor(Date.parse(authorization.expiresAt) / 1000) - 10;
+  const { terms, permit } = createTsnFundingDepositPermit({ senderWallet: wallet.publicKey.toBase58(), tokenMintAddress: mint.toBase58(),
+    senderAuthorizationMessage: authorization.message, fundingNote: note, amountBaseUnits: "1250000", depositAccounts: accounts, expiresAt });
+  const ownerSignature = nacl.sign.detached(permit.message, wallet.secretKey);
   const request = buildPaymentAuthorizationIntentRequest({ paymentId: "original-payment", recipientHash: "ab".repeat(32), recipientTin: "1234567890",
     tokenMintAddress: mint.toBase58(), tokenDecimals: 6, senderWallet: wallet.publicKey.toBase58(), senderAuthorizationMessage: authorization.message,
     senderAuthorizationSignature: "owner-message-signature", senderAuthorizationNonce: authorization.nonce, senderAuthorizationIssuedAt: authorization.issuedAt,
-    senderAuthorizationExpiresAt: authorization.expiresAt, senderFundingMode: "tcap_funded_note_v1", fundingNote: note, amount: "1.25" });
-  const ready = { workId: "original-work", stateVersion: 3, authorizationPayloadCommitment: "ac".repeat(32), expiresAt: authorization.expiresAt,
-    amountBaseUnits: "1250000", depositAccounts: Object.fromEntries(Object.entries(accounts).map(([name, value]) => [name, value.toBase58()])) };
-  const context = { blockhash: key(9).toBase58(), lastValidBlockHeight: 200, contextSlot: 100 };
-  const transaction = buildTcapGpruWalletDepositTransaction({ accounts, amountBaseUnits: 1250000n, fundingNoteCommitment: note.commitment });
-  transaction.instructions.unshift(ComputeBudgetProgram.setComputeUnitLimit({ units: 400000 }));
-  transaction.recentBlockhash = context.blockhash; transaction.sign(wallet);
-  return { wallet, note, authorization, request, ready, context, transaction };
+    senderAuthorizationExpiresAt: authorization.expiresAt, senderFundingMode: "tcap_funded_note_v1", fundingNote: note, amount: "1.25",
+    senderFundingDepositPermit: { terms: { ...terms, owner: terms.owner.toBase58(), source: terms.source.toBase58(), config: terms.config.toBase58(),
+      assetEntry: terms.assetEntry.toBase58(), mint: terms.mint.toBase58(), tokenProgram: terms.tokenProgram.toBase58(), target: terms.target.toBase58(),
+      vault: terms.vault.toBase58(), fundingRoot: terms.fundingRoot.toBase58(), amountBaseUnits: "1250000", expiresAt },
+      ownerSignatureB64: Buffer.from(ownerSignature).toString("base64") } });
+  return { wallet, note, authorization, accounts, terms, permit, ownerSignature, request };
 }
 
-test("staged funding preserves one intent authorization and attaches only the original approved deposit", () => {
-  const f = fixture(), original = JSON.stringify(f.request);
-  const checked = assertTsnFundingReadiness(f.ready, f.request, f.ready.workId);
-  assert.deepEqual(checked, f.ready); assert.notEqual(checked.depositAccounts, f.ready.depositAccounts);
-  const completion = buildCompleteTsnFundingRequest({ request: f.request, readiness: checked, workId: f.ready.workId,
-    senderFundingDepositTxB64: f.transaction.serialize().toString("base64"), senderFundingBlockhashContext: f.context });
-  assert.equal(completion.workId, f.ready.workId); assert.equal(completion.expectedStateVersion, 3);
-  assert.equal(completion.authorizationSignature, f.request.senderAuthorizationSignature);
-  assert.equal(completion.senderFundingDepositTxB64, f.transaction.serialize().toString("base64"));
-  assert.deepEqual(completion.senderFundingBlockhashContext, f.context);
-  assert.equal(JSON.stringify(f.request), original);
-  assert.equal("fundingNote" in completion || "senderAuthorizationMessage" in completion || "paymentId" in completion, false);
-});
-
-test("readiness rejects other work, amount, expired authorization and substituted canonical accounts", () => {
+test("bytecode-ready detached permit is bound to the one sender payment authorization", () => {
   const f = fixture();
-  for (const change of [{ workId: "other" }, { stateVersion: 0 }, { authorizationPayloadCommitment: "bad" },
-    { amountBaseUnits: "1250001" }, { expiresAt: new Date(Date.now() - 1).toISOString() },
-    { expiresAt: new Date(Date.parse(f.authorization.expiresAt) + 1).toISOString() }]) {
-    assert.throws(() => assertTsnFundingReadiness({ ...f.ready, ...change }, f.request, f.ready.workId), /READINESS_DIFFERS/);
-  }
-  for (const name of ["depositor", "mint", "config", "assetEntry", "fundingRootAccount", "tcapProgramId"]) {
-    assert.throws(() => assertTsnFundingReadiness({ ...f.ready, depositAccounts: { ...f.ready.depositAccounts, [name]: f.ready.depositAccounts.source } }, f.request, f.ready.workId), /ACCOUNTS_DIFFERS/);
-  }
-  assert.throws(() => assertTsnFundingReadiness({ ...f.ready, depositAccounts: { ...f.ready.depositAccounts, source: PublicKey.default.toBase58() } }, f.request, f.ready.workId), /ACCOUNTS_INVALID/);
+  const signed = readSignedTcapDepositPermit(f.request.senderFundingDepositPermit);
+  assert.equal(signed.terms.amountBaseUnits, 1250000n);
+  assert.equal(signed.terms.fundingNoteCommitment, f.note.commitment);
+  assert.equal(f.request.senderFundingDepositPermit.terms.ownerSignatureB64, Buffer.from(f.ownerSignature).toString("base64"));
+  assert.equal("senderSignedFundingTransaction" in f.request || "senderFundingBlockhashContext" in f.request, false);
+  assert.equal(f.request.fundingNote.secret, f.note.secret);
+  const instructions = buildTcapDepositPermitInstructions(f.terms, f.ownerSignature, f.wallet.publicKey);
+  assert.equal(instructions.length, 2);
+  assert.equal(instructions[1].data.readBigUInt64LE(8), 1250000n);
 });
 
-test("completion rejects a wallet-replaced blockhash and unauthorized extra transfer", () => {
+test("permit creation rejects a payment for a different note, mint, wallet or expiry", () => {
   const f = fixture();
-  f.transaction.recentBlockhash = new PublicKey(new Uint8Array(32).fill(8)).toBase58(); f.transaction.sign(f.wallet);
-  assert.throws(() => buildCompleteTsnFundingRequest({ request: f.request, readiness: f.ready, workId: f.ready.workId,
-    senderFundingDepositTxB64: f.transaction.serialize().toString("base64"), senderFundingBlockhashContext: f.context }), /BLOCKHASH_DIFFERS/);
-  f.transaction.recentBlockhash = f.context.blockhash;
-  f.transaction.add(SystemProgram.transfer({ fromPubkey: f.wallet.publicKey, toPubkey: new PublicKey(new Uint8Array(32).fill(19)), lamports: 1 }));
-  f.transaction.sign(f.wallet);
-  assert.throws(() => buildCompleteTsnFundingRequest({ request: f.request, readiness: f.ready, workId: f.ready.workId,
-    senderFundingDepositTxB64: f.transaction.serialize().toString("base64"), senderFundingBlockhashContext: f.context }), /EXTRA_INSTRUCTION_INVALID/);
+  for (const change of [
+    { fundingNote: createFundingNoteV1() },
+    { amountBaseUnits: "1250001" },
+    { tokenMintAddress: new PublicKey(Buffer.alloc(32, 9)).toBase58() },
+    { senderWallet: new PublicKey(Buffer.alloc(32, 9)).toBase58() },
+    { expiresAt: Math.floor(Date.parse(f.authorization.expiresAt) / 1000) + 1 },
+  ]) assert.throws(() => createTsnFundingDepositPermit({ senderWallet: f.wallet.publicKey.toBase58(),
+    tokenMintAddress: f.request.tokenMintAddress, senderAuthorizationMessage: f.authorization.message,
+    fundingNote: f.note, amountBaseUnits: "1250000", depositAccounts: f.accounts, expiresAt: f.terms.expiresAt, ...change }), /DIFFERS|DIFFERS_FROM/);
 });
 
-test("readiness polling retries status transport failure and never returns a different work", async () => {
-  let polls = 0;
-  const ready = { operationId: "work", status: "FUNDING_READY", stateVersion: 3, fundingPhase: "AUTHORIZATION", fundingReady: true,
-    fundingReadiness: { expiresAt: new Date(Date.now() + 10000).toISOString(), authorizationPayloadCommitment: "ac".repeat(32) } };
-  const result = await waitForTsnFundingReadiness({ workId: "work", pollIntervalMs: 1, timeoutMs: 1000, getStatus: async () => {
-    if (++polls === 1) throw new Error("temporary read failure"); return polls === 2 ? { ...ready, status: "NODE_VERIFYING", fundingReady: false } : ready;
-  } });
-  assert.equal(result, ready); assert.equal(polls, 3);
-  await assert.rejects(waitForTsnFundingReadiness({ workId: "other", getStatus: async () => ready }), /OPERATION_MISMATCH/);
-  await assert.rejects(waitForTsnFundingReadiness({ workId: "work", getStatus: async () => ({ ...ready, status: "REJECTED", fundingReady: false }) }), /AUTHORIZATION_ENDED/);
-});
-
-test("cancelling readiness polling prevents a late ready response from enabling approval", async () => {
-  const controller = new AbortController();
-  await assert.rejects(waitForTsnFundingReadiness({ workId: "work", signal: controller.signal, getStatus: async () => {
-    controller.abort(new Error("cancelled"));
-    return { operationId: "work", status: "FUNDING_READY", stateVersion: 3, fundingPhase: "AUTHORIZATION", fundingReady: true };
-  } }), /cancelled/);
+test("intent ingress refuses a permit signed by a different wallet or note", () => {
+  const f = fixture();
+  const changed = { ...f.request, senderFundingDepositPermit: { ...f.request.senderFundingDepositPermit,
+    ownerSignatureB64: Buffer.from(fixture().ownerSignature).toString("base64") } };
+  assert.throws(() => readSignedTcapDepositPermit(changed.senderFundingDepositPermit), /Invalid owner signature/);
 });

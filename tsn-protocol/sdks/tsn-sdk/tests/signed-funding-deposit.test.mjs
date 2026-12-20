@@ -42,7 +42,7 @@ test("signed funding rejects old deposits, substituted approval fields and extra
     transaction => transaction.add(transaction.instructions[0]),
     transaction => transaction.add(SystemProgram.transfer({ fromPubkey: wallet.publicKey, toPubkey: key(10), lamports: 1 })),
   ];
-  for (const change of changes) assert.throws(() => assertSignedTcapGpruWalletDepositTransaction(signedWire(change), fields, context), /TCAP_SIGNED_DEPOSIT_/);
+  for (const change of changes) assert.throws(() => assertSignedTcapGpruWalletDepositTransaction(signedWire(change), fields, context), /TCAP_SIGNED_PERMIT_/);
 });
 
 test("signed funding rejects unsigned/tampered wires and malformed or duplicate compute settings", () => {
@@ -56,7 +56,7 @@ test("signed funding rejects unsigned/tampered wires and malformed or duplicate 
     [new TransactionInstruction({ programId: ComputeBudgetProgram.programId, keys: [], data: Buffer.from([2]) })],
     [new TransactionInstruction({ programId: ComputeBudgetProgram.programId, keys: [], data: Buffer.from([0, 0, 0, 0, 0]) })],
     [new TransactionInstruction({ programId: ComputeBudgetProgram.programId, keys: [{ pubkey: key(10), isSigner: false, isWritable: true }], data: Buffer.from([2, 1, 0, 0, 0]) })],
-  ]) assert.throws(() => assertSignedTcapGpruWalletDepositTransaction(signedWire(transaction => transaction.add(...budget)), fields, context), /TCAP_SIGNED_DEPOSIT_/);
+  ]) assert.throws(() => assertSignedTcapGpruWalletDepositTransaction(signedWire(transaction => transaction.add(...budget)), fields, context), /TCAP_SIGNED_PERMIT_/);
 });
 
 test("signed funding rejects a wallet-replaced blockhash despite a valid owner signature", () => {

@@ -9,5 +9,5 @@ async def test_failure_bound(self):
         await run_cycle(node)
     self.assertEqual(len(node.requests), 6)
     self.assertEqual(sleep.await_count, 5)
-    self.assertNotIn("coordinate", node.events)
+    self.assertEqual(node.events.count("coordinate"), 6)
     self.assertEqual(node.processed, [])

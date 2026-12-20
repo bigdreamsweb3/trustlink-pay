@@ -11,6 +11,8 @@ from typing import Any
 import base64
 import binascii
 import hashlib
+import os
+from pathlib import Path
 from typing import Any, Callable, Protocol
 
 class Dependencies(Protocol):
@@ -18,13 +20,18 @@ class Dependencies(Protocol):
     TSN_PROGRAM_ID: Any
     _read_tcap_shared_replay_root: Callable[..., Any]
     _tcap_credit_bytes32: Callable[..., Any]
+    clean_env: Callable[..., Any]
+    ensure_funding_snapshot: Callable[..., Any]
+    funding_membership_after_deposit: Callable[..., Any]
     funding_root_address: Callable[..., Any]
     read_funding_root: Callable[..., Any]
     select_funding_root: Callable[..., Any]
     solana_rpc: Callable[..., Any]
 
 
-async def _assert_tcap_gpru_credit_program_preconditions(node: Dependencies, transition: dict[str, Any]) -> None:
+async def _assert_tcap_gpru_credit_program_preconditions(
+    node: Dependencies, transition: dict[str, Any], funding_context: dict[str, Any] | None = None,
+) -> None:
     """Check TCAP config, shared replay root and asset accounts before authorization."""
     accounts = transition.get("depositAccounts")
     accounts = accounts if isinstance(accounts, dict) else {}
@@ -47,9 +54,34 @@ async def _assert_tcap_gpru_credit_program_preconditions(node: Dependencies, tra
         raise ValueError("TCAP_SHARED_REPLAY_ROOT_CHANGED_BEFORE_SETTLEMENT")
     funding_state = await node.read_funding_root(node.solana_rpc, node.TCAP_PROGRAM_ID)
     if (transition.get("fundingRootAccount") != str(node.funding_root_address(node.TCAP_PROGRAM_ID)[0])
-            or funding_state["address"] != transition["fundingRootAccount"] or funding_state["count"] == 0):
+            or funding_state["address"] != transition["fundingRootAccount"]):
         raise ValueError(FUNDING_ROOT_INVALID)
-    node.select_funding_root(funding_state, transition["proof"]["publicInputs"][12])
+    if transition.get("atomicDeposit") is True:
+        try:
+            base_count = int(str(transition.get("fundingBaseCount")))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(FUNDING_ROOT_INVALID) from exc
+        if (base_count != int(funding_state["count"])
+                or transition.get("fundingBaseRoot") != funding_state["root"]):
+            raise ValueError("TCAP_FUNDING_ROOT_CHANGED_BEFORE_SETTLEMENT")
+        if not isinstance(funding_context, dict):
+            raise ValueError("Atomic deposit funding context is required")
+        if base_count == 0:
+            snapshot = {"root": funding_state["root"], "leaves": [], "published": False}
+        else:
+            directory = Path(node.clean_env(os.environ.get("GPRU_HIDDEN_HEAD_WITNESS_DIR")))
+            snapshot = await node.ensure_funding_snapshot(directory, funding_state, node.solana_rpc, node.TCAP_PROGRAM_ID)
+        membership = node.funding_membership_after_deposit(
+            snapshot, str(funding_context["fundingNoteCommitment"]), int(funding_context["tokenId"]),
+            int(funding_context["depositAmountBaseUnits"]),
+        )
+        proof_root = node._tcap_credit_bytes32(transition["proof"]["publicInputs"][12], "proof.publicInputs[12]")
+        if proof_root != bytes.fromhex(membership["fundingRoot"]):
+            raise ValueError("Atomic deposit proof does not use the post-deposit funding root")
+    else:
+        if funding_state["count"] == 0:
+            raise ValueError(FUNDING_ROOT_INVALID)
+        node.select_funding_root(funding_state, transition["proof"]["publicInputs"][12])
     reserve_address = str(transition.get("reserveState") or "")
     if not reserve_address:
         raise ValueError("TCAP reserve state address is required")

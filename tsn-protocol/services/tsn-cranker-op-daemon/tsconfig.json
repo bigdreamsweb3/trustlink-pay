@@ -21,6 +21,7 @@
     "scripts/**/*",
     "src/**/*.ts",
     "../tsn-crosschain/src/**/*.ts",
+    "../../sdks/tsn-cranker-sdk/src/tcapDepositPermit.ts",
     "../../sdks/tsn-sdk/legacy/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]

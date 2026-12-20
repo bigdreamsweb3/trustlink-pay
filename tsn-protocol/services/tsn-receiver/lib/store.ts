@@ -2,8 +2,6 @@
 import { workDependencies } from "./work/runtime";
 import { receive as receiveComponent } from "./work/receive";
 export const receive = receiveComponent.bind(null, workDependencies);
-import { attachSignedFunding as attachSignedFundingComponent } from "./work/attach-signed-funding";
-export const attachSignedFunding = attachSignedFundingComponent.bind(null, workDependencies);
 import { list as listComponent } from "./work/list";
 export const list = listComponent.bind(null, workDependencies);
 import { listKind as listKindComponent } from "./work/listKind";

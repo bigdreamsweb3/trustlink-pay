@@ -12,7 +12,7 @@ trustlink_escrow = "TSN31jddtsmUg4D5aEdhY31nwB1e53VJJg9X8NoRP8V"
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "https://devnet.helius-rpc.com/?api-key=4758403f-e1c0-4013-9d93-b0efced1b123"
+cluster = "https://devnet.helius-rpc.com/?api-key=157b9d70-e817-455f-8939-c689228607df"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

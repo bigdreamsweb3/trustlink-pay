@@ -15,6 +15,7 @@ import {
   GPRU_TCAP_PROGRAM_ID,
   resolveTcapGpruDepositAccounts,
 } from "./tcap-gpru-credit.js";
+import { readSignedTcapDepositPermit, type SignedTcapDepositPermit } from "./tcap-deposit-permit.js";
 
 export function createSenderPaymentAuthorizationMessage(params: {
   fundingNoteCommitment: string;
@@ -203,6 +204,7 @@ export function buildPaymentAuthorizationIntentRequest(params: {
   senderFeeAmount?: string | number | null;
   senderFundingMode: "tcap_funded_note_v1";
   fundingNote: FundingNoteV1;
+  senderFundingDepositPermit: SignedTcapDepositPermit;
   amount: string | number;
   destinationNetwork?: string | null;
   destinationExecutor?: string | null;
@@ -212,7 +214,7 @@ export function buildPaymentAuthorizationIntentRequest(params: {
   source?: string;
 }): CreateIntentRequest {
   if ("senderSignedFundingTransaction" in params || "senderFundingDepositTxB64" in params || "senderFundingBlockhashContext" in params) {
-    throw new Error("TSN_INITIAL_INTENT_REQUIRES_MESSAGE_AUTHORIZATION_ONLY");
+    throw new Error("TSN_INTENT_REQUIRES_A_DETACHED_FUNDING_PERMIT");
   }
   const fundingNote = assertFundingNoteV1(params.fundingNote);
   const signedMessage = params.senderAuthorizationMessage.startsWith("TSN Cross-Chain Payment Intent\n")
@@ -231,6 +233,13 @@ export function buildPaymentAuthorizationIntentRequest(params: {
   const requestFee = Number(feeValue);
   if (!Number.isFinite(requestFee) || parseTokenAmountToBaseUnits(String(requestFee), decimals, { allowZero: true }) !== feeBaseUnits) {
     throw new Error("Sender fee cannot be represented exactly in the TSN intent request");
+  }
+  const permit = readSignedTcapDepositPermit(params.senderFundingDepositPermit, GPRU_TCAP_PROGRAM_ID);
+  if (permit.terms.owner.toBase58() !== params.senderWallet || permit.terms.mint.toBase58() !== params.tokenMintAddress
+      || permit.terms.amountBaseUnits !== amountBaseUnits
+      || permit.terms.fundingNoteCommitment !== fundingNote.commitment
+      || permit.terms.expiresAt > Math.floor(signedMessage.expires.getTime() / 1000)) {
+    throw new Error("TCAP deposit permit differs from the sender-signed payment intent");
   }
   return {
     ...buildCreateIntentRequest({
@@ -257,5 +266,6 @@ export function buildPaymentAuthorizationIntentRequest(params: {
     ...(params.recipientAmount == null
       ? {}
       : { recipientAmount: params.recipientAmount }),
+    senderFundingDepositPermit: params.senderFundingDepositPermit,
   };
 }

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "cluster": "devnet",
+  "provenance": {
+    "experiment": "Two private credits and complete TCAP epoch accounting",
+    "source": "https://github.com/bigdreamsweb3/trustlink-pay/blob/55fcf12df3650822727d3262af9ff1333294d7ac/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md#L5-L17",
+    "rpcEndpoint": "https://api.devnet.solana.com",
+    "rpcMethod": "getTransaction",
+    "commitment": "finalized",
+    "maxSupportedTransactionVersion": 1,
+    "recheckedOn": "2026-12-08"
+  },
+  "evidence": [
+    {
+      "stage": "deposit",
+      "label": "Funding for the first credit",
+      "slot": 522200880,
+      "signature": "5mJhdrh4WZsffgjhV6Djg35F3eoMjwua5AwPDVBBJzGicSwt8M4p5HVrrTFrhQsDEpQymYqbi3u1jAsJ3bksMqWN",
+      "feeLamports": 25000,
+      "computeUnits": 163530,
+      "source": "https://explorer.solana.com/tx/5mJhdrh4WZsffgjhV6Djg35F3eoMjwua5AwPDVBBJzGicSwt8M4p5HVrrTFrhQsDEpQymYqbi3u1jAsJ3bksMqWN?cluster=devnet"
+    },
+    {
+      "stage": "credit",
+      "label": "First private credit with epoch account creation",
+      "slot": 522872359,
+      "signature": "4TZpQzMoVpvP6iZ8uPNjZrmhRTqDdZcQp3wjgRSBcePD7wgDBcXVehTirzbpX9QEopaHip6edKN4MdA28dFXvDXk",
+      "feeLamports": 10000,
+      "computeUnits": 951143,
+      "programComputeUnits": {
+        "tsnp": 365378,
+        "tcap": 336554,
+        "gpru": 241381,
+        "memo": 585765
+      },
+      "epochAccountRentLamports": 1341120,
+      "source": "https://explorer.solana.com/tx/4TZpQzMoVpvP6iZ8uPNjZrmhRTqDdZcQp3wjgRSBcePD7wgDBcXVehTirzbpX9QEopaHip6edKN4MdA28dFXvDXk?cluster=devnet"
+    },
+    {
+      "stage": "deposit",
+      "label": "Funding for the second credit",
+      "slot": 522870907,
+      "signature": "3KYNEk5oqfCGA9uZoD3spccH2idkwRu9Jg2BbUbwYtm4ZY4FC9x7ZDdADBMhfEUuduzVQacLpJM9hWggXQ9TAwCn",
+      "feeLamports": 25000,
+      "computeUnits": 163531,
+      "source": "https://explorer.solana.com/tx/3KYNEk5oqfCGA9uZoD3spccH2idkwRu9Jg2BbUbwYtm4ZY4FC9x7ZDdADBMhfEUuduzVQacLpJM9hWggXQ9TAwCn?cluster=devnet"
+    },
+    {
+      "stage": "credit",
+      "label": "Second private credit reusing the epoch account",
+      "slot": 522873157,
+      "signature": "25j73WqqHjqbCqJ2gZPXS1SgB8mfznfdbxL1pEgeaZ8bbV21Khk8ZJvB4PdyZJCMGxVxEeR6svfF11eLcogNUgtM",
+      "feeLamports": 10000,
+      "computeUnits": 950968,
+      "programComputeUnits": {
+        "tsnp": 363210,
+        "tcap": 334390,
+        "gpru": 245444,
+        "memo": 587758
+      },
+      "epochAccountRentLamports": 0,
+      "source": "https://explorer.solana.com/tx/25j73WqqHjqbCqJ2gZPXS1SgB8mfznfdbxL1pEgeaZ8bbV21Khk8ZJvB4PdyZJCMGxVxEeR6svfF11eLcogNUgtM?cluster=devnet"
+    },
+    {
+      "stage": "accounting",
+      "label": "Aggregate liability accounting for the two credits",
+      "slot": 522873512,
+      "signature": "4nXYXZgPjdXb43Sc7LcJ9gFoXteXTT8u6DdWyB7f5yB4v7YQpqAf2qmSx5YMfFAXp3DTYTF8eZbDYYeXWZYFfdQG",
+      "feeLamports": 10000,
+      "computeUnits": 136457,
+      "programComputeUnits": {
+        "tcap": 136457,
+        "gpru": 113446
+      },
+      "source": "https://explorer.solana.com/tx/4nXYXZgPjdXb43Sc7LcJ9gFoXteXTT8u6DdWyB7f5yB4v7YQpqAf2qmSx5YMfFAXp3DTYTF8eZbDYYeXWZYFfdQG?cluster=devnet"
+    }
+  ],
+  "comparability": [
+    "These five finalized Devnet transactions record one historical two-credit experiment. Use them as a per-stage fee and compute reference.",
+    "Transaction fees come from RPC metadata. Epoch account rent is shown separately.",
+    "Program compute comes from runtime logs. Parent invocation totals include their nested calls, so summing those entries double-counts compute.",
+    "Compare each stage at the same acceptance boundary, with equivalent proof, custody, and durability guarantees. An off-chain channel acknowledgment has different guarantees from a finalized TSN credit.",
+    "The sample contains no withdrawal or TIN-to-TIN debit. It cannot establish throughput, tail latency, or the cost of a complete round trip."
+  ]
+}

@@ -27,7 +27,9 @@
       "lines": 17,
       "status": "CURRENT",
       "reason": "Active repository instruction/policy, not evidence of runtime behavior.",
-      "evidence": ["AGENTS.md"],
+      "evidence": [
+        "AGENTS.md"
+      ],
       "statusStatements": [
         {
           "line": 5,
@@ -42,8 +44,8 @@
     {
       "path": "README.md",
       "title": "TrustLink Labs / TSN",
-      "sha256": "10b0b3345ed4eb3e72dfa2e52dbc778fd47cb802e9e69e09c5c1a9baca35a830",
-      "lines": 322,
+      "sha256": "15d07b2c5b390ac75b8adeeeec5c179e44eac595bf3a99349f2d5c6b0e885bb3",
+      "lines": 320,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -66,31 +68,31 @@
           "text": "The project is still developing its experimental first release, **v1**, with"
         },
         {
-          "line": 191,
+          "line": 189,
           "text": "Current experimental native credit uses TSNP `tin_credit_v1` → TCAP `tin_credit_v1` → GPRU `verify_tin_credit_v1`. It advances the authenticated head/nullifier root and blinded epoch transcript with no tokens moving or liability counters changing. Separate Node/Receiver/Cranker epoch work proves the complete 2–64-credit total before TCAP reclassifi"
         },
         {
-          "line": 214,
+          "line": 212,
           "text": "## Historical architecture boundary"
         },
         {
-          "line": 218,
+          "line": 216,
           "text": "only for historical auditability. New integrations must not target ZK-PRU as a"
         },
         {
-          "line": 219,
+          "line": 217,
           "text": "receiving, balance or spending architecture. See the [ZK-PRU retirement note](docs/ZK-PRU-RETIRED.md)."
         },
         {
-          "line": 233,
+          "line": 231,
           "text": "a matching deployment or current account readiness. See [Devnet build and deploy](docs/DEVNET-BUILD-DEPLOY.md), the [historical TCAP Devnet preparation](docs/TCAP-V2-DEVNET.md), the [historical TCAP debit and credit design](docs/TCAP-V2-DEBIT-CREDIT-DESIGN.md), and the [legacy TCAP smoke notice](docs/tcap-devnet-credit-smoke.md)."
         },
         {
-          "line": 235,
+          "line": 233,
           "text": "## Historical Devnet evidence: first wallet-assisted TIN-to-TIN test"
         },
         {
-          "line": 238,
+          "line": 236,
           "text": "receiving path. It is preserved here as historical transaction evidence only;"
         }
       ]
@@ -98,8 +100,8 @@
     {
       "path": "terminal-dev.md",
       "title": "Terminal Command Reference",
-      "sha256": "f2d02f71faf10b7bc0dcea8aba286b00d9f84c13d10a27ee97381568355f884b",
-      "lines": 114,
+      "sha256": "bc9efd86808c2b2a45c0c437aac23a352e33109fb89855b394a147639aeb7961",
+      "lines": 118,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
@@ -108,7 +110,7 @@
     {
       "path": ".agents/GPRU_MEMO_DELTA_PROOF_FINDING.md",
       "title": "Memo delta finding and dated verification checkpoints",
-      "sha256": "a74cfddefa781abf6a41af929311aeb8ffc308d4d5e246110ff863b315b83c6e",
+      "sha256": "7c4eadc7fce1f05c166981125c060a048ca759ed385ef6efbace661f1f5b3bbe",
       "lines": 36,
       "status": "HISTORICAL",
       "reason": "Original work order/design/checkpoint preserved behind explicit historical boundary and current-reference pointers. Old commands, ABI and pass/fail claims are not active instructions or current runtime evidence.",
@@ -236,7 +238,7 @@
     {
       "path": ".agents/architecture-terminology.md",
       "title": "TrustLink naming and protocol boundaries",
-      "sha256": "ec81d2477f54809d2fdef722857b9d8273ea61ee582a73e3f778d4dcb96182f7",
+      "sha256": "b8ede549deb1d9a2e2024a85de9bc08ce84be1828daa1373b6c32765b9da8f2e",
       "lines": 50,
       "status": "CURRENT",
       "reason": "Current naming/engineering guidance and explicit user-directed retirement scope, not execution evidence.",
@@ -353,7 +355,7 @@
     {
       "path": ".agents/protocol-cleanup-index.md",
       "title": "TSNP Index and Cleanup Guardrails",
-      "sha256": "b2c3022e1b1f2b15ae2f8c997069e31e01f8236c03cc700820655836a8c977e7",
+      "sha256": "707e5fc1c2838eb532c04cf5cfc082000c7cc5eadcbc81d5f180195290bb13ca",
       "lines": 310,
       "status": "CURRENT",
       "reason": "Current naming/engineering guidance and explicit user-directed retirement scope, not execution evidence.",
@@ -608,7 +610,7 @@
     {
       "path": "docs/CURRENT-ARCHITECTURE.md",
       "title": "TSNP, TIP, GPRU, and TCAP: source-backed architecture within TSN",
-      "sha256": "e416e7a759bd9500e3e609cb0f7a5a078c62c8ff84eef090a1d2035e3128b4a1",
+      "sha256": "b37415f9507a698d1ae5854177a8e8ca5c334c18d5e7424600e55789e497f6d7",
       "lines": 54,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled private credit and complete aggregate epoch accounting, reviewed November 7. Offline checks remain separate from unverified SBF, matching activation, live flow and full privacy.",
@@ -643,22 +645,22 @@
     {
       "path": "docs/DEVNET-BUILD-DEPLOY.md",
       "title": "Devnet build and deploy",
-      "sha256": "2cf7fe109f4509ac460d468f624e9137df4edcb42cc1fdd2a0194dde1fbbc05f",
-      "lines": 210,
+      "sha256": "772bd4ca84825b139116f33c2a59c3c9997226336c486f6fd1612ed698845725",
+      "lines": 290,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
       "statusStatements": [
         {
-          "line": 126,
+          "line": 205,
           "text": "Only after verifying the intended binary and actual old account layout should you perform a required config migration. The historical bootstrap below is separate from current native funded-note setup."
         },
         {
-          "line": 174,
+          "line": 254,
           "text": "## Historical TCAP credit bootstrap defaults"
         },
         {
-          "line": 176,
+          "line": 256,
           "text": "The following retained epoch/AcceptedIntent fixture describes a separate historical smoke-test family. Its commands are not the current funded-note installation procedure and are not present as root-package credit aliases. Use [the current operator guide](RUN-YOUR-OWN-TSN.md) for new native credits."
         }
       ]
@@ -760,8 +762,8 @@
     {
       "path": "docs/DOCUMENTATION_STATUS.md",
       "title": "TSN documentation reconstruction status and continuation record",
-      "sha256": "aad47c4754954f235312520bd4c634ce2bc0bb865e2b066f7f7fdf7d8f09c81d",
-      "lines": 489,
+      "sha256": "379d3672d388651bf6e751390aa548a65414b646b7dbcf5f98604b3d4e46ffea",
+      "lines": 492,
       "status": "CURRENT",
       "reason": "Records the full TSN product vision, source retirement, bounded verification and outstanding publication/fixture limits; not a claim of completed production capabilities.",
       "evidence": [
@@ -845,87 +847,91 @@
           "text": "[ADR-005](laboratory/decisions/ADR-005-private-amount-and-adaptive-pools.md) is now EXPERIMENTAL implementation: blinded credit amount, no individual liability reclassification, sealed positive-funding pools/common release windows and separate complete epoch accounting. Node/Receiver/Cranker contracts, SDK recovery, program/circuit layouts and oper"
         },
         {
-          "line": 210,
+          "line": 209,
           "text": "The internal [Laboratory and Engineering Record](laboratory/README.md) extends the existing team and protocol-flow directories. It contains foundations, an implementation map, component/function records, the explicit native-credit account/CPI ABI, cryptography, invariants, state/route/accounting diagrams, technology roles, operations, test evidence"
         },
         {
-          "line": 226,
+          "line": 225,
           "text": "The [reconciliation register](laboratory/reconciliation-register.md) records fourteen documentation discrepancies and the later locally tested native authorization-envelope correction with source evidence. Corrections include `recipientHash` being the resolved owner commitment rather than the TIN; twelve proof inputs/thirteen IC points; implemented"
         },
         {
-          "line": 228,
+          "line": 227,
           "text": "November 2 public-signature nullifier and November 5 amount-public funded-note observations remain historical. The private-credit replacement uses secret-derived nullifiers and blinded amount commitments with separate aggregate accounting. Deposit/epoch totals, roots, points, ciphertext, accounts, timing, Node knowledge and recipient/head correlati"
         },
         {
-          "line": 244,
+          "line": 243,
           "text": "- The final [local link/navigation audit](references/link-check.json) passed with **zero issues**, including frontmatter and balanced fences. Remote URLs and anchor fragments remain unverified; uncommitted source links may not yet exist on remote main."
         },
         {
-          "line": 252,
+          "line": 251,
           "text": "The later [verifier-initialization experiment](laboratory/experiments/EXP-20261102-verifier-initialization.md) records the user's reported successful deployment, the discovered oversized initializer, the staged GPRU source/build fix and read-only root/verifier/signer checks. It requires a new GPRU deployment before enrollment. This later protocol e"
         },
         {
-          "line": 260,
+          "line": 259,
           "text": "The inventory currently covers **276 relevant documents**: 146 CURRENT, 76 UNVERIFIED, three PROPOSED, nineteen EXPERIMENTAL, twenty-six HISTORICAL, three RETIRED and three VERIFIED experiment records. No page was labeled DEPRECATED without evidence that it is actually being phased out. The [claim inventory](references/technical-claim-inventory.jso"
         },
         {
-          "line": 264,
+          "line": 263,
           "text": "Historical adoption dates, original alternatives, claimed failed experiments and external governance approvals need original records. The two reconstructed experiments and four ADRs do not invent those missing facts. Complete runtime reachability of retained debit/exit, epoch/reimbursement, threshold-provider and cross-chain paths remains unresolve"
         },
         {
-          "line": 272,
+          "line": 271,
           "text": "3. **Resolve the privacy-design discrepancy.** Decide whether public funding-to-credit linkage is acceptable for this contract. If a replacement is proposed, define the replay/security/authorization relation across program, SDK, Receiver, Node and Cranker before any implementation; do not add an undocumented compatibility path."
         },
         {
-          "line": 300,
+          "line": 299,
           "text": "The final artifact built successfully with `anchor-0.30.1 build --no-idl` under Solana 1.18.26. [Four offline SBF regressions](../scripts/tests/test_tin_route_sbf.py) passed with `.\\.venv\\Scripts\\python.exe scripts/tests/test_tin_route_sbf.py`, covering direct and staged second-route creation, independent Poseidon root expectations, stage closure, "
         },
         {
-          "line": 308,
+          "line": 307,
           "text": "The [Cranker transaction map](laboratory/cranker-transaction-map.md) documents every current daemon branch, transaction/instruction/CPI boundaries, signers/payers, transports, account/result checks and retry limitations. Laboratory, experiment, operations, TIN evidence and public Cranker pages link the record. Current registry version references we"
         },
         {
-          "line": 346,
+          "line": 345,
           "text": "Receiver `npm test` passed typechecking and all 14 tests. Node's focused hidden-head suite ran 33 tests: 31 passed and two opt-in circuit/proof tests skipped. Python syntax checks passed. A read-only invocation of the corrected live TCAP preflight passed at Devnet slot 517908759 for 100000 base units: the asset was Active/Approved, unpaused and non"
         },
         {
-          "line": 370,
+          "line": 369,
           "text": "Receiver typechecking and 16 tests passed; the offline HTTP transport test and focused TypeScript check of the transport/test/Cranker caller passed. The receipt matcher and authenticated endpoint preview passed against the real finalized transaction through read-only RPC. Replacement HTTP confirmation, endpoint live mutation and owner recovery rema"
         },
         {
-          "line": 393,
+          "line": 391,
           "text": "[Build and operate your own TSN](RUN-YOUR-OWN-TSN.md) now records reference versus independent deployments, actual tool/package/setup commands, authority/key ownership, thirteen-input artifacts, persistent .env precedence, snapshot bootstrap, service startup and SDK/application integration. Root AGENTS requires the [.agents maintenance rule](../.ag"
         },
         {
-          "line": 395,
+          "line": 393,
           "text": "The supplied failures include three Node simulation rejections and one VERIFIED funding attempt failing at Cranker submission. XP now refreshes its hash after amount approval; gateway bank failover preserves the request; Node leaves partial RPC invalidity unknown and retries HTTP 5xx/transport failures under its renewed lease. Failed funding displa"
         },
         {
-          "line": 403,
+          "line": 401,
           "text": "[ADR-005](laboratory/decisions/ADR-005-private-amount-and-adaptive-pools.md) and [the ABI](laboratory/credit-abi.md) now describe the experimental private-amount replacement. Individual credits publish blinded commitments and update root/transcript without public liability reclassification. Positive sealed pools require two wallet sources and commo"
         },
         {
-          "line": 407,
+          "line": 405,
           "text": "Both documentation trees, README diagrams, persistent operator/prover guidance and agent maintenance pointers were reconciled. Remaining current overview/lifecycle/security summaries using the old amount/signature-nullifier/per-credit liability semantics were corrected, while dated receipts remain historical. Final checks covered 276 documents, 36 "
         },
         {
-          "line": 411,
+          "line": 409,
           "text": "The user deferred public run-your-own-TSN guidance while TSN is under construction. The complete procedure remains in docs/RUN-YOUR-OWN-TSN.md with an explicit internal publication boundary. Its public MDX page and navigation entry were removed, along with promotion from both README entry points, Node/Receiver/Cranker/gateway service READMEs and th"
         },
         {
-          "line": 428,
+          "line": 425,
           "text": "TrustLink/TSN remains in development for its experimental first release, **v1**. Terminology, architecture policy, maintenance guidance, both README entry points and current private-credit explanations now distinguish that product release from existing internal instruction/account/domain encodings. Exact serialized identifiers remain source-accurat"
         },
         {
-          "line": 459,
+          "line": 456,
           "text": "The user's November 14 recovery output records resolution of `settlement-54bbac67ede3175e52ece131ca2279f3`; the subsequent Cranker log is for a different queued settlement, `settlement-62e424aa6ebf25982c65e9b498507223`, rejected with program error `6023`. The prior chat's diagnostic simulations attributed this to TCAP `InvalidFundingRoot` after acc"
+        },
+        {
+          "line": 490,
+          "text": "The current TCAP source serializes the funding account to 10,306 bytes. Its JS setup decoder, GPRU validator, Node decoder, Cranker validator and channel SDK reader now match version 3 and its 72-byte history entries. The internal ABI and operator runbook state the exact offsets and distinguish V1/V2 migration from ordinary runtime decoding. The pu"
         }
       ]
     },
     {
       "path": "docs/GETTING-STARTED-LIVE.md",
       "title": "TrustLink Labs: Live Testing and Contributor Guide",
-      "sha256": "9b71f5bd43b3a737685e8665ea8aaf4f48932da1eb38b36ea1f61ecb8e10eaea",
+      "sha256": "262f212222e72fba1f4904bcd765a1639386e4676db4269a40a0eedda005e3a1",
       "lines": 194,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
@@ -984,7 +990,7 @@
     {
       "path": "docs/GROTH16-PROVER-AND-KEY-ARTIFACTS.md",
       "title": "GPRU Groth16 prover and key artifacts",
-      "sha256": "0410ffe8aa02bf4ea9fbd1e1759150d54f0769bda8cc0613c48a3d634490e085",
+      "sha256": "2b16827ce0f0e58958cbd6e7728840d9e185ee35110b9d5bebf4bf3c0a1fdd32",
       "lines": 174,
       "status": "CURRENT",
       "reason": "Current native-credit contracts reconciled with inspected source. Local observations are explicitly dated; deployment, complete settlement and independent privacy review are not inferred. This classification is not a claim that every described operation passed a live test.",
@@ -1042,7 +1048,9 @@
       "lines": 7,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 1,
@@ -1128,8 +1136,8 @@
     {
       "path": "docs/REPOSITORY-SECURITY.md",
       "title": "Local repository security",
-      "sha256": "453695bd81bd0929f20af8a1b21c2d5ca749b06fc30e86c9a32a7e42075dcaa7",
-      "lines": 113,
+      "sha256": "c524cf9a0c0001c8e97d77127e41de1fda414d11c927a8b04edd4d2913577a36",
+      "lines": 127,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -1157,8 +1165,8 @@
     {
       "path": "docs/RUN-YOUR-OWN-TSN.md",
       "title": "Build and operate your own TSN",
-      "sha256": "15a8938076ec2864eac27fb466d6a75a66f3dca0e00dce9a1bc5e11b1d8aeb84",
-      "lines": 568,
+      "sha256": "4d0296e9346dd0037271e615da7cbd11fcbfa623f61ba7c689d058b2232a66b1",
+      "lines": 656,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -1178,55 +1186,67 @@
           "text": "**Status: EXPERIMENTAL first-release v1 procedure, naming reviewed 2026-11-14.** The current source removes sealed funding pools and two-depositor release scheduling. The [November 8 record](laboratory/experiments/EXP-20261108-remove-funding-pools.md) separates offline checks from unperformed program deployment, in-place funding-root migration and "
         },
         {
-          "line": 291,
+          "line": 178,
+          "text": "TCAP governance initializes the new global funded-note root once. Existing 1,081-byte V1 and 6,209-byte V2 roots require the one-time same-PDA migration to the 10,306-byte V3 layout after a compatible TCAP program is deployed. The migration preserves root/count/frontier and authenticated V2 root history, fills the rent shortfall, and marks unavaila"
+        },
+        {
+          "line": 304,
           "text": "For Receiver, configure `TSN_RPC_URL`, `TSN_PROGRAM_ID`, Node public verification pin, shared work credential, encrypted payload key and `TSN_RECEIVER_PUBLIC_URL`. Production storage uses Cloudflare D1 JSON records through the authenticated private record-store Worker; Firebase is retired. The guarded JSON adapter is for isolated local testing only"
         },
         {
-          "line": 344,
+          "line": 371,
           "text": "Then deploy updated Receiver source through its existing user-controlled Vercel workflow and reload the existing local Node/Cranker processes. Firebase SDKs, direct Node Firebase adapters, Firebase-only wake-token route and rules/config are retired; Cranker uses existing authenticated polling. Old private `.env` values were untouched and do not con"
         },
         {
-          "line": 431,
-          "text": "**Memo public-input count rejection.** `GPRU transaction record is missing its twelve public hidden-head inputs` came from an obsolete Node Memo-length guard rejecting the current thirteen-input proof. The corrected validator requires exactly thirteen; historical twelve-input receipt decoding remains separate. Reload Node and Receiver in their exis"
-        },
-        {
-          "line": 441,
-          "text": "This guide is the internal installation/operation entry for the experimental first release, v1. Agents must read [.agents/tsn-operator-guide-policy.md](../.agents/tsn-operator-guide-policy.md) when changing any installation, deployment, initialization, service/configuration, SDK integration or recovery method. Update the affected steps, source refe"
-        },
-        {
-          "line": 447,
-          "text": "Current credit uses the canonical shared funding account, its authenticated current/recent roots and the private amount proof. Pool accounts, capture submissions, source-wallet admission counts, release calibration and the pool-recovery endpoint/CLI are retired. Receiver coordinates settlement and complete `TCAP_EPOCH_ACCOUNTING` work. Native settl"
-        },
-        {
-          "line": 455,
-          "text": "Node reconstructs membership at the selected root/count and confirms it remains current or retained before publication/authorization. More than 128 newer deposited roots can retire an older proof context; unsigned work then requires fresh verification under the existing lease/version/no-checkpoint guards. The latest shared private head/nullifier st"
+          "line": 427,
+          "text": "**Historical owner-signed deposits.** Preserve and reconcile earlier funding signatures and openings during an upgrade. The [November 18 staged-funding record](references/STAGED-FUNDING-20261118.md) and [funding isolation checkpoints](references/FUNDING-ISOLATION-20261125.md) document the former blockhash tuple and exact-wire recovery. The independ"
         },
         {
           "line": 459,
+          "text": "**Memo public-input count rejection.** `GPRU transaction record is missing its twelve public hidden-head inputs` came from an obsolete Node Memo-length guard rejecting the current thirteen-input proof. The corrected validator requires exactly thirteen; historical twelve-input receipt decoding remains separate. Reload Node and Receiver in their exis"
+        },
+        {
+          "line": 469,
+          "text": "This guide is the internal installation/operation entry for the experimental first release, v1. Agents must read [.agents/tsn-operator-guide-policy.md](../.agents/tsn-operator-guide-policy.md) when changing any installation, deployment, initialization, service/configuration, SDK integration or recovery method. Update the affected steps, source refe"
+        },
+        {
+          "line": 475,
+          "text": "Current credit uses the canonical shared funding account, its authenticated current/recent roots and the private amount proof. Pool accounts, capture submissions, source-wallet admission counts, release calibration and the pool-recovery endpoint/CLI are retired. Receiver coordinates settlement and complete `TCAP_EPOCH_ACCOUNTING` work. Native settl"
+        },
+        {
+          "line": 483,
+          "text": "Node reconstructs membership at the selected root/count and confirms it remains current or retained before publication/authorization. More than 128 newer deposited roots can retire an older proof context; unsigned work then requires fresh verification under the existing lease/version/no-checkpoint guards. The latest shared private head/nullifier st"
+        },
+        {
+          "line": 487,
           "text": "The [November 7 experiment](laboratory/experiments/EXP-20261107-private-credit-epoch.md) preserves the old pool timing, unavailable signing, store contention and expired-attempt investigations as historical evidence. Those pool commands are no longer operating procedures. Existing on-chain pool accounts remain inert historical records until separat"
         },
         {
-          "line": 463,
-          "text": "No cross-network settlement destination is enabled. Node discovery returns an empty route list and signed external intent verification rejects before destination RPC or debit authorization. The former intermediary hub, proof workers, destination payout adapter, registry configuration/deployment helpers and dedicated Cranker key-funding command are "
-        },
-        {
-          "line": 471,
-          "text": "The [exit architecture record](laboratory/architecture-map.md#tin-to-public-wallet-exit-development) explains the experimental v1 circuit and the reserve and service changes required for activation. The [Node approval contract](../tsn-protocol/services/tsn-node/settlement/exit/README.md) verifies the exact wallet review message and destination agai"
-        },
-        {
-          "line": 539,
-          "text": "These steps change the debit operating requirements only. No service, deployment, transaction signing or submission is performed here. The Node verification record and canonical records retain exact completed checks and pending artifact/chain validation. The older transfer tools below are historical offline evidence and must not be used to provisio"
+          "line": 491,
+          "text": "The experimental Private Channel route has TCAP custody and GPRU verification in source. XP's browser façade exports the channel SDK helpers. Its current payment handler takes the native credit route. Starting the reference services exercises native credit. A channel payment in XP still needs TIP channel-key enrollment and recovery, authorized fund"
         },
         {
           "line": 541,
+          "text": "No cross-network settlement destination is enabled. Node discovery returns an empty route list and signed external intent verification rejects before destination RPC or debit authorization. The former intermediary hub, proof workers, destination payout adapter, registry configuration/deployment helpers and dedicated Cranker key-funding command are "
+        },
+        {
+          "line": 549,
+          "text": "The [exit architecture record](laboratory/architecture-map.md#tin-to-public-wallet-exit-development) explains the experimental v1 circuit and the reserve and service changes required for activation. The [Node approval contract](../tsn-protocol/services/tsn-node/settlement/exit/README.md) verifies the exact wallet review message and destination agai"
+        },
+        {
+          "line": 627,
+          "text": "These steps change the debit operating requirements only. No service, deployment, transaction signing or submission is performed here. The Node verification record and canonical records retain exact completed checks and pending artifact/chain validation. The older transfer tools below are historical offline evidence and must not be used to provisio"
+        },
+        {
+          "line": 629,
           "text": "### Historical offline-recipient transfer, November 23, 2026"
         },
         {
-          "line": 543,
+          "line": 631,
           "text": "The [offline-recipient checkpoint](laboratory/experiments/EXP-20261123-offline-recipient-transfer.md) describes the separate twenty-input transfer circuit and in-memory witness builder. Only the sender supplies approval and an opening; the authenticated recipient point receives the matching homomorphic credit while the recipient is offline. Encrypt"
         },
         {
-          "line": 560,
+          "line": 648,
           "text": "The direct setup command avoids the observed PowerShell npm-wrapper failure in which `-- --ptau` dropped the flag. It requires that retained file to exist, verifies it and the contributed transfer key, and refuses existing corrected key files. The second command generates and locally verifies a synthetic Groth16 statement and rejects changed public"
         }
       ]
@@ -1251,8 +1271,8 @@
     {
       "path": "docs/SERVICE-HOSTING.md",
       "title": "TrustLink Labs Service Hosting",
-      "sha256": "a952beb9ca9e2940c10376bbcdc45e7ee6b7a6bfe36fa341cbde15987aa7f55e",
-      "lines": 152,
+      "sha256": "9c51f4f060fe33024da1191e1bad21f6887d36c13a7c821816023f4d7772e643",
+      "lines": 150,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
@@ -1261,7 +1281,7 @@
     {
       "path": "docs/TCAP-FUND-PROTECTION.md",
       "title": "How TCAP protects reserve funds",
-      "sha256": "c279d9bfc836a0d4ea9e7c183d0f5b269cee77930fa2d4e05b34f6c9f849f8ed",
+      "sha256": "b1bc8f259f71c8ba1cb35aee7468a5d1fc8f0e8cabaa1ae266ad6d1f603fc1b5",
       "lines": 66,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
@@ -1319,7 +1339,9 @@
       "lines": 67,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 3,
@@ -1369,7 +1391,9 @@
       "lines": 17,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 1,
@@ -1630,7 +1654,7 @@
     {
       "path": "docs/operations-and-testing.md",
       "title": "Operations and testing",
-      "sha256": "29c26993cb28c38e7d332f77e053e52e903517eabda43a30cc06b031e91cbd4a",
+      "sha256": "936cbe686d672e4429e9036a14ef443ec4341dfc20dc101ae2e2a0977365273c",
       "lines": 97,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
@@ -1650,7 +1674,7 @@
     {
       "path": "docs/protocol-tests-tcap-credit-smoke.md",
       "title": "Protocol-tests: TCAP credit smoke",
-      "sha256": "b57993623ea0457b375a7d628ee28e491b9da2c3ffa4bfe1bc3122026920d32e",
+      "sha256": "c69f261af03702da5cd9995d0fc4b4a4e8c39cba3a87ac49f98748bdd3e4eaf5",
       "lines": 70,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
@@ -1681,13 +1705,18 @@
     },
     {
       "path": "docs/service-coordination-and-quota.md",
-      "title": "TSN Service Coordination and Resource Discipline",
-      "sha256": "05b2f24f89d812871bffdf059a34e6404f44a4786438689b52024abf8f240975",
-      "lines": 149,
+      "title": "TSN coordination and free-tier resource discipline",
+      "sha256": "6d5c3a2697249e5f4c61f88148e9ad0a0aa949c922acfe7bcc0f79508694a967",
+      "lines": 21,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
-      "statusStatements": []
+      "statusStatements": [
+        {
+          "line": 9,
+          "text": "Receiver updates a payload-free Node activity revision after durable commits. Node observes it through bounded outbound synchronization and retains a safety drain for missed hints. Its funding/signing/public handlers sleep after draining their lanes. Existing Cranker funding/native loops use wallet/session-authenticated polling. Receiver stores a n"
+        }
+      ]
     },
     {
       "path": "docs/tcap-confidential-spend-proof-gate.md",
@@ -1702,11 +1731,13 @@
     {
       "path": "docs/tcap-devnet-credit-smoke.md",
       "title": "TCAP (Transfer Confidential Asset Protocol) Devnet credit smoke test",
-      "sha256": "cbc28bedc3ec525527890ae6c6d8da35069e2296c8565fcb14c05d8e40aeaf80",
+      "sha256": "bb3edbaf4fa44d178df636aeb95403f0d2b10218365c159490166f6c59add832",
       "lines": 279,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 3,
@@ -1721,7 +1752,9 @@
       "lines": 7,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 1,
@@ -1740,7 +1773,9 @@
       "lines": 19,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 1,
@@ -1785,7 +1820,9 @@
       "lines": 9,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 1,
@@ -1877,7 +1914,9 @@
       "lines": 356,
       "status": "PROPOSED",
       "reason": "Design/build instructions or external workspace proposal; not adopted native-credit runtime evidence.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 6,
@@ -1896,7 +1935,9 @@
       "lines": 414,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 1,
@@ -1927,7 +1968,9 @@
       "lines": 56,
       "status": "HISTORICAL",
       "reason": "Explicit historical/superseded label in the document. Retained source instructions may still expose distinct capabilities; this is not a current-credit runbook.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 1,
@@ -1982,7 +2025,9 @@
       "lines": 171,
       "status": "PROPOSED",
       "reason": "Design/build instructions or external workspace proposal; not adopted native-credit runtime evidence.",
-      "evidence": ["docs/laboratory/architecture-map.md"],
+      "evidence": [
+        "docs/laboratory/architecture-map.md"
+      ],
       "statusStatements": [
         {
           "line": 121,
@@ -2086,8 +2131,8 @@
     {
       "path": "docs/laboratory/architecture-map.md",
       "title": "Canonical implementation map",
-      "sha256": "3d739048214d04025b8ee6ae70bb9cd567c0f3ea37ec5865ef38b9411341c67f",
-      "lines": 139,
+      "sha256": "db5823fa7a642bc141fcd4efde682814ee71ea572ee553736684d208c1a9f768",
+      "lines": 144,
       "status": "EXPERIMENTAL",
       "reason": "Current first-release v1 private-credit source map uses the authenticated shared funding account, without sealed-pool scheduling. Source mapping does not establish activation or full live settlement.",
       "evidence": [
@@ -2104,24 +2149,24 @@
           "text": "**Status: EXPERIMENTAL first-release v1 private credit, reviewed 2026-11-16.** This map follows the current source contract in [ADR-005](decisions/ADR-005-private-amount-and-adaptive-pools.md) and [credit ABI](credit-abi.md). The [November 16 checkpoint](experiments/EXP-20261116-private-credit-epoch.md) verifies two finalized private credits and th"
         },
         {
-          "line": 101,
+          "line": 106,
           "text": "The [private-credit ABI](credit-abi.md) has one current runtime and separate historical receipt readers. A single confirmed funded note can be credited without pool creation or source-count/release gating. The existing global funding account authenticates current and up to 128 retained root/count pairs; later deposits within that window preserve a "
         },
         {
-          "line": 111,
+          "line": 116,
           "text": "The [offline-recipient transfer core](experiments/EXP-20261123-offline-recipient-transfer.md) implements a separate experimental two-head statement and witness preparation. It binds a same-asset sender debit and recipient point credit into one final root with zero fee-free reserve-category deltas. Only the sender supplies an opening and approval; t"
         },
         {
-          "line": 133,
-          "text": "The experimental v1 [exit circuit](../../tsn-protocol/programs/gpru/circuits/hidden_head_tin_exit_v1/main.circom) authenticates one existing TIN balance under the shared root, subtracts the public payout amount and consumes a nullifier. The [TCAP instruction](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs) bind"
+          "line": 138,
+          "text": "The experimental v1 [exit circuit](../../tsn-protocol/programs/gpru/circuits/hidden_head_tin_exit_v1/main.circom) authenticates one existing TIN balance under the shared root, subtracts the public payout amount and consumes a nullifier. The [TCAP instruction](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/tin_exit.rs) binds the pro"
         }
       ]
     },
     {
       "path": "docs/laboratory/components.md",
       "title": "Component engineering records",
-      "sha256": "3e1267fa6fd4d39d5cb8eac7859535a1f13d2488735a80cd8c3792d90934d2e0",
-      "lines": 118,
+      "sha256": "4ebee5c72b1eef0b3b1fef183b75437fd5d0ad04607217f2e3e98dfa570bdb0d",
+      "lines": 117,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -2137,35 +2182,31 @@
       ],
       "statusStatements": [
         {
-          "line": 28,
-          "text": "Node `prove_hidden_head_credit` in [hidden_head_prover.py](../../tsn-protocol/services/tsn-node/hidden_head_prover.py) requires six explicit artifact settings, invokes the Node proving script through a subprocess, and validates the returned proof/key bindings against on-chain verifier bytes. The [Node script](../../tsn-protocol/programs/gpru/circui"
-        },
-        {
-          "line": 54,
+          "line": 53,
           "text": "These entrypoints remain in source despite historical current-flow descriptions. Their production use, complete runtime reachability and every migration precondition require separate verification. See [historical epoch record](../TSN-FINAL-ARCHITECTURE.md) and the [instruction catalog](interface-reference.md)."
         },
         {
-          "line": 66,
+          "line": 65,
           "text": "Receiver uses the private D1 JSON record store in configured operation and a guarded local adapter for controlled development. The [MCES implementation](../../tsn-protocol/services/tsn-receiver/docs/architecture.md) isolates runtime functions behind unchanged facades and explicit ports. Its local anchor is an ordered manifest with individual epoch/"
         },
         {
-          "line": 74,
+          "line": 73,
           "text": "`_verify_receiver_work` handles funding, settlement, identity and `TCAP_EPOCH_ACCOUNTING`. Confirmed funding supports immediate individual credit preparation through the canonical global funding account and retained-root validation; accounting work reconstructs the complete ordered accepted-credit transcript and restricted openings. Receiver serial"
         },
         {
-          "line": 90,
+          "line": 89,
           "text": "The [Cranker transaction map](cranker-transaction-map.md) details all branches and their evidence limits. Node now returns the exact transition with the required authorization kind and current lease ID/version/expiry after reverification. Local tests cover this correction and the guarded retry for missing-snapshot or the exact repaired TCAP asset-p"
         },
         {
-          "line": 110,
+          "line": 109,
           "text": "The public [SDK handbook](../../tsn-protocol/tsn-docs/sdk/index.mdx) and [full API reference](../../tsn-protocol/tsn-docs/sdk/api-reference.mdx) link exact source signatures. Experimental cross-chain and exit APIs stay exported; tutorials must state their missing execution evidence instead of inventing a complete settlement helper."
         },
         {
-          "line": 114,
+          "line": 113,
           "text": "DIP defines a deposit-ingress boundary. The [cross-chain service](../../tsn-protocol/services/tsn-crosschain/docs/README.md) retains generic EVM research after removal of the former destination/proof-middleware integration. Node cross-network discovery exposes no enabled route and admission rejects unsupported cross-network work; the SDK keeps gene"
         },
         {
-          "line": 118,
+          "line": 117,
           "text": "Historical/public cross-chain claims need route-specific contract, address, funding, proof and destination confirmation evidence. Existing [cross-chain team records](../team/cross-chain/README.md) preserve observations. The independent [research library](../../research/Trustlink-Research/README.md) is indexed as historical/mixed where its architect"
         }
       ]
@@ -2173,8 +2214,8 @@
     {
       "path": "docs/laboratory/cranker-transaction-map.md",
       "title": "Cranker transaction submission map",
-      "sha256": "2d09cb57b717dd7cc3a9ebab727938bc0b5a9903bbdabe14df9ab611c8f981c8",
-      "lines": 249,
+      "sha256": "21d00ac5716e7f313b8ca0a4cb43af3ebfa4a94be34b8901ac8c4d12c6dcde8c",
+      "lines": 243,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -2197,19 +2238,19 @@
           "text": "On November 28, 2026, the TCAP deposit finalized at Devnet slot 527236834 and the linked credit finalized at slot 527238087. That credit ran historical TSNP selector `9c6d53d2073712ca` followed by Memo. TSNP invoked TCAP, which invoked GPRU, so TCAP's program activity can summarize the first TSNP instruction. Receiver recorded both signatures as co"
         },
         {
-          "line": 181,
+          "line": 175,
           "text": "From the root, [the operator utility](../../scripts/retry-settlement-snapshot.py) reads Node's configured Receiver credential without displaying it. This command uses the later observed version 10; version 3 above is the historical snapshot rejection:"
         },
         {
-          "line": 191,
+          "line": 185,
           "text": "After the operator requeued the version-3 snapshot rejection, later verification rejected the same settlement at version 10 with `TCAP settlement asset is unavailable or its reserve binding is invalid`. Node's preflight incorrectly required bytes 245â€“248 to equal `(1,1,0,0)`, mixing deposit/withdrawal flags with pause/transfer-fee policy. The [Bo"
         },
         {
-          "line": 227,
+          "line": 221,
           "text": "The former EVM payout handler and dedicated operator key-generation command were retired on 2026-11-22. Current dispatch submits permitted Solana funding, TIN operations, private credit and aggregate epoch accounting. Generic EVM research does not enable a destination route. The [historical submitter record](../team/cross-chain/retired-evm-cranker-"
         },
         {
-          "line": 243,
+          "line": 237,
           "text": "Read-only Receiver inspection found funding `def3ee3a-b8f0-4ff1-89eb-03d0bdd7290b` CONFIRMED at version 5 and its linked settlement `settlement-69f6df71a5e93936ae0ba0f2a451b30c` REJECTED at version 3 without execution state. Node rejected the thirteen-input proof because `validate_transaction_record_v1` still required twelve inputs. The corrected M"
         }
       ]
@@ -2217,8 +2258,8 @@
     {
       "path": "docs/laboratory/credit-abi.md",
       "title": "Native private credit ABI and epoch accounting",
-      "sha256": "22867ac3a49f700dfd7cadd5e2c98f619969feef5d5f2b5a1ad85044ddccfa82",
-      "lines": 73,
+      "sha256": "53a6504926b29901bfaa15b0416a30a70d6404869ec5c1a183cd404d00a69422",
+      "lines": 83,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release v1 private amount/shared funding/complete epoch contract, including shared epoch initialization. Actual internal encodings and one-time layout migration are separate from product releases; live activation/full payment remain unverified.",
       "evidence": [
@@ -2233,23 +2274,27 @@
           "text": "**Status: EXPERIMENTAL first-release v1 funded credit, reviewed 2026-11-16.** This checkout follows [ADR-005](decisions/ADR-005-private-amount-and-adaptive-pools.md). The [November 16 checkpoint](experiments/EXP-20261116-private-credit-epoch.md) verifies two finalized private credits and complete aggregate accounting. Earlier source/offline, receip"
         },
         {
-          "line": 17,
+          "line": 25,
+          "text": "`TcapFundingMerkleRootV1` retains its PDA/discriminator with internal version 3 and protocol version 1. Its Borsh layout is 10,306 bytes: current root at 13, leaf count at 45, and the depth-32 frontier vector length at 53 with 32 entries at 57–1080. A fixed 128-entry history vector has its length at 1081 and `{root:[u8;32],leaf_count:u64,leaf:[u8;3"
+        },
+        {
+          "line": 27,
           "text": "Each successful deposit records its resulting root/count atomically. TCAP/GPRU accept a proof-selected funding root only while it is current or retained in that authenticated history. Node prepares from current state and rechecks its selected root/count before publishing/signing. New deposits within the retained window do not invalidate funding mem"
         },
         {
-          "line": 61,
+          "line": 71,
           "text": "Successful accounting marks the existing account accounted and advances the reserve epoch number. The first credit of the next epoch starts its new timer and may create the next numbered account. There is no native epoch close or rent-reclaim entrypoint in this path; an accounted epoch account remains on chain. Empty or singleton timeout closure, a"
         },
         {
-          "line": 63,
+          "line": 73,
           "text": "Current epoch discovery and its circuit cover accepted private credits only. The [mixed-action direction](decisions/ADR-005-private-amount-and-adaptive-pools.md#proposed-mixed-action-accounting) is a proposal requiring typed action commitments, complete ordered proof coverage and conservation across liability categories before debits, transfers or "
         },
         {
-          "line": 67,
+          "line": 77,
           "text": "Unsigned retired funding roots, shared-root/epoch races and exact signing/lifetime/height availability failures require authenticated current-lease, current-version re-verification without an execution checkpoint. Durable signed attempts retain exact receipt reconciliation before replacement. For expired FAILED native credit, the separate authentic"
         },
         {
-          "line": 69,
+          "line": 79,
           "text": "Pool capture, its dispatcher/work kind and pool-recovery CLI/endpoint are retired. Existing historical pool accounts and stored attempts are not erased or rent-refunded by this source change. Their cleanup requires separate explicit chain/state operations; they cannot supply current credit authority."
         }
       ]
@@ -2290,7 +2335,7 @@
     {
       "path": "docs/laboratory/foundations.md",
       "title": "Foundations, assumptions and protocol thesis",
-      "sha256": "aa28ff9fcb41d5b177085e1d965cff236e1b1c02483f819f7935d9d76ae544a8",
+      "sha256": "a3bb5b207aba4c662509881bab1c409582b1616dd32f0b7fa95fc54c7eca4eeb",
       "lines": 35,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled private credit and complete aggregate epoch accounting, reviewed November 7. Offline checks remain separate from unverified SBF, matching activation, live flow and full privacy.",
@@ -2317,8 +2362,8 @@
     {
       "path": "docs/laboratory/interface-reference.md",
       "title": "HTTP interfaces and source schemas",
-      "sha256": "ef2ff5b2fb01e283d8e45ad8d8effcba4c6e1c89ffd6359a265cdb1fabf14fb1",
-      "lines": 914,
+      "sha256": "368dcead70e7161c2cff9388c79388e7f8972652415ccf1a0d071abd896e230a",
+      "lines": 1057,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -2330,7 +2375,7 @@
       ],
       "statusStatements": [
         {
-          "line": 912,
+          "line": 1055,
           "text": "`TsnHttpClient` throws a plain Error on non-2xx responses and has no automatic retry or timeout. Some Node endpoints return FastAPI `detail` errors, while Receiver routes return their own `error` fields and statuses. No generated OpenAPI availability or uniform rate limit is claimed here. Retry only after distinguishing accepted work from a lost re"
         }
       ]
@@ -2338,7 +2383,7 @@
     {
       "path": "docs/laboratory/invariants.md",
       "title": "Protocol invariants, state changes and recovery",
-      "sha256": "6f69f7865435956d2b76f5ce1bb48459358b147ba7f39ef47703f18f16726cf8",
+      "sha256": "2a4534c6656ea9f9a3d241b4f23430b317b549b65596d3a0b3d6d79d7daf7809",
       "lines": 64,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -2367,7 +2412,7 @@
     {
       "path": "docs/laboratory/onchain-reference.md",
       "title": "Program declarations and account schema reference",
-      "sha256": "cb9b07fab62db266d2d977447d1ff34bae498f6f7c9d578f2d50ac021dcec779",
+      "sha256": "8bf1f1afa1088fbbbff64a1d5df1904b5e8cdd378773ad5e6b73cd9c699606ed",
       "lines": 6307,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -2388,7 +2433,7 @@
     {
       "path": "docs/laboratory/operations-and-verification.md",
       "title": "Operations, upgrade evidence and documentation validation",
-      "sha256": "6f2d68685916cdc1b94494cb0bfb7f9cf1f74ccbf2af8ec6a9325ddaae2c4e62",
+      "sha256": "e09a8d7fa6a49a2e521726346b3201948fae1191c4b3db934e22f4ea10c8b570",
       "lines": 64,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -2452,7 +2497,7 @@
     {
       "path": "docs/laboratory/state-and-route-diagrams.md",
       "title": "Identity, proof state and separate treasury flows",
-      "sha256": "fa71536bb8285fc1e5456a7e1179ca3d8537b74b20652c22baa2b158d3c97405",
+      "sha256": "71c55eac1ab4ce5138dafafb1f3fceb69a0f0c8283571fce8b95972d8145a150",
       "lines": 74,
       "status": "CURRENT",
       "reason": "Inspected current source relationships; epoch flow explicitly separate and live reachability unverified.",
@@ -2470,7 +2515,7 @@
     {
       "path": "docs/laboratory/technology-reference.md",
       "title": "Technology and operational reference",
-      "sha256": "e0c98ee12e8092db2b596574fb1a008023edf2691f7b9f09147ee939961a0893",
+      "sha256": "7804e037995cb8e7218c6b0ee0baa48948235b1fb81cb6c62335fabafd328002",
       "lines": 51,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -2492,6 +2537,10 @@
         {
           "line": 17,
           "text": "The SDK requires standards-based fetch, WebCrypto and binary/Solana types where the selected module uses them. Its `private: true` package cannot be assumed installable from public npm. Browser use needs the existing browser bundling path and safe module selection; the root exports server facilities too. Receiver's test command uses Node's experime"
+        },
+        {
+          "line": 33,
+          "text": "Receiver uses Next `^15.5.21` and React `^19.1.1` with a private D1 JSON record-store Worker. Atomic SQLite batches control durable idempotency, lease/version changes and funding/settlement relations. The [local JSON implementation](../../tsn-protocol/services/tsn-receiver/lib/local-json-store.ts) supports isolated development; [record-store contra"
         }
       ]
     },
@@ -2540,7 +2589,7 @@
     {
       "path": "docs/laboratory/decisions/ADR-002-shared-root.md",
       "title": "ADR-002: shared-root credit with atomic reserve classification",
-      "sha256": "dfe733d70be5dbcfbf4fb072337aea3c36c075f92b79b3ca8b600b08f7120cb8",
+      "sha256": "1100be771d2a7c12ec8883f7c1f5848401d2183ba8c067cdc99386543216e115",
       "lines": 19,
       "status": "HISTORICAL",
       "reason": "Retained shared-root rationale for old individual liability classification; ADR-005 supersedes accounting semantics.",
@@ -2707,7 +2756,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261101-delta-binding.md",
       "title": "EXP-20261101: binding the owner delta to the proved transition",
-      "sha256": "a6a5a14f7363aff7e6f83bbe5c84898e23874742ad39ce9fa2722f320a0215c4",
+      "sha256": "bf99df1e835b2c5b6c0103637a86b47283ad68c8f33bae33a03a9c24b627d70b",
       "lines": 27,
       "status": "VERIFIED",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -2739,7 +2788,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261102-native-credit-baseline.md",
       "title": "EXP-20261102: first finalized native-credit baseline",
-      "sha256": "0281522da8445d91c42db4d736482eec7be32ede9fe1865cf4acf1247c555de5",
+      "sha256": "ca214e530691bd96be131f86b43aab0d9f000eefef2a6475e14611c9d008dccc",
       "lines": 265,
       "status": "CURRENT",
       "reason": "Source-backed field map with separately bounded finalized-chain observations, public correlation and unresolved privacy/recovery/comparison limits.",
@@ -2762,7 +2811,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261102-tin-staged-finalization.md",
       "title": "EXP-20261102: successful staged TIN finalization",
-      "sha256": "0a4da6fda7b3500f320de31a46309ce895eccad78f07849f31d58ddfe8d03dbe",
+      "sha256": "00a1b2bed74b4b42c8b3e3a2c447768d369546acbd839c0a6305f6461cebc03b",
       "lines": 121,
       "status": "VERIFIED",
       "reason": "Six finalized Devnet transaction observations and active registry/account effects independently read on 2026-11-02; owner recovery and credit not tested.",
@@ -2777,7 +2826,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261102-verifier-initialization.md",
       "title": "EXP-20261102: verifier initialization packet limit and staged setup",
-      "sha256": "c88f20bc4ad95525d19f2f68a93b0f551d8fac95ad7d20290d3ac789cc3640e8",
+      "sha256": "f3b728ccd344ae1dddde7c30564aa78331d5f09635002952cdb77a117061d4e7",
       "lines": 32,
       "status": "CURRENT",
       "reason": "Source fix, SBF build, six bounded offline tests and dated read-only account/planning observations; no subsequent deployment/enrollment/activation/payment is claimed.",
@@ -2792,7 +2841,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261103-funded-note-credit.md",
       "title": "Funded-note native credit replacement",
-      "sha256": "6dd0d72e5bfa11e72ead70f8dc01351070f05a614237903a3bd10f90c3401568",
+      "sha256": "b44b7c033d955a58d084df9054af9ada093d39035b4f5e888df0e09c76e1df09",
       "lines": 96,
       "status": "HISTORICAL",
       "reason": "November 3Ã¢â‚¬â€œ5 amount-public funded-note replacement observations; current private-credit ABI supersedes this source snapshot.",
@@ -2835,7 +2884,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261103-native-credit-linkability.md",
       "title": "EXP-20261103: native-credit funding and recipient linkage",
-      "sha256": "5de6abe07a1e596866a386229a7ffd00f0d11cb41df76d4f16695b247236b152",
+      "sha256": "6107ff5bdaa6bad679774b2b7395cbecb52b2e4f07877a7450eb756c0c0aaf47",
       "lines": 35,
       "status": "CURRENT",
       "reason": "Source-backed investigation with separately bounded finalized first-credit registry/root reconstruction, fourteen offline correlation controls and proposed transaction options. Later live credits and plaintext TIN recovery remain unverified.",
@@ -2934,7 +2983,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261108-remove-funding-pools.md",
       "title": "Remove sealed funding pools from native credit",
-      "sha256": "4e1d281967c0ccb4ed3a03b26d9f127fb7674bcb88b331f9a92658c14c2e6d98",
+      "sha256": "8bed445e71cf179212b643e0bfafad22551c3ede85ed0e16279016c08af33123",
       "lines": 33,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
@@ -2957,7 +3006,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md",
       "title": "Two private credits and complete TCAP epoch accounting",
-      "sha256": "d8f7e16546f55e5db5ca6fda63d6d2ff71b47f8c64f6ec9142da5837fdc2e0fa",
+      "sha256": "0e9a148d29e7be205a55a54e00d09b6524f1d6f5db49826e0cae4c09dd82383d",
       "lines": 37,
       "status": "VERIFIED",
       "reason": "Three exact finalized Devnet receipts and decoded public epoch state; scoped synthetic privacy controls, with general unlinkability and owner recovery explicitly unverified.",
@@ -2974,14 +3023,14 @@
         },
         {
           "line": 37,
-          "text": "Sources: [TCAP credit](../../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs), [epoch accounting](../../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs), [epoch circuit](../../../tsn-protocol/programs/gpru/circuits/tcap_epoch_v1/main.circom), [Node scheduling](../../../tsn-proto"
+          "text": "Sources: [TCAP credit](../../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs), [epoch accounting](../../../tsn-protocol/programs/tcap/programs/tcap/src/private_epoch.rs), [epoch circuit](../../../tsn-protocol/programs/gpru/circuits/tcap_epoch_v1/main.circom), [Node scheduling](../../../tsn-protocol/services/tsn-n"
         }
       ]
     },
     {
       "path": "docs/laboratory/experiments/EXP-20261123-offline-recipient-transfer.md",
       "title": "Sender-authorized transfer with an offline recipient",
-      "sha256": "b9d78e5878cca2336e2d49241757d8fc2cca593eeb1d5e68acd1433805ae412e",
+      "sha256": "d1228053942b984d09d4c8677d449c3608f601aad6373ce669e8f1039bd0c394",
       "lines": 53,
       "status": "EXPERIMENTAL",
       "reason": "Current sender-only transfer preparation, authenticated recipient-point credit and later owner recovery; existing deposit credit is unchanged, and the u128 lifetime bound requires canonical-lineage review.",
@@ -3005,7 +3054,7 @@
         },
         {
           "line": 29,
-          "text": "Current compile, test, setup, prove and round-trip tools select the corrected `hidden_head_transfer_v1/build/sender-only/` artifacts, with the matching development key under `sender-only/dev/`. The earlier `build/` and `build/dev/` files remain historical evidence. The current tools have no two-opening artifact/key fallback; the public input count "
+          "text": "The relocated research tools use the corrected `hidden_head_transfer_v1/build/sender-only/` artifacts, with the matching development key under `sender-only/dev/`. The earlier `build/` and `build/dev/` files remain historical evidence. The PowerShell npm setup wrapper dropped `--ptau` during the experiment. The November 23 run used `tsn-protocol/pro"
         },
         {
           "line": 39,
@@ -3020,7 +3069,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261123-private-transfer-core.md",
       "title": "Offline atomic private TIN-to-TIN transfer core",
-      "sha256": "a8956ab94292117f156213f2c78e4328459c2614c5dc2fc0763f3509457f3089",
+      "sha256": "8d4f6448dcd78ad45983a2e59499d92e45b5bb74c571fbb1b7dd3f8789708fa1",
       "lines": 47,
       "status": "HISTORICAL",
       "reason": "Preserves dated verification of the original two-opening transfer prototype; superseded for operational design by sender-only offline-recipient transfer. Referenced source paths now select the replacement.",
@@ -3044,7 +3093,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261123-transfer-owner-recovery.md",
       "title": "Participating-owner transfer preparation and recovery",
-      "sha256": "7a6ed93a5f6aea744a396fabafa7114a5b74f82c5a8f0cad5067f764d776be4e",
+      "sha256": "6fed67b8fd5a47977fb6b97e292267312e912a087d851b930ef226139d218b44",
       "lines": 51,
       "status": "HISTORICAL",
       "reason": "Preserves dated verification of the participating-owner preparation/recovery prototype; recipient participation and two-opening requirements are superseded by the offline-recipient contract.",
@@ -3070,7 +3119,7 @@
     {
       "path": "docs/laboratory/experiments/EXP-20261124-tin-debit-readiness.md",
       "title": "TIN-Debit readiness checks",
-      "sha256": "7e4f6f9eec3e5c3b4a11284fe5a95f813f8b93ad06c520d25b3317f5b0c888a9",
+      "sha256": "112e9f975ab3223f55a9c3a7c0d62a47b2a9724ff2901bcca794949cf6fcb119",
       "lines": 27,
       "status": "VERIFIED",
       "reason": "Scoped November 24 offline tests and diagnosed readiness failures only; no live execution or matching debit proof claimed.",
@@ -3084,16 +3133,54 @@
       ],
       "statusStatements": [
         {
+          "line": 3,
+          "text": "**Status: HISTORICAL initial diagnostic checkpoint, observed 2026-11-24.** The source blockers below were subsequently corrected; the [current integration record](../../DOCUMENTATION_STATUS.md#tin-debit-integration-2026-11-24), [canonical contract](../../../tsn-protocol/contracts/tin-debit-v1.json) and [Node verification](../../../tsn-protocol/serv"
+        },
+        {
           "line": 17,
           "text": "The current runtime [catalog](../../../tsn-protocol/contracts/tin-debit-v1.json), [GPRU verifier](../../../tsn-protocol/programs/gpru/src/tin_debit.rs) and SDK instruction builder require twenty-six public inputs, including six encrypted-delta/ephemeral-coordinate scalars absent from the twenty-input circuit. Aligning only the domain constants woul"
         }
       ]
     },
     {
+      "path": "docs/laboratory/experiments/EXP-20261209-private-channel-validity-batch.md",
+      "title": "EXP-20261209 Private Channel balance validity batch",
+      "sha256": "be2656fbb3dbc56288d6b792835ba04ff9e364f662857f652a7c2a55e7f13c4e",
+      "lines": 66,
+      "status": "EXPERIMENTAL",
+      "reason": "TCAP and GPRU channel custody source, optimized checkpoint proof evidence and mocked operator receipt reads. Live channel execution, TIP recovery and Devnet acceptance remain integration work.",
+      "evidence": [
+        "tsn-protocol/programs/gpru/research/private_channel_batch_v1/transfers.circom",
+        "tsn-protocol/programs/gpru/research/private_channel_batch_v1/custody.circom",
+        "tsn-protocol/programs/gpru/research/private_channel_batch_v1/checkpoint.circom",
+        "tsn-protocol/programs/gpru/src/channel_checkpoint.rs",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/private_channel_checkpoint.rs",
+        "scripts/private-channels-lab/channel-receipts.mjs"
+      ],
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "**Status: EXPERIMENTAL. The isolated TCAP custody route and its GPRU verifier are implemented in source. Private Channels integration, owner recovery, and Devnet execution remain pending.**"
+        },
+        {
+          "line": 19,
+          "text": "The Private Channels integration would move representative balances for one accepted mint per route. USDC and USDT require distinct asset bindings and issuance. The proposed TIP enrollment binds a channel-scoped spending key derived from the owner's local recovery material. The SDK can derive a funding commitment and leaf from an already authorized"
+        },
+        {
+          "line": 47,
+          "text": "## Historical proof-of-concept statements"
+        },
+        {
+          "line": 51,
+          "text": "## Historical offline verification"
+        }
+      ]
+    },
+    {
       "path": "docs/laboratory/experiments/README.md",
       "title": "Research and experiment register",
-      "sha256": "58ae9e6d07dcc03172be407175dde96461796084f0160b2a3d46ab98641ed958",
-      "lines": 24,
+      "sha256": "468de61fb9ed605b81fada6445bd6312bca4397fb2d1409506a5436c53494ec6",
+      "lines": 26,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -3105,19 +3192,23 @@
       ],
       "statusStatements": [
         {
-          "line": 7,
-          "text": "Experiments preserve observations, failures and conclusions with bounded evidence. They do not infer deployment from a compilation or invent missing dates. Existing research remains at its original paths, with [historical classifications](../../historical-archive/README.md) preventing superseded models from directing current integrations."
+          "line": 3,
+          "text": "- [EXP-20261209: Private Channel balance validity batch](EXP-20261209-private-channel-validity-batch.md) tests signed private transfers, funded issuance and burn entitlement, and records the proposed TCAP checkpoint and payout boundary."
         },
         {
           "line": 9,
+          "text": "Experiments preserve observations, failures and conclusions with bounded evidence. They do not infer deployment from a compilation or invent missing dates. Existing research remains at its original paths, with [historical classifications](../../historical-archive/README.md) preventing superseded models from directing current integrations."
+        },
+        {
+          "line": 11,
           "text": "- [EXP-20261123: offline-recipient transfer](EXP-20261123-offline-recipient-transfer.md) records the sender-only approval/opening contract, authenticated recipient-point credit and later encrypted owner recovery. The earlier [two-opening core](EXP-20261123-private-transfer-core.md) and [participating-owner recovery](EXP-20261123-transfer-owner-reco"
         },
         {
-          "line": 14,
+          "line": 16,
           "text": "- [EXP-20261103: native-credit linkability](EXP-20261103-native-credit-linkability.md) reconstructs the actual first credit's public recipient registry/root, verifies fourteen offline correlation controls and assesses the proposed one-transaction/unlinking options."
         },
         {
-          "line": 24,
+          "line": 26,
           "text": "For older experiments, start with the [existing historical runbooks](../../historical-archive/README.md). The independent research publication series includes papers predating current terminology; a Published label does not certify those papers as current implementation specifications."
         }
       ]
@@ -3125,7 +3216,7 @@
     {
       "path": "docs/protocol-flows/README.md",
       "title": "Protocol Flows",
-      "sha256": "05850f9174aa5014e8a2fb8f624e5e1c71f53a62a1a1282d185d8a050708f4fa",
+      "sha256": "9798f6807dd813f91faef975f97070a2cc47b73eb775171ddfde6acb0cd10da8",
       "lines": 134,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
@@ -3237,14 +3328,142 @@
       ]
     },
     {
-      "path": "docs/references/FUNDING-DEADLINE-20261118.md",
-      "title": "Signed funding deadline investigation and scheduling correction",
-      "sha256": "3dcf1b810d0ee5645f5c84718e9f8687dc5134dbc1d470bfbaeea1a174022013",
-      "lines": 37,
+      "path": "docs/references/D1-WRITE-BUDGET-20261125.md",
+      "title": "D1 write-budget correction, November 25, 2026",
+      "sha256": "6531675bef0b5a65df153bd42c4a7aca1c409cbdec9de57c2d13a60cb7398098",
+      "lines": 15,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": []
+    },
+    {
+      "path": "docs/references/DIP-MULTIHOPPER-20261124.md",
+      "title": "DIP and MultiHopper architecture investigation",
+      "sha256": "21b2a702bd3df3f40c0cfc3aed62189947d0b4fa3ff1050a815e26efc66558d4",
+      "lines": 198,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "**Status: PROPOSED architecture; CURRENT source findings, reviewed November 24, 2026 (Africa/Lagos).** This is the initial investigation requested in the supplied discussion. It authorizes no implementation, program allocation, key creation, deployment, service operation, provider transfer or publication. MultiHopper statements below distinguish pu"
+        },
+        {
+          "line": 51,
+          "text": "## C. Proposed DIP account, commitment and verification contract"
+        },
+        {
+          "line": 55,
+          "text": "All following names and seed domains are **illustrative proposed ABI**, not existing instructions or allocated accounts. Do not assign a program ID until implementation/deployment ownership is approved."
+        },
+        {
+          "line": 74,
+          "text": "Resolve quote ordering before implementation. Prefer deriving the random DIP authority address without allocation, obtaining a quote for that destination, inspecting the accepted/prepared terms, then obtaining final private funding/routing consent and confirming the bound on-chain DIP record before provider broadcast. If the provider requires a pre"
+        },
+        {
+          "line": 78,
+          "text": "Node must authenticate the DIP record and original user consent, pin provider transfer/route/payout identity, verify independently successful Solana payout evidence, final original mint/token program, destination ATA/authority, actual net delivery and remaining validity, and check the deposit is unconsumed. A current balance is a custody check. It "
+        },
+        {
+          "line": 80,
+          "text": "For the initial design, Node/Mother attest the verified provider provenance through TSNP. DIP enforces authorization, custody, mint, amount, expiry and single-use state on chain. General Solana programs cannot read an arbitrary historical transaction merely from its signature. An independent on-chain provider-state decoder could strengthen provenan"
+        },
+        {
+          "line": 82,
+          "text": "In one proposed funding transaction, DIP consumes the request and invokes TCAP `deposit_private_funding_v1` with `invoke_signed` for its PDA. TCAP's current `Signer`/token-owner constraints permit this **ABI-level inference**; no separate private key is involved. Token movement, TCAP accounting/leaf append and DIP consumed status must roll back tog"
+        },
+        {
+          "line": 114,
+          "text": "## D. Intent relationship and proposed state machine"
+        },
+        {
+          "line": 118,
+          "text": "The labels below describe **proposed DIP state**, not additions already accepted by Receiver's `WorkStatus` enum. The routing record can span many short worker leases; a route wait should not monopolize the shared private-credit root lock. Settlement becomes eligible only after verified TCAP funding, using an atomic linkage update and deterministic"
+        },
+        {
+          "line": 175,
+          "text": "These are proposed mitigations and review obligations, not completed security tests or an audit certification."
+        },
+        {
+          "line": 186,
+          "text": "8. **Synchronize documentation.** After an approved implemented contract, update existing DIP/internal component and ABI records, public `layers/dip`, funding/service/SDK integration guides, relevant README/XP examples and internal operator/troubleshooting steps in the same task. Preserve the Arc/CCTP research as historical design and correct its `"
+        },
+        {
+          "line": 190,
+          "text": "Reviewed [architecture map](../laboratory/architecture-map.md), [components](../laboratory/components.md), [credit ABI](../laboratory/credit-abi.md), [Wallet Deposit Intent](WALLET-DEPOSIT-INTENT-20261124.md), [internal operator guide](../RUN-YOUR-OWN-TSN.md), both README contexts, the public [DIP page](../../tsn-protocol/tsn-docs/layers/dip.mdx) a"
+        },
+        {
+          "line": 192,
+          "text": "This investigation adds a review record and companion canvas only; it changes no runtime, SDK API, service/configuration, deployment or recovery procedure. Therefore the operator guide has no procedural change in this task. Public navigation and proposed capabilities are not promoted to implemented status. Existing unrelated source/docs changes wer"
+        }
+      ]
+    },
+    {
+      "path": "docs/references/FIREBASE-FREE-RECEIVER-20261125.md",
+      "title": "Firebase-free Receiver storage — November 25, 2026",
+      "sha256": "30e99d39142c3b9cbef97fad844f25f02e7eaf370dbf3af65a6bb9b89d0c087b",
+      "lines": 39,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": [
+        {
+          "line": 11,
+          "text": "Firebase production composition/credentials, Node direct Firebase adapters and requirements, Firebase-only wake-token endpoint/debug helper, and Firebase rules/configuration are removed from source. Cranker retains its existing authenticated polling loops and signed counters; its control marker contains only nonce/kind/time. Existing program IDs, a"
+        }
+      ]
+    },
+    {
+      "path": "docs/references/FUNDING-DEADLINE-20261118.md",
+      "title": "Signed funding deadline investigation and scheduling correction",
+      "sha256": "1042ef3f21c124b7d4de3bad21ad295c2f93e559a2e7fee422ed26618d068af0",
+      "lines": 41,
+      "status": "CURRENT",
+      "reason": "November 25 source-backed funding scheduling and bounded offline verification; live service latency, payment and recovery remain unverified.",
+      "evidence": [
+        "docs/references/FUNDING-ISOLATION-20261125.md"
+      ],
+      "statusStatements": []
+    },
+    {
+      "path": "docs/references/FUNDING-ISOLATION-20261125.md",
+      "title": "Independent signed-funding processing",
+      "sha256": "db4abe8b9d1bae39a5f8ca0f46f2f71a6f1278a6089dcaaa2c8295fcdd8c15da",
+      "lines": 125,
+      "status": "CURRENT",
+      "reason": "November 25 source-backed funding scheduling and bounded offline verification; live service latency, payment and recovery remain unverified.",
+      "evidence": [],
+      "statusStatements": [
+        {
+          "line": 27,
+          "text": "The final Cranker aggregate passed **40/40** checks in 29.916 seconds, including six new work-lane/admission regressions, exact owner-wire/lifetime checks and existing native signing/transport/receipt/retry checks. Its two source-boundary assertions were updated from loop `continue` to the extracted handler's equivalent early `return`. The first ag"
+        },
+        {
+          "line": 113,
+          "text": "The TSN Devnet gateway and OnFinality both returned null historical status and null finalized transaction for the logged deposit signature. Hosted Receiver records funding `FAILED` at version 8 and the linked settlement `RECEIVED` without a result. [Hosted work](https://tsn-receiver-kappa.vercel.app/api/work-status/7383cbee-8c85-4cb9-bb01-5c4378214"
+        },
+        {
+          "line": 121,
+          "text": "Two signed native TCAP funding attempts stopped at the `BLOCK_HEIGHT` guard with −2 and 10 blocks remaining against a 20-block minimum. The Cranker reported both as `FAILED`. At 14:15 WAT, public Devnet returned null historical signature status for each, and finalized height `518585183` exceeded both reported validity limits. These observations ide"
+        }
+      ]
+    },
+    {
+      "path": "docs/references/LOCAL-NODE-RELAY-20261125.md",
+      "title": "Local Node outbound relay and resource controls — November 25, 2026",
+      "sha256": "f977f53a92e01d81dfb64064a042487a4018597427e6cdf8de8561061cb13b49",
+      "lines": 40,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "**Status: HISTORICAL storage-choice checkpoint; relay/cache source remains current.** The [Firebase-free replacement](FIREBASE-FREE-RECEIVER-20261125.md) removes the Firebase storage described below. Hosted deployment and live payment remain UNVERIFIED. The approved topology places Receiver/RPC remotely, keeps Node local with outbound connections a"
+        }
+      ]
     },
     {
       "path": "docs/references/README.md",
@@ -3308,10 +3527,30 @@
       ]
     },
     {
+      "path": "docs/references/TIN-DEBIT-CONSENT-20261125.md",
+      "title": "TIN debit consent and lease correction, November 25, 2026",
+      "sha256": "5873696ec29b5963f31d16fa8a9853f65824e02c5127f4d6caf3d5d5c7a1dee6",
+      "lines": 19,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
+      "path": "docs/references/TIN-DEBIT-PREPARATION-20261125.md",
+      "title": "TIN-Debit preparation check, November 25, 2026",
+      "sha256": "53837ee4320be8ea40d7bca55937e1dd389bd5f308eea8535a391e8e7925626f",
+      "lines": 23,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
       "path": "docs/references/TSN-OPERATOR-GUIDE-20261105.md",
       "title": "TSN operator guide and blockhash correction record",
-      "sha256": "3b97d00694ffaef1b3ebfef1737823e96afa39fc9888813827488e91172ea3a7",
-      "lines": 251,
+      "sha256": "752468944d4fe7828ab88cd9ce9b445b1b049b0992c521edabc778f086b37da7",
+      "lines": 454,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -3500,7 +3739,9 @@
       "lines": 40,
       "status": "EXPERIMENTAL",
       "reason": "Internal teaching text reconciled against the PRM scaffold and upstream references. Build and on-chain execution are separate evidence.",
-      "evidence": ["tsn-protocol/programs/prm/src/lib.rs"],
+      "evidence": [
+        "tsn-protocol/programs/prm/src/lib.rs"
+      ],
       "statusStatements": []
     },
     {
@@ -3613,7 +3854,9 @@
       "lines": 15,
       "status": "CURRENT",
       "reason": "Navigation/category index retained under existing conventions; linked records have their own classification.",
-      "evidence": ["docs/laboratory/README.md"],
+      "evidence": [
+        "docs/laboratory/README.md"
+      ],
       "statusStatements": [
         {
           "line": 8,
@@ -3980,7 +4223,9 @@
       "lines": 17,
       "status": "CURRENT",
       "reason": "Navigation/category index retained under existing conventions; linked records have their own classification.",
-      "evidence": ["docs/laboratory/README.md"],
+      "evidence": [
+        "docs/laboratory/README.md"
+      ],
       "statusStatements": []
     },
     {
@@ -3996,12 +4241,17 @@
     {
       "path": "docs/team/operations/receiver-storage-modes.md",
       "title": "Receiver Storage Modes",
-      "sha256": "de103904e9b47e93cc0fab9179d129a6314784c041d8a86ca209e6dff16850ae",
-      "lines": 77,
+      "sha256": "32a7b13313b2e299128c4ff80d62502bf7b3bdea7d6a845619b78984d3e2b91a",
+      "lines": 62,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
-      "statusStatements": []
+      "statusStatements": [
+        {
+          "line": 44,
+          "text": "The hosted Receiver uses D1 JSON records through a private Worker, selected by `TSN_RECEIVER_STORE=d1`. Configure `TSN_RECORD_STORE_URL`, `TSN_RECORD_STORE_TOKEN` and the initialized `TSN_RECORD_STORE_NAMESPACE`; preserve the existing Node credential and payload-encryption key. Missing metadata or indexed records fails closed. Production does not s"
+        }
+      ]
     },
     {
       "path": "docs/team/protocol/README.md",
@@ -4010,7 +4260,9 @@
       "lines": 15,
       "status": "CURRENT",
       "reason": "Navigation/category index retained under existing conventions; linked records have their own classification.",
-      "evidence": ["docs/laboratory/README.md"],
+      "evidence": [
+        "docs/laboratory/README.md"
+      ],
       "statusStatements": []
     },
     {
@@ -4020,7 +4272,9 @@
       "lines": 14,
       "status": "CURRENT",
       "reason": "Navigation/category index retained under existing conventions; linked records have their own classification.",
-      "evidence": ["docs/laboratory/README.md"],
+      "evidence": [
+        "docs/laboratory/README.md"
+      ],
       "statusStatements": [
         {
           "line": 9,
@@ -4031,7 +4285,7 @@
     {
       "path": "docs/team/testing/README.md",
       "title": "Testing and release guides",
-      "sha256": "292b8e527c9b1d93102a042db5d534815fd613c7092a8a1bdb29d6c8a4230cf9",
+      "sha256": "01acd64c0680b8bb257c807e53bc0a17ffdeb66539834a9a0fa45ec9bd9fdc80",
       "lines": 99,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -4302,8 +4556,8 @@
     {
       "path": "tsn-protocol/README.md",
       "title": "Transfer Settlement Network",
-      "sha256": "92bb70322141f83182eb0750a571af741c382dcc92d126d0423baa55adb05aec",
-      "lines": 188,
+      "sha256": "6db416753031cc03239f06cf4fe5955d7398d4a3b70d0582c0084969d366ffad",
+      "lines": 196,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -4326,16 +4580,20 @@
           "text": "finality. The project is still developing its experimental first release,"
         },
         {
-          "line": 151,
+          "line": 150,
           "text": "The primary privacy target is to hide TIN participation from public observers and prevent linking TCAP actions, including intended TIN-to-TIN transfers. Trusted Node access to verification routes/openings and public wallet funding are accepted boundaries. Deposits expose wallets, token/amount and signature. Individual credit exposes a blinded amoun"
         },
         {
-          "line": 153,
+          "line": 152,
           "text": "The experimental replacement has pinned witness/prover adapters, isolated real credit/epoch proof tests and native verification. [November 7 evidence](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261107-private-credit-epoch.md) preserves the earlier offline checks and activation gaps. The [November 16 t"
         },
         {
-          "line": 171,
+          "line": 169,
           "text": "boundaries. ZK-PRU is retired historical context, not an integration target."
+        },
+        {
+          "line": 173,
+          "text": "The experimental source adds a separate TCAP vault and funding tree for each"
         }
       ]
     },
@@ -4358,7 +4616,7 @@
     {
       "path": "tsn-protocol/docs/mces/candidate-assessment.md",
       "title": "MCES candidate assessment",
-      "sha256": "719f96ed433a68c06ce036804da1138f7a844c2ad68983b3003fb288fc4bffe3",
+      "sha256": "7d4c6798d74aa038c379013e18ce4c068f100e42874840d7472417f7e0e0ab31",
       "lines": 128,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -4373,6 +4631,10 @@
         "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts"
       ],
       "statusStatements": [
+        {
+          "line": 3,
+          "text": "**Status: retained pre-refactor source assessment, November 17, 2026.** The recommendation and extraction boundaries below record the original assessment-only task. The user subsequently approved Receiver implementation and TCAP-epoch local work sorting; [Receiver architecture](../../services/tsn-receiver/docs/architecture.md) and [verification](.."
+        },
         {
           "line": 5,
           "text": "**Later scope boundary, November 22, 2026:** the former EVM destination/proof-middleware runtime has been retired. The cross-chain dependencies, file counts and checks below preserve the November 17 assessment rather than describe current runtime reachability. Its removed submitter and destination findings are retained in the [historical cross-netw"
@@ -4417,7 +4679,7 @@
     {
       "path": "tsn-protocol/docs/mces/next-refactoring-plan.md",
       "title": "Proposed next MCES implementation: Receiver",
-      "sha256": "466d0786e9b69a5ad22b2a38653c0f2b659b0be5f80a6ba0849561fce766f642",
+      "sha256": "b5c912b02778ecfd8a1c0b935ea37bd0f9606ad08b6e5389199eb41c8b09e406",
       "lines": 108,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
@@ -4451,18 +4713,28 @@
     {
       "path": "tsn-protocol/programs/gpru/circuits/hidden_head_tin_debit_v1/README.md",
       "title": "TIN-Debit circuit and runtime preparation",
-      "sha256": "9544b46d7d390c371b99bc0a9aaf7b651d39d5e2433c767a6dc6e7368d29a0a0",
-      "lines": 45,
+      "sha256": "bd0eb869e3d74751631eee168532129ebdd413c4ec5879c12544605f3aeb3716",
+      "lines": 49,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": []
     },
     {
+      "path": "tsn-protocol/programs/gpru/circuits/hidden_head_v1/README.md",
+      "title": "GPRU hidden-head Groth16 circuit V1",
+      "sha256": "15379506d08d9eda1155ada32db8ac6d725bb12818867a35cfd9c2f9847c114d",
+      "lines": 61,
+      "status": "UNVERIFIED",
+      "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
       "path": "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/README.md",
       "title": "Offline private TIN-to-TIN transfer core",
-      "sha256": "69a6aa920704d855464508b8785fe3d850b318f0a7407681cc3212e7fb456698",
-      "lines": 74,
+      "sha256": "d2afa4091082870c484197e766dd993671d135ec9fd2a5cf25345c860a184ba2",
+      "lines": 69,
       "status": "EXPERIMENTAL",
       "reason": "Current sender-only offline-recipient transfer contract; existing deposit credit is unchanged and no live runtime or audited-lineage guarantee is claimed.",
       "evidence": [
@@ -4482,42 +4754,52 @@
       ]
     },
     {
-      "path": "tsn-protocol/programs/gpru/circuits/hidden_head_v1/README.md",
-      "title": "GPRU hidden-head Groth16 circuit V1",
-      "sha256": "15379506d08d9eda1155ada32db8ac6d725bb12818867a35cfd9c2f9847c114d",
-      "lines": 61,
-      "status": "UNVERIFIED",
-      "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
-      "evidence": [],
-      "statusStatements": []
+      "path": "tsn-protocol/programs/gpru/research/private_channel_batch_v1/README.md",
+      "title": "Private channel validity batches",
+      "sha256": "b777de6b13c2db15cf8240d1c4aff071d0608cc1ec5592a5ee33746f89004147",
+      "lines": 64,
+      "status": "EXPERIMENTAL",
+      "reason": "Documents the earlier synthetic statements, current two-slot four-way checkpoint circuit and proof, key and verifier requirements.",
+      "evidence": [
+        "tsn-protocol/programs/gpru/research/private_channel_batch_v1/main.circom",
+        "tsn-protocol/programs/gpru/research/private_channel_batch_v1/custody.circom",
+        "tsn-protocol/programs/gpru/research/private_channel_batch_v1/checkpoint.circom",
+        "tsn-protocol/programs/gpru/research/private_channel_batch_v1/tools/check-checkpoint.mjs"
+      ],
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "**Status: EXPERIMENTAL.** The checkpoint circuit, verifier, and isolated TCAP custody instructions are implemented in source. Upstream Private Channels execution, TIP enrollment, owner encryption and recovery, and Devnet execution remain pending."
+        }
+      ]
     },
     {
-      "path": "tsn-protocol/programs/tip/tin-registrar/README.md",
+      "path": "tsn-protocol/programs/tip/README.md",
       "title": "TIN Registrar",
-      "sha256": "a89c63ad02d09c636df512d46fce2f14a448e04ed4fd2d7cdd4845058793871d",
-      "lines": 108,
+      "sha256": "39ae4fd8df8ba245b23978a129addc17f30a35c3981f90e08536035a89647c2f",
+      "lines": 94,
       "status": "UNVERIFIED",
-      "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/programs/tip/tin-registrar/docs/phase-1-scope.md",
+      "path": "tsn-protocol/programs/tip/docs/phase-1-scope.md",
       "title": "TIP Scope",
       "sha256": "a96997bb02d3ad1b6111d93998ca63a447b6cf418707bcbab032f274afe8a59b",
       "lines": 28,
       "status": "UNVERIFIED",
-      "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/programs/tip/tin-registrar/docs/transfer-identity-notes.md",
+      "path": "tsn-protocol/programs/tip/docs/transfer-identity-notes.md",
       "title": "TIP Notes",
       "sha256": "fdf685218e52c1bb15b04c2b12ad90f4848ab5a7777e562b13f9f1e7439d4a56",
       "lines": 21,
       "status": "UNVERIFIED",
-      "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": []
     },
@@ -4534,8 +4816,8 @@
     {
       "path": "tsn-protocol/programs/tsn/protocol/README.md",
       "title": "TrustLink Protocol Workspace",
-      "sha256": "a91ae159e9a57d9a82946999b2f642653d713815139e1a805b1320def67f01c3",
-      "lines": 68,
+      "sha256": "6d431d664923c53034bfed678bf9e9820a04078c18af2133466e8f7a87cedf6a",
+      "lines": 43,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
@@ -4554,8 +4836,8 @@
     {
       "path": "tsn-protocol/sdks/tsn-cranker-sdk/README.md",
       "title": "TSN Cranker SDK",
-      "sha256": "1a7b8721b5db8ee095404e5d96d571613385aa5d3b2917ed123007d46bb2499a",
-      "lines": 33,
+      "sha256": "daf06dcf66a052d592e3831e1a8a1822151f5373390c919cb1ab3059c22a3a3c",
+      "lines": 39,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
@@ -4564,8 +4846,8 @@
     {
       "path": "tsn-protocol/sdks/tsn-sdk/README.md",
       "title": "TSN SDK",
-      "sha256": "f32d82f358bff50b2ccb0bffdef674b1c4b9baa8ee679ff058d7c61ff459cb59",
-      "lines": 113,
+      "sha256": "9b72786a1cd37c4f39932c08351a768ec20b8561bfa715bd5b8526fb997234b7",
+      "lines": 135,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
       "evidence": [],
@@ -4575,19 +4857,19 @@
           "text": "- Rebuild the SDK after changing source files. Its build clears generated `dist` and uses forced TypeScript compilation so retired exports cannot survive an incremental build."
         },
         {
-          "line": 50,
-          "text": "The experimental first-release v1 credit path uses `tcap_funded_note_v1`. Create one private note with `createFundingNoteV1()` and sign the canonical message containing its public commitment. Submit `buildPaymentAuthorizationIntentRequest` with that same message, signature and complete private note to restricted `/intents` ingress. Initial request "
+          "line": 72,
+          "text": "The experimental first-release v1 credit path uses `tcap_funded_note_v1`. Create one private note with `createFundingNoteV1()` and sign the canonical payment message containing its commitment. Submit `buildPaymentAuthorizationIntentRequest` with that message, signature and private note through restricted `/intents` ingress. Receiver stores authoriz"
         },
         {
-          "line": 60,
+          "line": 82,
           "text": "The current serializer uses a 905-byte `buildTsnTinCreditV1Instruction` with sixteen TSNP accounts and thirteen proof inputs. Amount is represented by a blinded commitment, reserve/global funding accounts are readonly, and the shared-root/epoch accounts bind the transition. A single funded note supports credit; separate aggregate-accounting builder"
         },
         {
-          "line": 78,
+          "line": 100,
           "text": "The history reader recognizes finalized historical twelve-input receipts and current thirteen-input funded receipts. `fundingProofVersion` distinguishes those forms; historical recovery does not supply an old deposit or settlement runtime fallback."
         },
         {
-          "line": 84,
+          "line": 106,
           "text": "**TIN-Debit integration, November 24:** the current SDK, Node, Receiver and Cranker share the 26-input contract and two 582-byte compact Memos. The client provides owner-authenticated preparation, local sender-opening recovery, separate approval/disclosure consent and exact-request retry state; XP presents its debit action and status. Circuit/provi"
         }
       ]
@@ -4595,8 +4877,8 @@
     {
       "path": "tsn-protocol/services/tsn-cranker-op-daemon/README.md",
       "title": "TSN Cranker Operator Daemon",
-      "sha256": "38b7d8b058788205b05c86c6bc55d93768f9fcd999f0cfcdcbced9aeb76ba9cb",
-      "lines": 137,
+      "sha256": "a0b19b6b4fca33ba14d0bdd242a9fb80058c0086d734db060685c2922538bfd9",
+      "lines": 135,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -4612,19 +4894,19 @@
       ],
       "statusStatements": [
         {
-          "line": 61,
-          "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared "
+          "line": 59,
+          "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count/leaf records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest sh"
         },
         {
-          "line": 121,
+          "line": 119,
           "text": "## Experimental private-credit and aggregate accounting"
         },
         {
-          "line": 123,
+          "line": 121,
           "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared "
         },
         {
-          "line": 131,
+          "line": 129,
           "text": "Receiver preserves the exact domain 404 `Receiver work was not found`. Missing signing endpoints, transport/interrupted-body failure and HTTP 5xx can use configured fallback; exhaustion returns a sanitized signing-service 503. Exact signing/lifetime/height availability failures may requeue unsigned native work only under active owner/lease/version "
         }
       ]
@@ -4710,6 +4992,26 @@
       ]
     },
     {
+      "path": "tsn-protocol/services/tsn-gpru-prover/README.md",
+      "title": "GPRU Prover Service",
+      "sha256": "b0c95a3d7db84e251466f90b4c47de2a90f932c4fc414ed9b4e9c80ce8c5317e",
+      "lines": 45,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/services/tsn-gpru-prover/tools/rapidsnark-NOTICE.md",
+      "title": "Rapidsnark third-party notice",
+      "sha256": "ca9aaa16ae3a643fa2d1d71bd123b35ec459727a3fbc3bf8c52dee8062030447",
+      "lines": 7,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
       "path": "tsn-protocol/services/tsn-node/AGENTS.md",
       "title": "TSN Node engineering instructions",
       "sha256": "a2db5d6699c377fc30bfb083ffa9b9e5c518bfcda7171f803f38fb6b3cb986ba",
@@ -4727,11 +5029,13 @@
     {
       "path": "tsn-protocol/services/tsn-node/README.md",
       "title": "TSN Node by TrustLink Labs",
-      "sha256": "0c55321dc87bac5f94e3030787377e8c8588f30cf4232ff2e88b2d4e5e4ec8ba",
-      "lines": 143,
+      "sha256": "f3eba331a5d509e36dd794fb195d62fe77d4461f6814defec8369dfb5490c9bc",
+      "lines": 141,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
-      "evidence": ["docs/references/FUNDING-ISOLATION-20261125.md"],
+      "evidence": [
+        "docs/references/FUNDING-ISOLATION-20261125.md"
+      ],
       "statusStatements": [
         {
           "line": 55,
@@ -4742,19 +5046,19 @@
           "text": "The Memo validator and full credit digest now require exactly thirteen public inputs. The former twelve-input length guard could reject a funded-note settlement before submission. Load the corrected Node and Receiver, then inspect/requeue only the original eligible settlement through the [settlement recovery procedure](../../tsn-docs/sdk/troublesho"
         },
         {
-          "line": 123,
-          "text": "Funding completion requires `senderFundingBlockhashContext` with exactly the prepared `blockhash`, positive safe-integer `lastValidBlockHeight` and nonnegative safe-integer `contextSlot`. Node binds its hash to the unchanged wire, signs the tuple into final Cranker execution evidence and simulates with confirmed commitment, signature verification a"
+          "line": 121,
+          "text": "Receiver leases the attached work in phase `SIGNED_DEPOSIT` to an independent Node worker. That worker revalidates and attests the immutable permit and funding mode. Cranker obtains a confirmed blockhash and signs as fee payer when it prepares redemption. Before accepting funding for credit or accounting, Node independently verifies the finalized T"
         },
         {
-          "line": 127,
+          "line": 125,
           "text": "## Experimental private-credit and aggregate accounting"
         },
         {
-          "line": 129,
+          "line": 127,
           "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared "
         },
         {
-          "line": 137,
+          "line": 135,
           "text": "Receiver preserves the exact domain 404 `Receiver work was not found`. Missing signing endpoints, transport/interrupted-body failure and HTTP 5xx can use configured fallback; exhaustion returns a sanitized signing-service 503. Exact signing/lifetime/height availability failures may requeue unsigned native work only under active owner/lease/version "
         }
       ]
@@ -4782,8 +5086,8 @@
     {
       "path": "tsn-protocol/services/tsn-node/api/handlers/README.md",
       "title": "api / handlers",
-      "sha256": "8a2506a705b8c87c7e9281e7aad9554790bc3983e95e5acdf19d76ae38172377",
-      "lines": 46,
+      "sha256": "780b30db70f87aed49e24a8b90e2132e4ed1a4208c8575bf5f86343560cebd9f",
+      "lines": 50,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -4987,20 +5291,32 @@
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/services/tsn-node/core/worker/README.md",
-      "title": "core / worker",
-      "sha256": "ad1f36a21aa9773da7140e7ec13626b736cd07a8856c693b9b4544b5c7156e2b",
-      "lines": 22,
+      "path": "tsn-protocol/services/tsn-node/core/relay/README.md",
+      "title": "Local outbound relay",
+      "sha256": "d9fe69b6ff89605c9a49a25cb4b68defbcff0d1417deab086fbc7feb4e930004",
+      "lines": 9,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": []
     },
     {
+      "path": "tsn-protocol/services/tsn-node/core/worker/README.md",
+      "title": "core / worker",
+      "sha256": "461adc70962360ec2e2b72761388126518a218d036e93915fb9bac498db84fea",
+      "lines": 24,
+      "status": "CURRENT",
+      "reason": "November 25 source-backed funding scheduling and bounded offline verification; live service latency, payment and recovery remain unverified.",
+      "evidence": [
+        "docs/references/FUNDING-ISOLATION-20261125.md"
+      ],
+      "statusStatements": []
+    },
+    {
       "path": "tsn-protocol/services/tsn-node/docs/architecture.md",
       "title": "TSN Node modular architecture",
-      "sha256": "24642e41b29dbc87e599fb92f5e908cd84b9b0a80c06dc0bbaca8dae35831ce9",
-      "lines": 151,
+      "sha256": "b9cd07fb33d00167acc3d4cc7c214c79bf55db8228d7c06a489bc03fa5972a3b",
+      "lines": 157,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -5011,7 +5327,8 @@
         "tsn-protocol/services/tsn-node/verification/identity/resolve_tin_identity_for_verification.py",
         "tsn-protocol/services/tsn-node/app/networking/cross_chain/ready_destination_networks.py",
         "tsn-protocol/services/tsn-node/app/networking/cross_chain/verify_destination_route.py",
-        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts"
+        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
+        "docs/references/FUNDING-ISOLATION-20261125.md"
       ],
       "statusStatements": [
         {
@@ -5059,8 +5376,8 @@
     {
       "path": "tsn-protocol/services/tsn-node/docs/verification.md",
       "title": "Modular Node verification record",
-      "sha256": "7626ab7b8fad22c3a348ed95c8743fa09810fee95321b09d24cdfd964b4bcaf8",
-      "lines": 114,
+      "sha256": "bd2e42d30019d6fd906a4be069f37d363f210710dd8f3bd7f3606b23165b565d",
+      "lines": 152,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -5071,39 +5388,40 @@
         "tsn-protocol/services/tsn-node/verification/identity/resolve_tin_identity_for_verification.py",
         "tsn-protocol/services/tsn-node/app/networking/cross_chain/ready_destination_networks.py",
         "tsn-protocol/services/tsn-node/app/networking/cross_chain/verify_destination_route.py",
-        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts"
+        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
+        "docs/references/FUNDING-ISOLATION-20261125.md"
       ],
       "statusStatements": [
         {
-          "line": 3,
+          "line": 19,
           "text": "**Status: CURRENT source and scoped offline verification through November 24, 2026.** The staged-funding suite and current AST/import audit passed; the original HTTP-equality and isolated startup checks below remain historical structural-refactor evidence. Live staged Receiver/prover operation, chain execution and owner payment recovery remain UNVE"
         },
         {
-          "line": 5,
+          "line": 21,
           "text": "Evidence paths below are relative to the reviewing machine's `%LOCALAPPDATA%\\Temp`. These local logs/JSON files are retained evidence, not published network/deployment results. The earlier workspace-root `protocol-test-runs/node-modular-20261116` records remain unchanged historical baseline artifacts."
         },
         {
-          "line": 33,
+          "line": 55,
           "text": "The [cross-component validation record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/references/STAGED-FUNDING-20261118.md) records SDK/XP, Receiver and Cranker evidence, operator reload steps and remaining limits. This deliberate request/route/state change supersedes the earlier initial-ingress shape; no program ABI, deployment, m"
         },
         {
-          "line": 37,
+          "line": 59,
           "text": "**Historical pre-staging checkpoint.** Its test results remain valid for that source snapshot. The November 18 sequence above moves slow authorization before deposit signing and replaces its initial full-payload ingress; the tuple and unchanged-wire verification remain required at signed attachment."
         },
         {
-          "line": 45,
+          "line": 67,
           "text": "This follow-up changes the new-funding request and execution contracts deliberately; the earlier structural-refactor OpenAPI equality remains a historical checkpoint. The internal operator guide, public API/SDK guidance, package documentation and source inventories describe the new tuple, stable confirmed-receipt boundary and affected reload steps."
         },
         {
-          "line": 84,
+          "line": 106,
           "text": "At the November 16 pilot checkpoint, the [complete production inventory](../core/component_inventory.json) separated 560 production files/387 authored functions from seven verification-tool files/five functions and 329 test files/233 functions. The 173 function-free production files held models, constants, class shells, package entrypoints and impo"
         },
         {
-          "line": 104,
+          "line": 126,
           "text": "Live funding/settlement, actual Receiver leases and renewals, complete configured proof execution, Mother signing, chain submission/confirmation, owner recovery remain outside that historical verified scope. The former external execution family was unverified in that checkpoint and is now retired. Review of this modular pilot can proceed from the r"
         },
         {
-          "line": 108,
+          "line": 130,
           "text": "The former external registry, payout authorization and receipt/proof worker are removed. Node keeps its native Solana path and public `/settlement-networks` operation; discovery now returns no enabled external routes, and external signed-intent preflight rejects before RPC and authorization. Stale route environment entries cannot restore the remove"
         }
       ]
@@ -5161,8 +5479,8 @@
     {
       "path": "tsn-protocol/services/tsn-node/settlement/debit/README.md",
       "title": "TIN-Debit components",
-      "sha256": "62391ecb157bd88418df6ac6b28b45f52916797e475b987ccbd77e5c6259f1ae",
-      "lines": 15,
+      "sha256": "ec6bcc85043b85aa56c5b4165ee0570db60ddb65bd4b91f1c3f9599682f2d118",
+      "lines": 21,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5171,8 +5489,8 @@
     {
       "path": "tsn-protocol/services/tsn-node/settlement/exit/README.md",
       "title": "TIN exit owner approval",
-      "sha256": "5a70af7070a932671badeb6094eb8bd9fd19d82dfa3d05e04538e210e9da0719",
-      "lines": 7,
+      "sha256": "e097ace3fc2cb81843e53e3c0c1f1b36643c2df604ef7eb52380900603979f61",
+      "lines": 13,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5186,18 +5504,23 @@
     {
       "path": "tsn-protocol/services/tsn-node/settlement/funding/README.md",
       "title": "Funded notes and authenticated funding snapshots",
-      "sha256": "61e405c10dcb8c81429908996d96d66c8e7e4028b37998b7cd8974cd357a52d2",
-      "lines": 7,
+      "sha256": "64b48aa52885c6313b5214211dfaca0b02ebd461bd8bb083a07c1cfde421f5b3",
+      "lines": 9,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
-      "statusStatements": []
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "This package owns private funding-note validation, secret-derived nullifiers, registered token/amount-bound funded leaves and reconstruction of public funded-note membership. Note domains, commitment encodings and field/error validation are unchanged. `funding_contract.py` pins the TCAP program, global PDA seed, 10,306-byte version-3 account layout"
+        }
+      ]
     },
     {
       "path": "tsn-protocol/services/tsn-node/settlement/proving/README.md",
       "title": "Local credit and aggregate proving adapters",
-      "sha256": "2ed6273eca3dae93a08ae320ba6c59a4e0a9baf568d476bb6838dfe99ff452ec",
-      "lines": 7,
+      "sha256": "3f348be23b684a1cb16e7a67de912a3382b1626e8f8d5cbbb8b8b24cd7d6dcef",
+      "lines": 11,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5206,7 +5529,22 @@
     {
       "path": "tsn-protocol/services/tsn-node/settlement/tip/README.md",
       "title": "TIP route snapshot synchronization",
-      "sha256": "20e2b32177255c33c04be32a1241dd348af3fdd72eee2c6843154924ed172ace",
+      "sha256": "22de996e42bc1453f3f39c906971de40e8857acf680f6a977ed3b1e52bbf9ea9",
+      "lines": 9,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": [
+        {
+          "line": 5,
+          "text": "`receipt_appends` validates the selected slot and first signature for parsed legacy, version 0 and version 1 creation receipts. `decode_registry` uses Poseidon3 for the exact earlier V1 layout whose ElGamal key commitment is immediately followed by the policy commitment. Registries with scan coordinates use Poseidon5 with the stored canonical scala"
+        }
+      ]
+    },
+    {
+      "path": "tsn-protocol/services/tsn-node/settlement/witness/README.md",
+      "title": "Hidden-head witnesses and snapshots",
+      "sha256": "1b4776ee195a4ae596bf901aed8f9a287a45d474694ed1a8ffa9d23c9f1d68d9",
       "lines": 7,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
@@ -5214,10 +5552,10 @@
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/services/tsn-node/settlement/witness/README.md",
-      "title": "Hidden-head witnesses and snapshots",
-      "sha256": "1b4776ee195a4ae596bf901aed8f9a287a45d474694ed1a8ffa9d23c9f1d68d9",
-      "lines": 7,
+      "path": "tsn-protocol/services/tsn-node/storage/cache/README.md",
+      "title": "Protected local reply and metadata cache",
+      "sha256": "7c82ca22ec0a0f5838a19fb92a63f758ce28027fc0c23e324a2f898fe89057f0",
+      "lines": 9,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5258,6 +5596,16 @@
       "title": "Aggregate-prover dependency tests",
       "sha256": "ff4a9745354ce52940714ec73bf9a064bfb9d05e4b02f55eb73d7c1f0fcbb4a5",
       "lines": 5,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/services/tsn-node/tests/cases/local_node/README.md",
+      "title": "Local Node contract tests",
+      "sha256": "505afb13da200b1c9a67f4923cac0fb5358e08cafad3d82faf2f05dd3097f58e",
+      "lines": 3,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5416,29 +5764,31 @@
     {
       "path": "tsn-protocol/services/tsn-node/verification/work/README.md",
       "title": "verification / work",
-      "sha256": "5d3e0b88a304c64a1fdc0eb711690bfd7fe97f115ec60656c0d776bffff784f3",
-      "lines": 20,
+      "sha256": "3e8b7e02ca07e4e56dc4cde08f04c3dcc77c28f9212f6455a918be54c04f1908",
+      "lines": 22,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": [
         {
-          "line": 7,
-          "text": "`funding_authorization_preflight` reconstructs the original evidence commitment and checks its signature, work binding and expiry before exposing accounts to the owner. `verify_completed_funding` accepts only `SIGNED_DEPOSIT`, reuses that signed preparation, checks canonical authorization expiry, validates the exact sender/amount/note/accounts and "
+          "line": 9,
+          "text": "The finalized receipt verifier checks the actual redemption separately before credit. Cranker's recorded wire hash binds a directly reported submission. Reconciliation can identify another sponsor's finalized transaction that redeemed the same permit. Historical wallet-signed funding remains an input to confirmed-receipt reconstruction. [Finalized "
         }
       ]
     },
     {
       "path": "tsn-protocol/services/tsn-receiver/README.md",
       "title": "TSN Receiver by TrustLink Labs",
-      "sha256": "e8cba6d96addb074f0dfbed8b7fdfcef52461bb4417826354e8c4480c7b96078",
+      "sha256": "6f6b3fd2d47c734064a1e2af25cb3d295a99178ae96ddb976f30c03dfc2d5d6e",
       "lines": 136,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
-      "evidence": ["docs/references/FUNDING-ISOLATION-20261125.md"],
+      "evidence": [
+        "docs/references/FUNDING-ISOLATION-20261125.md"
+      ],
       "statusStatements": [
         {
-          "line": 47,
+          "line": 45,
           "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared "
         },
         {
@@ -5462,15 +5812,15 @@
     {
       "path": "tsn-protocol/services/tsn-receiver/docs/architecture.md",
       "title": "Receiver modular architecture",
-      "sha256": "2c7e490b4b105c0c4c106d082a2b929058ecc2aa519b32082fa7a4610e131ee6",
+      "sha256": "3e4830d724a3b1f05d3f056536897607b086d12c53e3b6676c36231760b7b99e",
       "lines": 74,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": [
         {
-          "line": 29,
-          "text": "The Node-authenticated [attachment component](../lib/work/attach-signed-funding.ts) checks readiness, expiry, version and the original encrypted commitment before merging only the exact signed wire and tuple. Its transaction changes the completed `payloadCommitment`, marks `SIGNED_DEPOSIT`, returns work to `RECEIVED`, and creates settlement with th"
+          "line": 33,
+          "text": "[Confirmed receipt compaction](../lib/work/paymentReceiptVerification.ts) drops the verified execution permit and retains the encrypted original for Node's independent reconciliation. Public status projects stage and signature without publishing the owner signature or permit terms. Completed historical wallet-funded records remain available to the "
         }
       ]
     },
@@ -5487,8 +5837,8 @@
     {
       "path": "tsn-protocol/services/tsn-receiver/docs/verification.md",
       "title": "Receiver MCES verification",
-      "sha256": "03ce2be0b3902f4a41101dd6770eb0f68ba2267d8e5bd5b33a790683dbc01c89",
-      "lines": 144,
+      "sha256": "6934a54617068aad10747cb4686a0d7129776bca55932779b6b6a3a08250c1d6",
+      "lines": 152,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5552,6 +5902,14 @@
         {
           "line": 134,
           "text": "node --experimental-strip-types --test --test-concurrency=1 tests/*.test.mjs"
+        },
+        {
+          "line": 148,
+          "text": "Receiver typecheck passed. The full serial suite completed 102 tests: 101 passed; one retired direct-Node-HTTP retry fixture failed. The fixture was updated to a durable reply stub and its isolated rerun passed with its original stale-root, availability, domain404 and signed-attempt guards. Six new relay cases passed in the full run, covering encry"
+        },
+        {
+          "line": 152,
+          "text": "The full Receiver suite passed 110/110, with no failures or skips, in 342.98 seconds. Final D1 relay/transaction/point-read checks passed 9/9 separately; the private Worker schema/SQL/import checks passed 4/4 using real in-memory SQLite. Receiver typecheck and an isolated production build passed without touching operator state or live `.next`. Fire"
         }
       ]
     },
@@ -5578,17 +5936,12 @@
     {
       "path": "tsn-protocol/services/tsn-receiver/lib/contracts/README.md",
       "title": "Receiver work contracts and projections",
-      "sha256": "a71aaf579a96a1ff1fe84474d9e96b1f081e3abb4454c6b814a5f4419a0134ba",
+      "sha256": "055c5d5d1c230b3e33925040368918c6e63c05de0bbdd1166a2759c557017826",
       "lines": 11,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
-      "statusStatements": [
-        {
-          "line": 3,
-          "text": "**Current staged funding, November 18, 2026.** Initial message-only validation forbids signed wire/context, while completed-ingress validation is used only after guarded attachment. The immutable initial commitment remains separate from the completed funding commitment. `FUNDING_READY` has no Cranker execution payload; its private preflight is encr"
-        }
-      ]
+      "statusStatements": []
     },
     {
       "path": "tsn-protocol/services/tsn-receiver/lib/http/README.md",
@@ -5602,19 +5955,24 @@
     },
     {
       "path": "tsn-protocol/services/tsn-receiver/lib/networking/cranker-wake/README.md",
-      "title": "Cranker control notification",
-      "sha256": "62cbd13cfb0be65be76f6d43d9f2dc8d51d916d36fe97eb77cb53f608545f85d",
-      "lines": 9,
+      "title": "Cranker coordination marker",
+      "sha256": "ad7793c815bb16833ffe644d8cec36b6c22a7c75d1aa9209fe83d12bedec7ca6",
+      "lines": 3,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
-      "statusStatements": []
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "After a durable work commit, this component stores a payload-free nonce/kind/time marker through the supplied database port. Failure remains a sanitized warning and does not undo committed work. Active Cranker loops use their existing wallet/session-authenticated polling; Firebase Realtime Database and wake-token authentication are retired. Marker "
+        }
+      ]
     },
     {
       "path": "tsn-protocol/services/tsn-receiver/lib/networking/node-authorization/README.md",
-      "title": "Node authorization forwarding",
-      "sha256": "169e94e8878d04fee493efa014b9ba623b684eda7a95c2c4cd1fe946873ec93e",
-      "lines": 9,
+      "title": "Durable Node authorization",
+      "sha256": "f2052323b2e8555c2f45e48a44caca6f0025170294d23637c302b01a6d0f3457",
+      "lines": 3,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5635,6 +5993,16 @@
       "title": "Node control notification",
       "sha256": "b352a6b17e41b8a5d8cdfb8c9ea3d342886136d4a96d35bee840d4fb2c611e1d",
       "lines": 9,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/services/tsn-receiver/lib/node-relay/README.md",
+      "title": "Durable local Node relay",
+      "sha256": "9653bd5b4b21fa9d1788cf436f267d858e0dac089cea47755946a58e6a9e43fc",
+      "lines": 11,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5721,19 +6089,9 @@
       "statusStatements": []
     },
     {
-      "path": "tsn-protocol/services/tsn-receiver/lib/storage/firebase/README.md",
-      "title": "Firebase credentials and database composition",
-      "sha256": "b77d3fab7839931b12cd122418d735a138c4f62d18f3b83ed3db46cab8dc25fe",
-      "lines": 9,
-      "status": "UNVERIFIED",
-      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
-      "evidence": [],
-      "statusStatements": []
-    },
-    {
       "path": "tsn-protocol/services/tsn-receiver/lib/storage/local/README.md",
       "title": "Receiver local JSON storage",
-      "sha256": "a6bc549a413ba6b85c8e4ed60a5cd07bdea5aba882be4b797d63d81f23afe547",
+      "sha256": "975142b208d1da27165a7dac057742b140e109234e1a12b008589fb473f92b94",
       "lines": 69,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
@@ -5754,14 +6112,46 @@
       ]
     },
     {
-      "path": "tsn-protocol/services/tsn-receiver/lib/work/README.md",
-      "title": "Receiver durable work components",
-      "sha256": "38eb73f77f631cb0b444b3bef9d90c29c450487983ad18bb4ee0f0e2a4cb0500",
-      "lines": 11,
+      "path": "tsn-protocol/services/tsn-receiver/lib/storage/record-store/README.md",
+      "title": "Receiver JSON record persistence",
+      "sha256": "eac16ab98d02646e53b6733c0500a3f8d134ebeb7ad396ce199175477eb04125",
+      "lines": 9,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
+      "statusStatements": [
+        {
+          "line": 9,
+          "text": "Production composition requires TSN_RECEIVER_STORE=d1, TSN_RECORD_STORE_URL, TSN_RECORD_STORE_TOKEN and a separately initialized namespace. The local JSON implementation remains an explicitly gated offline adapter and cannot be selected on Vercel. Firebase SDK/storage paths and the Firebase-only wake-token route are retired. Tests exercise producti"
+        }
+      ]
+    },
+    {
+      "path": "tsn-protocol/services/tsn-receiver/lib/work/README.md",
+      "title": "Receiver durable work components",
+      "sha256": "aed4e509289cc88f53b7bfbf8a563082f6136666e98662fa67e0714d4bb6cfb0",
+      "lines": 13,
+      "status": "CURRENT",
+      "reason": "November 25 source-backed funding scheduling and bounded offline verification; live service latency, payment and recovery remain unverified.",
+      "evidence": [
+        "docs/references/FUNDING-ISOLATION-20261125.md"
+      ],
       "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/services/tsn-receiver/record-store-worker/README.md",
+      "title": "Private D1 JSON record store",
+      "sha256": "b597939dc41f1123a5fec916818b931bf5294c6f68c4395930a275537863911d",
+      "lines": 15,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": [
+        {
+          "line": 5,
+          "text": "The production schema uses primary-key record reads and an exact metadata fence. D1 batch is transactional: its first guard rejects missing or changed metadata before record/index writes. Every batch either commits its new namespace revision and changed records or rolls back. No automatic TTL applies to work, epochs, leases or signed attempts. Exis"
+        }
+      ]
     },
     {
       "path": "tsn-protocol/services/tsn-receiver/testing/README.md",
@@ -5820,13 +6210,18 @@
     },
     {
       "path": "tsn-protocol/services/tsn-receiver/tests/cases/node-authorizations/README.md",
-      "title": "node-authorizations fixture components",
-      "sha256": "84c723e3d5218f89c9cb364b2f4b58f23bebf3f20b0519eecc1538e95baaf4e8",
-      "lines": 5,
+      "title": "Durable Node authorization checks",
+      "sha256": "d25d898f9aae96c607e2554ec980a5e316b72930ae9b83d9f301ab2f835fc133",
+      "lines": 3,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
-      "statusStatements": []
+      "statusStatements": [
+        {
+          "line": 3,
+          "text": "The isolated component fixture verifies exact request projection, terminal domain responses, unavailable relay mapping, missing-work rejection and credential/public-pin admission. The retired Node URL and fallback fixtures were removed; relay generation, attestation and encryption are covered by `tests/node-relay.test.mjs`."
+        }
+      ]
     },
     {
       "path": "tsn-protocol/services/tsn-receiver/tests/cases/node-envelope/README.md",
@@ -5843,6 +6238,16 @@
       "title": "Node lease renewal test components",
       "sha256": "1b19b35395f1113dcc98b594c7d6afe2296881c2af1d9e2e0e634a3e5acb3b4c",
       "lines": 5,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/services/tsn-receiver/tests/cases/node-relay/README.md",
+      "title": "Relay contract tests",
+      "sha256": "b2c2f59c55d4fbd4a75668682f73dfe314fa93681836147fc9276d6759421449",
+      "lines": 3,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -5891,20 +6296,10 @@
     {
       "path": "tsn-protocol/services/tsn-rpc-gateway/README.md",
       "title": "TSN RPC Gateway by TrustLink Labs",
-      "sha256": "5a58f5cb1d3b7a7a879e4d380ab51af331fdc97992de7cce4499c3456473a5c8",
-      "lines": 78,
+      "sha256": "6b06958d43bce1330dd4a6bc7d4632e73e9f66b7994d88585c06db5b9c82268a",
+      "lines": 83,
       "status": "UNVERIFIED",
       "reason": "Indexed and scanned for status/terminology conflicts. Whole-page operational, historical or security claims have not all been re-executed or independently established; use the canonical Laboratory record for current native-credit behavior.",
-      "evidence": [],
-      "statusStatements": []
-    },
-    {
-      "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/tin-exit.mdx",
-      "title": "tin-exit API",
-      "sha256": "1d8bcdf520ff8c32a7ce66ab3a32d6f577e96f4a4e87c1e6411aa15c99f76042",
-      "lines": 146,
-      "status": "UNVERIFIED",
-      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
       "statusStatements": []
     },
@@ -6050,7 +6445,7 @@
     {
       "path": "tsn-protocol/tsn-docs/api-reference/services.mdx",
       "title": "Service API boundaries",
-      "sha256": "4500e9a579aeb4bfc555e609562bd8086cf1f6844334ba35cd67aad5c47414c6",
+      "sha256": "77888faf57bbf23895bc2925ddca351480e6ffc0bb852275b668c9c3ef898227",
       "lines": 117,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -6062,15 +6457,11 @@
       ],
       "statusStatements": [
         {
-          "line": 21,
-          "text": "Use `buildPaymentAuthorizationIntentRequest` for the exact shape and amount conversion; do not build a request from a retired receipt or escrow example. The sender message signature and deposit signature are distinct authorizations. Node forwards to Receiver with its configured service credential using a 30-second HTTPX timeout. This handler has no"
+          "line": 39,
+          "text": "Receiver's `POST /intents` requires its Node service credential. Both it and `AUTHORIZED_FUNDING` through `/api/work` accept only the initial authorization. `GET /api/work-status/[id]` adds `fundingPhase`, `stateVersion`, `fundingReady`, `authorizationPayloadCommitment` and `fundingReadiness: {expiresAt, authorizationPayloadCommitment} | null` for "
         },
         {
-          "line": 43,
-          "text": "Receiver's `POST /intents` requires its Node service credential. Both it and `AUTHORIZED_FUNDING` through `/api/work` accept only the initial message and forbid signed wire/context. `GET /api/work-status/[id]` adds `fundingPhase`, `stateVersion`, `fundingReady`, `authorizationPayloadCommitment` and `fundingReadiness: {expiresAt, authorizationPayloa"
-        },
-        {
-          "line": 61,
+          "line": 57,
           "text": "The current native-credit authorization includes `kind=TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1`, `transition`, `workStateVersion`, `leaseId`, `leaseVersion`, `leaseExpiresAt` and `expiresAtTs`. Coordination uses `TSN_TCAP_COORDINATION_AUTHORIZATION_V1` with its own verified epoch transition. Both preserve the exact verified transition and bound expir"
         },
         {
@@ -6272,8 +6663,8 @@
     {
       "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/canonical-message.mdx",
       "title": "canonical-message API",
-      "sha256": "fe106cb7ea3b8af7a224c2dac634f82330fa1b2e70f1dae348b82ac5720aa2e3",
-      "lines": 164,
+      "sha256": "b7113748901827a3f4d43963935fc39a4b6eb7ee00d0df82476657314dd56eb3",
+      "lines": 181,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -6286,7 +6677,7 @@
     {
       "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/client.mdx",
       "title": "client API",
-      "sha256": "795816a651e13d048354125f733288180a832c8e027018d0a2b8bc64e3ae6ab8",
+      "sha256": "aa681b6233274a0aedeb95393ccb2934eb4e6eb188e56b14baede8c2ede9bdcf",
       "lines": 82,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
@@ -6361,8 +6752,8 @@
     {
       "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/funding-authorization.mdx",
       "title": "funding-authorization API",
-      "sha256": "731f43c7a6a177ab1295551b993eafb7c49c1242c7afcdc43c239e357249ef0b",
-      "lines": 109,
+      "sha256": "f00d6840a3b82b92d4756444a786e012b6227db4fab127d313de65ec7ead3024",
+      "lines": 118,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -6438,7 +6829,7 @@
     {
       "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/gpru-tin-debit-opening.mdx",
       "title": "gpru/tin-debit-opening API",
-      "sha256": "4de36df473031719d7753eadc48ff7531d52667008d94e63846686a39dd17ed0",
+      "sha256": "7b52e2fe1556082631e319c661647ea449507b969d53a7b5d6fd628d5d26f923",
       "lines": 163,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
@@ -6594,6 +6985,41 @@
         "docs/references/sdk-api-inventory.json"
       ],
       "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/private-channel-context.mdx",
+      "title": "private-channel-context API",
+      "sha256": "5e7c262d5029a63b6a6771f3f48715d7ef30ca2fd2e817c0e5d9ed0e907f8d85",
+      "lines": 82,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/private-channel-funding-note.mdx",
+      "title": "private-channel-funding-note API",
+      "sha256": "bf022c0ef16f2dfe85b3a5307ea3e2fd3760bd6405d0b3c4ac2e46660022048a",
+      "lines": 41,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/private-channel.mdx",
+      "title": "private-channel API",
+      "sha256": "e648f401c7550910e07a431efa8bde10cc98e8d2d56a79b34cabf6c3e8be19d5",
+      "lines": 236,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": [
+        {
+          "line": 176,
+          "text": "Ordered public signals of the experimental channel checkpoint circuit."
+        }
+      ]
     },
     {
       "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/private-view-private-value-element.mdx",
@@ -6759,10 +7185,20 @@
       "statusStatements": []
     },
     {
+      "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/tcap-deposit-permit.mdx",
+      "title": "tcap-deposit-permit API",
+      "sha256": "4bc255df99087b232078db178664d5c54b7ed1b61a56321fe95a1c6845b59136",
+      "lines": 252,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
       "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/tcap-gpru-credit.mdx",
       "title": "tcap-gpru-credit API",
-      "sha256": "2ada0da8bc70694ef87e06aea4f5615a8fedf964133d2302829d40c12f04f518",
-      "lines": 155,
+      "sha256": "516affe3a1d8f1d9dc8a8e2bd0c2216b8b4bbf9003031e59c438ed33b466dd07",
+      "lines": 154,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -6799,8 +7235,8 @@
     {
       "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/tin-debit.mdx",
       "title": "tin-debit API",
-      "sha256": "588f156051ee35fdc5a1798222a1d4ac0207f4d7e1f3d661ad672c3608116739",
-      "lines": 74,
+      "sha256": "c7b71e454f462ef86864853c87247fe0e47c2323f5c6bfcc4b051e3e457161a5",
+      "lines": 77,
       "status": "UNVERIFIED",
       "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
       "evidence": [],
@@ -6860,6 +7296,16 @@
         "tsn-protocol/sdks/tsn-sdk/package.json",
         "docs/references/sdk-api-inventory.json"
       ],
+      "statusStatements": []
+    },
+    {
+      "path": "tsn-protocol/tsn-docs/api-reference/sdk/modules/tin-exit.mdx",
+      "title": "tin-exit API",
+      "sha256": "1d8bcdf520ff8c32a7ce66ab3a32d6f577e96f4a4e87c1e6411aa15c99f76042",
+      "lines": 146,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
       "statusStatements": []
     },
     {
@@ -7027,6 +7473,21 @@
       ]
     },
     {
+      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
+      "title": "Create a TIN",
+      "sha256": "e2321e58dd55ee2f84cb4657760041db10a5603c55861cecb52a07a29422712c",
+      "lines": 77,
+      "status": "CURRENT",
+      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
+      "evidence": [
+        "protocol-tests/ui/server.mjs",
+        "protocol-tests/ui/public/tsn-dapp.js",
+        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
+        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
+      ],
+      "statusStatements": []
+    },
+    {
       "path": "tsn-protocol/tsn-docs/developers/getting-started.mdx",
       "title": "Check TSN network status",
       "sha256": "7ff75dbc808bbb8ee8e61ef46693fa1ec6a31e5cb18e45ead509e18bb9280c54",
@@ -7120,8 +7581,8 @@
     },
     {
       "path": "tsn-protocol/tsn-docs/developers/replay-and-retries.mdx",
-      "title": "Replay Protection and Safe Retries",
-      "sha256": "6865a2008867cd05ccf9f73fb8797568409e7cef4f55729d61f86c725ddf3b7d",
+      "title": "Retry a payment safely",
+      "sha256": "2b5474150f07d2c4b906a8a1ff5d3ca988134f17a3046bd2c4c8f747698d43f4",
       "lines": 19,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
@@ -7130,12 +7591,7 @@
         "docs/laboratory/components.md",
         "docs/laboratory/cryptography.md"
       ],
-      "statusStatements": [
-        {
-          "line": 8,
-          "text": "For a balance-changing action, GPRU is intended to prove that the hidden user state is current and that the proposed transition follows from it. TCAP checks the relevant authorization and asset conditions and applies the transition atomically. The [current capability record](/about/current-technology) links bounded Devnet credit/accounting evidence"
-        }
-      ]
+      "statusStatements": []
     },
     {
       "path": "tsn-protocol/tsn-docs/get-started/faq.mdx",
@@ -7193,8 +7649,8 @@
     {
       "path": "tsn-protocol/tsn-docs/layers/gpru.mdx",
       "title": "GPRU: Guarding Private User State",
-      "sha256": "4165ee0cdba5ac9dde885d53d3c4a3e3770995261fb80d13ff1c5b4de8905fdb",
-      "lines": 24,
+      "sha256": "4ea7cfa15eff26c0b5787be057acf87cda0eae5db6680672286e4dd6de2e0d47",
+      "lines": 28,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -7216,14 +7672,18 @@
         {
           "line": 18,
           "text": "Experimental credit uses thirteen public inputs with a TCAP-authenticated current or retained funding root last, secret-derived nullifier and private-amount commitment binding. A new circuit requires newly matching keys despite retaining the existing verifier account layout. Separate five-input epoch verification authenticates all 2–64 accepted cre"
+        },
+        {
+          "line": 22,
+          "text": "The experimental channel verifier pins an eleven-input Groth16 circuit and its verifying key. One proof authenticates the successor of the current channel state across two ordered slots, with funded issuance, signed transfers, and at most one signed burn. Private balances and spent funding indexes use 16 levels with four children per node. The stat"
         }
       ]
     },
     {
       "path": "tsn-protocol/tsn-docs/layers/tcap.mdx",
       "title": "TCAP: Asset and Settlement Authority",
-      "sha256": "2a12afca881341330321af7010da912765a41b4a869a4c2b9e02f68771ab4214",
-      "lines": 55,
+      "sha256": "b604867f7b8a7ae270c71928960d936aaefbe9b1de849fb00e6fa320da2dfe14",
+      "lines": 61,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
       "evidence": [
@@ -7245,15 +7705,19 @@
           "text": "The experimental `tin_exit_v1` program instruction checks a proof against the current shared root, applies the proven TIN debit, and transfers the exact amount to the recipient's associated token account in one transaction. The payout amount and destination are public. TCAP charges separately tracked native backing and preserves reserve liabilities"
         },
         {
-          "line": 49,
+          "line": 43,
+          "text": "A separate experimental route gives each channel and registered classic SPL asset its own TCAP vault, 32-level binary funding tree, and backing counter. It starts from a deterministic empty checkpoint. A deposit credits backing and appends a funded leaf. The two-slot GPRU proof can consume funded notes, authorize private transfers, or prove one pub"
+        },
+        {
+          "line": 55,
           "text": "The private-credit replacement is experimental. Local real credit/epoch proofs and native verifier tests passed. A later isolated TCAP SBF build and synthetic compiled-program regressions verified account decoding and funding-root rejection checks; those tests stopped before proof acceptance. The corrected reference TCAP deployment at slot 52255816"
         },
         {
-          "line": 51,
-          "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared "
+          "line": 57,
+          "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The 10,306-byte version-3 funding account authenticates current and up to 128 retained root/count/leaf records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The late"
         },
         {
-          "line": 53,
+          "line": 59,
           "text": "Under the selected experimental first-release v1 contract, classic-token reserve deposits remain public and individual TIN-credit amounts use the private proof/commitment. Confidential funding for eligible Token-2022 assets is a future integration requirement, with no currently wired confidential-funding route."
         }
       ]
@@ -7299,8 +7763,8 @@
     {
       "path": "tsn-protocol/tsn-docs/operators/receiver.mdx",
       "title": "Operate the Receiver",
-      "sha256": "f8addf7a8dcb01422ca171e3db54bfa6a681b3a78d8c64acec9192900a3fa071",
-      "lines": 82,
+      "sha256": "01ad17ffa1beb55af3a064f51cbf4993b69a67b295c7d318db515b8b41c38194",
+      "lines": 87,
       "status": "CURRENT",
       "reason": "Reviewed current source narrative and explicit capability limits. CURRENT does not establish live network availability or execution of illustrative snippets.",
       "evidence": [
@@ -7310,19 +7774,23 @@
       ],
       "statusStatements": [
         {
-          "line": 44,
+          "line": 23,
+          "text": "The implementation selects local storage only when both `TSN_RECEIVER_STORE=file` and `TSN_ALLOW_LOCAL_JSON_STORE=true`. `TSN_RECEIVER_LOCAL_FILE` selects the local JSON file. Hosted operation uses a private D1 JSON record store; its URL/token are server-only and the namespace must already be initialized. Firebase storage/authentication is retired."
+        },
+        {
+          "line": 49,
           "text": "A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared "
         },
         {
-          "line": 50,
+          "line": 55,
           "text": "For staged funding, status-by-ID adds `fundingPhase`, `stateVersion`, `fundingReady`, `authorizationPayloadCommitment` and readiness expiry/commitment. Its settlement is null before attachment; public status exposes no note, authorization message/signature, resolved preparation accounts, private preflight or amount. Owner funding preparation is a s"
         },
         {
-          "line": 70,
+          "line": 75,
           "text": "A FAILED receipt can describe an already finalized transaction. The current Node-service-authenticated receipt validator matches thirteen proof inputs, sixteen TSNP accounts, both signatures, exact instruction/Memo, canonical funded-root account and TCAP transition root. It does not require today's funded-tree root to equal an earlier successful pr"
         },
         {
-          "line": 80,
+          "line": 85,
           "text": "Receiver preserves the exact domain 404 `Receiver work was not found`. Missing signing endpoints, transport/interrupted-body failure and HTTP 5xx can use configured fallback; exhaustion returns a sanitized signing-service 503. Exact signing/lifetime/height availability failures may requeue unsigned native work only under active owner/lease/version "
         }
       ]
@@ -7330,7 +7798,7 @@
     {
       "path": "tsn-protocol/tsn-docs/operators/tsn-cranker.mdx",
       "title": "Cranker Role in TSN",
-      "sha256": "4a7b8d2b7e41368510bb5f81f5100f0ddca4c6f92ba7e13315b7bc1954a4b3b5",
+      "sha256": "602f5d91b556df92ee914677859b809ee22ebe1553244f1e4e3b43891e47262e",
       "lines": 55,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -7347,7 +7815,7 @@
       "statusStatements": [
         {
           "line": 27,
-          "text": "A single genuine confirmed deposit supports credit through the common funding account. It does not establish balance authority for debit, transfer or exit. The account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The "
+          "text": "A single genuine confirmed deposit supports credit through the common funding account. It does not establish balance authority for debit, transfer or exit. The version-3 account authenticates current and up to 128 retained root/count/leaf records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned ver"
         },
         {
           "line": 53,
@@ -7358,8 +7826,8 @@
     {
       "path": "tsn-protocol/tsn-docs/operators/tsn-node.mdx",
       "title": "TSN Node Role",
-      "sha256": "0c0fa3d5a6bb5526dcd4a72f5fe7ed30ee6a97cba0c098417520c0eb40deb202",
-      "lines": 61,
+      "sha256": "0aab3aa9d8081c7a2d078f08c2f4bd6d0d5ee225c3fe03e3b102aab842257aa3",
+      "lines": 59,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -7388,7 +7856,7 @@
     {
       "path": "tsn-protocol/tsn-docs/overview/architecture.mdx",
       "title": "How TSN components fit together",
-      "sha256": "15bf5058864d332f4eb48363fb5f17cb8f039e95839924a126f4145a431d0140",
+      "sha256": "ad0e15c5d78186afdda22f75bfd86340f8aafb532886409b6d43508113e5bf8c",
       "lines": 28,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
@@ -7445,8 +7913,8 @@
     {
       "path": "tsn-protocol/tsn-docs/sdk/api-reference.mdx",
       "title": "Complete SDK API reference",
-      "sha256": "42386eb4bf657a5426110f309dd042a17d93b072b634dab5d9fce39a6b73d66b",
-      "lines": 80,
+      "sha256": "770901f9efc39fccd50a025ba7fffd8398139cf020147fa86efa46da886b1ff6",
+      "lines": 84,
       "status": "EXPERIMENTAL",
       "reason": "Source-reconciled first-release positioning, current Solana responsibility/credit/identity boundaries and locally qualified proposed integrations; no production, privacy-audit or complete-route claim.",
       "evidence": [
@@ -7465,7 +7933,7 @@
           "text": "The generated reference covers public root exports and the explicit `package.json` subpaths, including server-only modules. An exported method may still require a configured service, deployed program, or experimental provider. Browser bundles must use only browser-safe modules; the root entry exports server facilities as well."
         },
         {
-          "line": 78,
+          "line": 82,
           "text": "Regenerate from the workspace root with `node docs/references/tooling/generate-sdk-reference.mjs`. The package's installed TypeScript compiler is required. The output is documentation metadata, not another SDK implementation. Source links point to the existing workspace remote and its main branch; local uncommitted changes may not yet be visible re"
         }
       ]
@@ -7504,9 +7972,9 @@
     },
     {
       "path": "tsn-protocol/tsn-docs/sdk/index.mdx",
-      "title": "Build with the TSN SDK",
-      "sha256": "9e186df0c356f61b3b160396246cdaf01ed7137c116d79fbcf7b1fe432f39e0e",
-      "lines": 54,
+      "title": "TSN SDK overview",
+      "sha256": "da582ef5ed84e04f1e07df46e490d4042e74847421e87addca24ba1215df6237",
+      "lines": 19,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -7516,7 +7984,12 @@
         "tsn-protocol/programs/tcap/programs/tcap/src/instructions/credit_gpru_memo_v1.rs",
         "tsn-protocol/programs/gpru/src/hidden_head.rs"
       ],
-      "statusStatements": []
+      "statusStatements": [
+        {
+          "line": 9,
+          "text": "The experimental `@trustlink/tsn-sdk/private-channel` entry point reads a finalized pilot route and builds an unsigned deposit from an authorized channel funding note. It also exposes builders for the verifier and the Memo-bound checkpoint. TIN enrollment, checkpoint dispatch and owner recovery are pending for this route. [Channel context and depos"
+        }
+      ]
     },
     {
       "path": "tsn-protocol/tsn-docs/sdk/integrations.mdx",
@@ -7538,10 +8011,20 @@
       "statusStatements": []
     },
     {
+      "path": "tsn-protocol/tsn-docs/sdk/owner-balance.mdx",
+      "title": "Read a TIN balance",
+      "sha256": "ad067182229e4ef543456511721e44cfe9734b15df166b928eac15ccdc975d9a",
+      "lines": 51,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
       "path": "tsn-protocol/tsn-docs/sdk/payment-guide.mdx",
       "title": "Accept a wallet-to-TIN payment",
-      "sha256": "2fb64a9f415cd22d2b89b335936c2f0b50c0ba57ba6310bf0c9f00376685d39b",
-      "lines": 130,
+      "sha256": "9fd4b88507e96ac1bbeebd3d5ca5a8dc3479efa924cfac220140f35229ef39b0",
+      "lines": 125,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -7554,10 +8037,20 @@
       "statusStatements": []
     },
     {
+      "path": "tsn-protocol/tsn-docs/sdk/tin-debit.mdx",
+      "title": "Send from one TIN to another",
+      "sha256": "944077539dc3b838febfff4adc87e8fb11cec19ece48d531fd9d428355bdbf58",
+      "lines": 42,
+      "status": "UNVERIFIED",
+      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
+      "evidence": [],
+      "statusStatements": []
+    },
+    {
       "path": "tsn-protocol/tsn-docs/sdk/troubleshooting.mdx",
       "title": "Troubleshoot a payment",
-      "sha256": "7899f08fde15df5e8a05dc1e0ca4ed0d103f645ac1da915fc40b0bd6d4bdd70e",
-      "lines": 41,
+      "sha256": "42ff1d83251984fb5af4fe45e93ebe1e9d477d8a0baf782f1003afe8f9ee2c29",
+      "lines": 44,
       "status": "CURRENT",
       "reason": "Source-backed engineering/reference or bounded evidence record. Generated declarations/signatures and recorded observations have the scope stated on the page; this does not certify deployed readiness or every retained API.",
       "evidence": [
@@ -7568,7 +8061,12 @@
         "tsn-protocol/programs/gpru/src/hidden_head.rs",
         "docs/references/FUNDING-ISOLATION-20261125.md"
       ],
-      "statusStatements": []
+      "statusStatements": [
+        {
+          "line": 36,
+          "text": "For historical wallet-signed deposits, reconcile the saved signed transaction and its original blockhash lifetime against finalized chain history before authorizing replacement funding."
+        }
+      ]
     },
     {
       "path": "tsn-protocol/tsn-docs/security/authority-and-keys.mdx",
@@ -7697,31 +8195,6 @@
           "text": "Verify selected binaries, the existing matching credit/epoch verifier keys, active asset/reserve/roots, current recipient scan schema and root-matching snapshots. Existing global funding accounts need the explicit version-2 history migration. Test one genuine confirmed deposit, retained-root acceptance after later deposits, retired/forged/empty-roo"
         }
       ]
-    },
-    {
-      "path": "tsn-protocol/tsn-docs/developers/create-tin.mdx",
-      "title": "Create a TIN",
-      "sha256": "e2321e58dd55ee2f84cb4657760041db10a5603c55861cecb52a07a29422712c",
-      "lines": 77,
-      "status": "CURRENT",
-      "reason": "Source-backed TSN XP registration and SDK submission guide for a configured Devnet issuer.",
-      "evidence": [
-        "protocol-tests/ui/server.mjs",
-        "protocol-tests/ui/public/tsn-dapp.js",
-        "tsn-protocol/sdks/tsn-sdk/src/tins.ts",
-        "tsn-protocol/services/tsn-receiver/lib/http/api/work-status/by-id/GET.ts"
-      ],
-      "statusStatements": []
-    },
-    {
-      "path": "tsn-protocol/tsn-docs/sdk/tin-debit.mdx",
-      "title": "Send from one TIN to another",
-      "sha256": "944077539dc3b838febfff4adc87e8fb11cec19ece48d531fd9d428355bdbf58",
-      "lines": 42,
-      "status": "UNVERIFIED",
-      "reason": "Discovered and indexed; whole-document claims need source reconciliation.",
-      "evidence": [],
-      "statusStatements": []
     }
   ]
 }

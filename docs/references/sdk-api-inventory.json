@@ -7470,6 +7470,690 @@
       ]
     },
     {
+      "slug": "private-channel",
+      "name": "private-channel",
+      "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+      "symbols": [
+        {
+          "name": "buildChannelCheckpoint",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Encodes the exact TCAP instruction for a supplied checkpoint proof and publication.",
+          "signatures": [
+            "({ route, asset, publisher, keyCommitment, proof }: { route: ChannelAddresses; asset: bigint; publisher: PublicKey; keyCommitment: Uint8Array; proof: ChannelCheckpointProof; }): TransactionInstruction"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Expected 11 checkpoint proof public inputs\")",
+            "new Error(\"Checkpoint proof scope or asset does not match the channel\")",
+            "new Error(\"Checkpoint must advance the root\")",
+            "new Error(\"Destination limbs must be 128-bit values\")",
+            "new Error(\"Withdrawal amount and destination do not agree\")"
+          ],
+          "directCalls": [
+            "Object.fromEntries",
+            "CHECKPOINT_PUBLIC_FIELDS.map",
+            "toScalar",
+            "scalar",
+            "Buffer.concat",
+            "high.subarray",
+            "low.subarray",
+            "destination.equals",
+            "instruction",
+            "meta",
+            "publicationAddress",
+            "deriveChannelVerifierAddress",
+            "u64",
+            "fixedBytes"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 261,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L261"
+          }
+        },
+        {
+          "name": "buildChannelDeposit",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Builds one unsigned asset deposit with an already committed funding note.",
+          "signatures": [
+            "({ depositor, route, amount, noteCommitment, source }: { depositor: PublicKey; route: ChannelAddresses; amount: bigint; noteCommitment: bigint; source?: PublicKey; }): TransactionInstruction"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "instruction",
+            "meta",
+            "tokenAccount",
+            "u64",
+            "scalar"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 218,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L218"
+          }
+        },
+        {
+          "name": "buildChannelInitialization",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [
+            "({ governance, route, circuitCommitment, keyCommitment }: { governance: PublicKey; route: ChannelAddresses; circuitCommitment: Uint8Array; keyCommitment: Uint8Array; }): TransactionInstruction"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "instruction",
+            "meta",
+            "deriveChannelVerifierAddress",
+            "nonzeroHash"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 204,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L204"
+          }
+        },
+        {
+          "name": "buildChannelMemos",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [
+            "({ publisher, route, asset, firstSequence, records }: ChannelMemosParams): { digest: bigint; publication: PublicKey; instruction: TransactionInstruction; }"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "digestCheckpointReceipts",
+            "toScalar",
+            "scalar",
+            "publicationAddress",
+            "instruction",
+            "meta",
+            "u64",
+            "records.map",
+            "records.flatMap"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 236,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L236"
+          }
+        },
+        {
+          "name": "buildChannelVerifierSetup",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Unsigned instructions for Mother-authorized verifier enrollment.",
+          "signatures": [
+            "({ authority, motherEscrow, circuitCommitment, key }: ChannelVerifierSetupParams): { verifier: PublicKey; keyCommitment: Buffer<ArrayBufferLike>; initialize: TransactionInstruction; writes: TransactionInstruction[]; enable: TransactionInstruction; }"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Expected 12 Groth16 IC points\")"
+          ],
+          "directCalls": [
+            "nonzeroHash",
+            "fixedBytes",
+            "Array.isArray",
+            "key.ic.map",
+            "hash",
+            "deriveChannelVerifierAddress",
+            "instruction",
+            "meta",
+            "points.slice",
+            "Buffer.alloc",
+            "length.writeUInt32LE",
+            "writes.push",
+            "Buffer.from"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 177,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L177"
+          }
+        },
+        {
+          "name": "buildCloseChannelMemos",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [
+            "({ publisher, route, digest }: { publisher: PublicKey; route: ChannelAddresses; digest: bigint; }): TransactionInstruction"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "publicationAddress",
+            "scalar",
+            "instruction",
+            "meta"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 251,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L251"
+          }
+        },
+        {
+          "name": "ChannelAddresses",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelAddresses = {\n  mint: PublicKey;\n  instance: Buffer;\n  config: PublicKey;\n  assetEntry: PublicKey;\n  channel: PublicKey;\n  fundingRoot: PublicKey;\n  vault: PublicKey;\n  scope: Buffer;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 25,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L25"
+          }
+        },
+        {
+          "name": "ChannelCheckpointProof",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Solana Groth16 wire points and canonical scalar values in checkpoint order.",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelCheckpointProof = {\n  a: Uint8Array;\n  b: Uint8Array;\n  c: Uint8Array;\n  publicInputs: readonly bigint[];\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 37,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L37"
+          }
+        },
+        {
+          "name": "ChannelMemoRecord",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelMemoRecord = {\n  intentCommitment: bigint;\n  memos: readonly [Uint8Array, Uint8Array];\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 59,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L59"
+          }
+        },
+        {
+          "name": "ChannelMemosParams",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelMemosParams = Omit<ChannelReceiptBatch, \"scope\"> & {\n  publisher: PublicKey;\n  route: ChannelAddresses;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 71,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L71"
+          }
+        },
+        {
+          "name": "ChannelReceiptBatch",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelReceiptBatch = {\n  scope: bigint;\n  asset: bigint;\n  firstSequence: bigint;\n  records: readonly [ChannelMemoRecord, ChannelMemoRecord];\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 64,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L64"
+          }
+        },
+        {
+          "name": "ChannelVerifierKey",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelVerifierKey = {\n  alpha: Uint8Array;\n  beta: Uint8Array;\n  gamma: Uint8Array;\n  delta: Uint8Array;\n  ic: readonly Uint8Array[];\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 44,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L44"
+          }
+        },
+        {
+          "name": "ChannelVerifierSetupParams",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelVerifierSetupParams = {\n  authority: PublicKey;\n  motherEscrow: PublicKey;\n  circuitCommitment: Uint8Array;\n  key: ChannelVerifierKey;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 52,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L52"
+          }
+        },
+        {
+          "name": "CHECKPOINT_PUBLIC_FIELDS",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Ordered public signals of the experimental channel checkpoint circuit.",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "readonly [\"scope\", \"asset\", \"previousRoot\", \"nextRoot\", \"firstSequence\", \"receiptDigest\", \"fundingRoot\", \"fundingCount\", \"withdrawalAmount\", \"destinationHigh\", \"destinationLow\"]",
+          "directThrowExpressions": [],
+          "directCalls": [
+            "Object.freeze"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 12,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L12"
+          }
+        },
+        {
+          "name": "deriveChannelAddresses",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Canonical TCAP addresses and scope for a single classic SPL asset and channel instance.",
+          "signatures": [
+            "(mint: PublicKey, channelId: Uint8Array): ChannelAddresses"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "nonzeroHash",
+            "pda",
+            "registry.toBuffer",
+            "TOKEN_PROGRAM_ID.toBuffer",
+            "mint.toBuffer",
+            "assetEntry.toBuffer",
+            "channel.toBuffer",
+            "hash",
+            "tcap.toBuffer",
+            "tokenAccount"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 163,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L163"
+          }
+        },
+        {
+          "name": "deriveChannelVerifierAddress",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [
+            "(keyCommitment: Uint8Array): PublicKey"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "pda",
+            "nonzeroHash"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 158,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L158"
+          }
+        },
+        {
+          "name": "digestCheckpointMemos",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [
+            "(memos: ChannelMemoRecord[\"memos\"]): [bigint, bigint]"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Expected two ordered checkpoint Memos\")"
+          ],
+          "directCalls": [
+            "Array.isArray",
+            "memos.map",
+            "fixedBytes",
+            "hash",
+            "toScalar",
+            "digest.subarray"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 138,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L138"
+          }
+        },
+        {
+          "name": "digestCheckpointReceipts",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [
+            "({ scope, asset, firstSequence, records }: ChannelReceiptBatch): bigint"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Expected two ordered checkpoint slots\")"
+          ],
+          "directCalls": [
+            "requireInteger",
+            "Array.isArray",
+            "records.map",
+            "poseidon7",
+            "BigInt",
+            "digestCheckpointMemos",
+            "poseidon6"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 145,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L145"
+          }
+        },
+        {
+          "name": "SLOT_MEMO_LENGTH",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "128",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel.ts",
+            "line": 17,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L17"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "private-channel-context",
+      "name": "private-channel-context",
+      "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts",
+      "symbols": [
+        {
+          "name": "ChannelContext",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Public route state at one finalized Solana slot.",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelContext = {\n  route: ChannelAddresses;\n  verifier: PublicKey;\n  slot: number;\n  asset: bigint;\n  decimals: number;\n  root: bigint;\n  nextSequence: bigint;\n  backing: bigint;\n  fundingRoot: bigint;\n  fundingCount: bigint;\n  depositsEnabled: boolean;\n  withdrawalsEnabled: boolean;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts",
+            "line": 29,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts#L29"
+          }
+        },
+        {
+          "name": "ChannelContextParams",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelContextParams = {\n  mint: PublicKey;\n  channelId: Uint8Array;\n  circuitCommitment: Uint8Array;\n  keyCommitment: Uint8Array;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts",
+            "line": 21,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts#L21"
+          }
+        },
+        {
+          "name": "prepareChannelDeposit",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Build the unsigned wallet transaction for an already authorized pilot funding note.",
+          "signatures": [
+            "(connection: ChannelDepositConnection, params: ChannelContextParams & { depositor: PublicKey; amount: string; fundingNoteCommitment: bigint; source?: PublicKey; }): Promise<{ transaction: Transaction; context: ChannelContext; amountBaseUnits: bigint; blockhashContextSlot: number; }>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Deposits are unavailable for this channel\")",
+            "new Error(\"Channel deposit blockhash predates the finalized route snapshot\")"
+          ],
+          "directCalls": [
+            "readChannelContext",
+            "parseTokenAmountToBaseUnits",
+            "buildChannelDeposit",
+            "connection.getLatestBlockhashAndContext",
+            "new Transaction({\n    feePayer: params.depositor,\n    blockhash: value.blockhash,\n    lastValidBlockHeight: value.lastValidBlockHeight,\n  }).add"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts",
+            "line": 137,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts#L137"
+          }
+        },
+        {
+          "name": "readChannelContext",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Read the canonical vault, funding tree and channel head with the caller's pinned verifier.",
+          "signatures": [
+            "(connection: ChannelReadConnection, params: ChannelContextParams): Promise<ChannelContext>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Circuit commitment must be a nonzero 32-byte value\")",
+            "new Error(\"Channel account does not match the selected route\")",
+            "new Error(\"Channel verifier does not match the enabled pinned circuit and key\")",
+            "new Error(\"Invalid channel funding root layout\")",
+            "new Error(\"Channel asset is outside the registered classic SPL route\")",
+            "new Error(\"Invalid mint or reserve backing for the selected channel\")"
+          ],
+          "directCalls": [
+            "Buffer.from",
+            "circuit.every",
+            "deriveChannelAddresses",
+            "deriveChannelVerifierAddress",
+            "connection.getMultipleAccountsInfoAndContext",
+            "accountData",
+            "channel.subarray(10, 42).equals",
+            "channel.subarray",
+            "channel.subarray(42, 74).equals",
+            "route.assetEntry.toBuffer",
+            "channel.subarray(74, 106).equals",
+            "channel.subarray(154, 186).equals",
+            "channel.subarray(186, 218).equals",
+            "verifierData.subarray(11, 43).equals",
+            "verifierData.subarray",
+            "verifierData.subarray(43, 75).equals",
+            "funding.readBigUInt64LE",
+            "funding.readUInt16LE",
+            "funding.readUInt32LE",
+            "assetEntry.subarray(12, 44).equals",
+            "assetEntry.subarray",
+            "config.subarray",
+            "assetEntry.subarray(48, 80).equals",
+            "TOKEN_PROGRAM_ID.toBuffer",
+            "assetEntry.subarray(80, 112).equals",
+            "route.mint.toBuffer",
+            "BigInt",
+            "assetEntry.readUInt32LE",
+            "unpackMint",
+            "unpackAccount",
+            "channel.readBigUInt64LE",
+            "vault.mint.equals",
+            "vault.owner.equals",
+            "nonzeroField",
+            "funding.subarray"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts",
+            "line": 69,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts#L69"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "private-channel-funding-note",
+      "name": "private-channel-funding-note",
+      "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel-funding-note.ts",
+      "symbols": [
+        {
+          "name": "ChannelFundingNoteParams",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type ChannelFundingNoteParams = {\n  scope: bigint;\n  asset: bigint;\n  recipientPosition: bigint;\n  recipientKey: BabyJubPointV1;\n  memos: ChannelMemoRecord[\"memos\"];\n  amount: bigint;\n  fundingSecret: bigint;\n  salt: bigint;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel-funding-note.ts",
+            "line": 14,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-funding-note.ts#L14"
+          }
+        },
+        {
+          "name": "deriveChannelFundingNote",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/private-channel"
+          ],
+          "docs": "Derives public commitments from an already authorized private recipient binding and a base-unit amount.",
+          "signatures": [
+            "({ scope, asset, recipientPosition, recipientKey, memos, amount, fundingSecret, salt, }: ChannelFundingNoteParams): { noteCommitment: bigint; fundedLeaf: bigint; }"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Recipient key must be a nonidentity BabyJubjub subgroup point\")"
+          ],
+          "directCalls": [
+            "requireRange",
+            "digestCheckpointMemos",
+            "isValidBabyJubPointV1",
+            "poseidon10",
+            "deriveFundingNoteCommitmentV1",
+            "fieldHex",
+            "BigInt",
+            "deriveFundedLeafV1",
+            "Number"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/private-channel-funding-note.ts",
+            "line": 36,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-funding-note.ts#L36"
+          }
+        }
+      ]
+    },
+    {
       "slug": "private-view-private-value-element",
       "name": "private-view/private-value-element",
       "path": "tsn-protocol/sdks/tsn-sdk/src/private-view/private-value-element.ts",
@@ -9914,6 +10598,510 @@
       ]
     },
     {
+      "slug": "tcap-deposit-permit",
+      "name": "tcap-deposit-permit",
+      "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+      "symbols": [
+        {
+          "name": "assertSignedTcapDepositAllowanceTransaction",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Verify the signed SPL approval and any wallet-added Compute Budget settings.",
+          "signatures": [
+            "(wire: Uint8Array, terms: TcapDepositPermitTerms, decimals: number, context: SenderFundingBlockhashContext): Transaction"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Signed SPL allowance blockhash differs from the issued blockhash\")",
+            "new Error(\"Signed SPL allowance differs from the TCAP deposit permit\")",
+            "new Error(\"Signed SPL allowance contains invalid extra instructions\")"
+          ],
+          "directCalls": [
+            "assertSenderFundingBlockhashContext",
+            "buildTcapDepositAllowance",
+            "Buffer.from",
+            "Transaction.from",
+            "signed.instructions.filter",
+            "instruction.programId.equals",
+            "signed.feePayer?.equals",
+            "approval.data.equals",
+            "approval.keys.some",
+            "pubkey.equals",
+            "walletComputeBudgetError",
+            "signed.compileMessage",
+            "new Transaction({ feePayer: terms.owner, blockhash, lastValidBlockHeight })\n    .add(expectedApproval, ...budget).compileMessage",
+            "new Transaction({ feePayer: terms.owner, blockhash, lastValidBlockHeight })\n    .add",
+            "expectedMessage.accountKeys.map",
+            "key.toBase58",
+            "actualMessage.accountKeys.some",
+            "expectedIndexes.get",
+            "expectedIndexes.delete",
+            "actualMessage.isAccountSigner",
+            "expectedMessage.isAccountSigner",
+            "actualMessage.isAccountWritable",
+            "expectedMessage.isAccountWritable",
+            "signed.serialize().equals",
+            "signed.serialize"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 144,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L144"
+          }
+        },
+        {
+          "name": "buildTcapDepositAllowance",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Build the owner-signed SPL approval for the exact deposit amount.",
+          "signatures": [
+            "(terms: TcapDepositPermitTerms, decimals: number): TransactionInstruction"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Invalid token mint decimals\")"
+          ],
+          "directCalls": [
+            "Number.isInteger",
+            "createTcapDepositPermit",
+            "createApproveCheckedInstruction"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 129,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L129"
+          }
+        },
+        {
+          "name": "buildTcapDepositAllowanceTransaction",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "The optional SPL approval is submitted immediately by the token owner.",
+          "signatures": [
+            "(terms: TcapDepositPermitTerms, decimals: number, context: SenderFundingBlockhashContext): Transaction"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "assertSenderFundingBlockhashContext",
+            "new Transaction({ feePayer: terms.owner, blockhash, lastValidBlockHeight }).add",
+            "buildTcapDepositAllowance"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 138,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L138"
+          }
+        },
+        {
+          "name": "buildTcapDepositPermitInstructions",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "The two instructions must remain adjacent in the sponsored transaction.",
+          "signatures": [
+            "(terms: TcapDepositPermitTerms, ownerSignature: Uint8Array, feePayer: PublicKey): [TransactionInstruction, TransactionInstruction]"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "verifyOwnerPermit",
+            "terms.owner.toBytes",
+            "Ed25519Program.createInstructionWithPublicKey",
+            "accounts.map",
+            "writable.has",
+            "Buffer.concat",
+            "Buffer.from(sha256(Buffer.from(\"global:\" + name))).subarray",
+            "Buffer.from",
+            "sha256"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 246,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L246"
+          }
+        },
+        {
+          "name": "createTcapDepositPermit",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Derive the TCAP delegate, one-time receipt and exact UTF-8 message for wallet approval.",
+          "signatures": [
+            "(terms: TcapDepositPermitTerms): { tcapProgramId: PublicKey; delegate: PublicKey; receipt: PublicKey; digest: Buffer<ArrayBuffer>; message: Buffer<ArrayBuffer>; args: Buffer<ArrayBuffer>; }"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Invalid TCAP deposit permit terms\")",
+            "new Error(\"Unsupported token program for the TCAP deposit permit\")"
+          ],
+          "directCalls": [
+            "Number.isSafeInteger",
+            "tokenProgram.equals",
+            "Buffer.from",
+            "canonicalFundingFieldHex",
+            "PublicKey.findProgramAddressSync",
+            "owner.toBuffer",
+            "source.toBuffer",
+            "Buffer.concat",
+            "u64",
+            "BigInt",
+            "sha256",
+            "tcapProgramId.toBuffer",
+            "[config, owner, source, assetEntry, mint, tokenProgram, target, vault, fundingRoot, delegate].map",
+            "key.toBuffer",
+            "new PublicKey(digest).toBase58"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 102,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L102"
+          }
+        },
+        {
+          "name": "encodeSignedTcapDepositPermit",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Encode the detached wallet approval for a Receiver or application request.",
+          "signatures": [
+            "(terms: TcapDepositPermitTerms, ownerSignature: Uint8Array): SignedTcapDepositPermit"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "verifyOwnerPermit",
+            "Object.fromEntries",
+            "PERMIT_ADDRESSES.map",
+            "terms[name].toBase58",
+            "terms.amountBaseUnits.toString",
+            "canonicalFundingFieldHex",
+            "Buffer.from(ownerSignature).toString",
+            "Buffer.from"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 86,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L86"
+          }
+        },
+        {
+          "name": "findTcapDepositPermitRedemption",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Find the exact transaction that created a finalized receipt, including a different sponsor's redemption.",
+          "signatures": [
+            "(connection: Pick<Connection, \"getAccountInfoAndContext\" | \"getSignaturesForAddress\" | \"getTransaction\">, terms: TcapDepositPermitTerms, ownerSignature: Uint8Array, expectedSignature?: string): Promise<{ signature: string; receipt: PublicKey; redeemedSlot: bigint; matchesPermit: boolean; } | null>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"TCAP deposit note was redeemed with different permit terms\")",
+            "new Error(\"Finalized TCAP deposit permit redemption transaction is unavailable\")"
+          ],
+          "directCalls": [
+            "buildTcapDepositPermitInstructions",
+            "readTcapDepositPermitReceipt",
+            "Number",
+            "connection.getTransaction",
+            "message.getAccountKeys",
+            "instructions.some",
+            "keys.get(instruction.programIdIndex)?.equals",
+            "keys.get",
+            "Buffer.from(instruction.data).equals",
+            "Buffer.from",
+            "message.isAccountSigner",
+            "deposit.keys.slice(1).every",
+            "deposit.keys.slice",
+            "keys.get(instruction.accountKeyIndexes[i + 1]!)?.equals",
+            "keys.get(previous.programIdIndex)?.equals",
+            "Buffer.from(previous.data).equals",
+            "matches",
+            "connection.getSignaturesForAddress"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 337,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L337"
+          }
+        },
+        {
+          "name": "prepareTcapDepositAllowance",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Get an allowance transaction only if the exact note's delegate still needs approval.",
+          "signatures": [
+            "(connection: Pick<Connection, \"getAccountInfoAndContext\" | \"getLatestBlockhashAndContext\">, terms: TcapDepositPermitTerms): Promise<SenderFundingBlockhashContext | null>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "readTcapDepositAllowance",
+            "connection.getLatestBlockhashAndContext",
+            "assertSenderFundingBlockhashContext"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 210,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L210"
+          }
+        },
+        {
+          "name": "prepareTcapDepositPermitTransaction",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Fetch the payer transaction's recent blockhash only after verifying the detached wallet approval.",
+          "signatures": [
+            "(connection: Pick<Connection, \"getLatestBlockhashAndContext\">, terms: TcapDepositPermitTerms, ownerSignature: Uint8Array, feePayer: PublicKey): Promise<{ transaction: Transaction; blockhashContext: SenderFundingBlockhashContext; }>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"TCAP deposit permit expired\")"
+          ],
+          "directCalls": [
+            "buildTcapDepositPermitInstructions",
+            "Math.floor",
+            "Date.now",
+            "connection.getLatestBlockhashAndContext",
+            "assertSenderFundingBlockhashContext",
+            "new Transaction({\n    feePayer, blockhash: blockhashContext.blockhash, lastValidBlockHeight: blockhashContext.lastValidBlockHeight,\n  }).add"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 278,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L278"
+          }
+        },
+        {
+          "name": "readFinalizedTcapDepositPermitState",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Read the receipt and the authoritative expiry clock from the same finalized bank.",
+          "signatures": [
+            "(connection: Pick<Connection, \"getMultipleAccountsInfoAndContext\">, terms: TcapDepositPermitTerms): Promise<{ slot: number; expired: boolean; receipt: { receipt: PublicKey; redeemedSlot: bigint; matchesPermit: boolean; } | null; }>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Finalized TCAP deposit permit clock is unavailable\")",
+            "new Error(\"Invalid finalized TCAP deposit permit clock\")"
+          ],
+          "directCalls": [
+            "createTcapDepositPermit",
+            "connection.getMultipleAccountsInfoAndContext",
+            "clock.data.readBigUInt64LE",
+            "BigInt",
+            "clock.data.readBigInt64LE",
+            "decodePermitReceipt"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 321,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L321"
+          }
+        },
+        {
+          "name": "readSignedTcapDepositPermit",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Decode a signed permit from application JSON, using the deployment's trusted program ID.",
+          "signatures": [
+            "(value: unknown, tcapProgramId?: PublicKey): { terms: TcapDepositPermitTerms; ownerSignature: Buffer<ArrayBuffer>; permit: { tcapProgramId: PublicKey; delegate: PublicKey; receipt: PublicKey; digest: Buffer<ArrayBuffer>; message: Buffer<ArrayBuffer>; args: Buffer<ArrayBuffer>; }; }"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Invalid signed TCAP deposit permit\")",
+            "new Error(\"Invalid TCAP deposit permit address\")",
+            "new Error(\"Invalid TCAP deposit permit signature encoding\")"
+          ],
+          "directCalls": [
+            "exactRecord",
+            "/^[1-9]\\d{0,19}$/.test",
+            "/^[0-9a-f]{64}$/.test",
+            "/^[A-Za-z0-9+/]{86}==$/.test",
+            "Object.fromEntries",
+            "PERMIT_ADDRESSES.map",
+            "/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test",
+            "key.toBase58",
+            "key.equals",
+            "BigInt",
+            "Buffer.from",
+            "ownerSignature.toString",
+            "verifyOwnerPermit"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 59,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L59"
+          }
+        },
+        {
+          "name": "readTcapDepositAllowance",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Check whether the owned source account has enough balance and delegated authority for this deposit.",
+          "signatures": [
+            "(connection: Pick<Connection, \"getAccountInfoAndContext\">, terms: TcapDepositPermitTerms): Promise<{ slot: number; delegate: PublicKey; currentDelegate: PublicKey | null; balanceBaseUnits: bigint; allowanceBaseUnits: bigint; ready: boolean; }>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"Invalid TCAP deposit permit source\")"
+          ],
+          "directCalls": [
+            "createTcapDepositPermit",
+            "connection.getAccountInfoAndContext",
+            "unpackAccount",
+            "account.owner.equals",
+            "account.mint.equals",
+            "account.delegate?.equals"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 188,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L188"
+          }
+        },
+        {
+          "name": "readTcapDepositPermitReceipt",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Check the exact redemption marker at finalized commitment before resolving an uncertain submit.",
+          "signatures": [
+            "(connection: Pick<Connection, \"getAccountInfoAndContext\">, terms: TcapDepositPermitTerms): Promise<{ receipt: PublicKey; redeemedSlot: bigint; matchesPermit: boolean; } | null>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [],
+          "directCalls": [
+            "createTcapDepositPermit",
+            "connection.getAccountInfoAndContext",
+            "decodePermitReceipt"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 297,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L297"
+          }
+        },
+        {
+          "name": "SignedTcapDepositPermit",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type SignedTcapDepositPermit = {\n  terms: Record<typeof PERMIT_ADDRESSES[number], string> & {\n    route: TcapDepositPermitTerms[\"route\"];\n    amountBaseUnits: string;\n    fundingNoteCommitment: string;\n    expiresAt: number;\n  };\n  ownerSignatureB64: string;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 43,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L43"
+          }
+        },
+        {
+          "name": "submitTcapDepositAllowance",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "Relay a wallet-signed ApproveChecked immediately and confirm the expected allowance.",
+          "signatures": [
+            "(connection: Pick<Connection, \"getAccountInfoAndContext\" | \"sendRawTransaction\" | \"getSignatureStatuses\">, wire: Uint8Array, terms: TcapDepositPermitTerms, decimals: number, context: SenderFundingBlockhashContext): Promise<{ signature: string; }>"
+          ],
+          "constructors": [],
+          "methods": [],
+          "declaredType": null,
+          "directThrowExpressions": [
+            "new Error(\"TCAP deposit allowance was rejected on chain\")",
+            "new Error(\"TCAP deposit allowance confirmation is pending\")"
+          ],
+          "directCalls": [
+            "assertSignedTcapDepositAllowanceTransaction",
+            "connection.sendRawTransaction",
+            "Buffer.from",
+            "Date.now",
+            "connection.getSignatureStatuses",
+            "readTcapDepositAllowance",
+            "setTimeout"
+          ],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 222,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L222"
+          }
+        },
+        {
+          "name": "TcapDepositPermitTerms",
+          "imports": [
+            "@trustlink/tsn-sdk",
+            "@trustlink/tsn-sdk/tcap-deposit-permit"
+          ],
+          "docs": "",
+          "signatures": [],
+          "constructors": [],
+          "methods": [],
+          "declaredType": "export type TcapDepositPermitTerms = {\n  route: \"native\" | \"channel\";\n  owner: PublicKey;\n  source: PublicKey;\n  config: PublicKey;\n  assetEntry: PublicKey;\n  mint: PublicKey;\n  tokenProgram: PublicKey;\n  /** Native reserve state or the Private Channel account. */\n  target: PublicKey;\n  vault: PublicKey;\n  fundingRoot: PublicKey;\n  /** Exact token amount, in base units. */\n  amountBaseUnits: bigint;\n  fundingNoteCommitment: string;\n  /** Positive Unix timestamp in seconds. */\n  expiresAt: number;\n  tcapProgramId?: PublicKey;\n};",
+          "directThrowExpressions": [],
+          "directCalls": [],
+          "source": {
+            "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts",
+            "line": 21,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L21"
+          }
+        }
+      ]
+    },
+    {
       "slug": "tcap-gpru-credit",
       "name": "tcap-gpru-credit",
       "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
@@ -9936,8 +11124,7 @@
             "new Error(\"TCAP_SIGNED_DEPOSIT_BLOCKHASH_DIFFERS_FROM_ISSUANCE\")",
             "new Error(\"TCAP_SIGNED_DEPOSIT_COUNT_INVALID\")",
             "new Error(\"TCAP_SIGNED_DEPOSIT_DIFFERS_FROM_APPROVAL\")",
-            "new Error(\"TCAP_SIGNED_DEPOSIT_EXTRA_INSTRUCTION_INVALID\")",
-            "new Error(\"TCAP_SIGNED_DEPOSIT_COMPUTE_BUDGET_INVALID\")"
+            "new Error(`TCAP_SIGNED_DEPOSIT_${budgetError}`)"
           ],
           "directCalls": [
             "assertSenderFundingBlockhashContext",
@@ -9954,15 +11141,12 @@
             "deposit.data.equals",
             "deposit.keys.some",
             "key.pubkey.equals",
-            "instruction.programId.equals",
-            "budgetTags.has",
-            "budgetTags.add",
-            "instruction.data.readUInt32LE"
+            "walletComputeBudgetError"
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 134,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L134"
+            "line": 135,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L135"
           }
         },
         {
@@ -9993,8 +11177,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 232,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L232"
+            "line": 217,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L217"
           }
         },
         {
@@ -10026,8 +11210,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 105,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L105"
+            "line": 106,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L106"
           }
         },
         {
@@ -10062,8 +11246,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 184,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L184"
+            "line": 169,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L169"
           }
         },
         {
@@ -10080,8 +11264,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 12,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L12"
+            "line": 13,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L13"
           }
         },
         {
@@ -10098,8 +11282,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 9,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L9"
+            "line": 10,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L10"
           }
         },
         {
@@ -10116,8 +11300,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 22,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L22"
+            "line": 23,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L23"
           }
         },
         {
@@ -10134,8 +11318,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 230,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L230"
+            "line": 215,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L215"
           }
         },
         {
@@ -10181,8 +11365,8 @@
           ],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 58,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L58"
+            "line": 59,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L59"
           }
         },
         {
@@ -10199,8 +11383,8 @@
           "directCalls": [],
           "source": {
             "path": "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-            "line": 101,
-            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L101"
+            "line": 102,
+            "url": "https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L102"
           }
         }
       ]
@@ -14429,8 +15613,8 @@
     }
   ],
   "counts": {
-    "modules": 63,
-    "exports": 439,
+    "modules": 67,
+    "exports": 480,
     "publicMembers": 219
   }
 }

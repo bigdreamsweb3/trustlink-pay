@@ -13510,7 +13510,7 @@
             "fundingPhase: unknown",
             "supportedKinds: unknown"
           ],
-          "output": "asserts fundingPhase is \"AUTHORIZATION\" | \"SIGNED_DEPOSIT\" | undefined",
+          "output": "asserts fundingPhase is \"AUTHORIZATION\" | \"SIGNED_PERMIT\" | undefined",
           "dependencyDeclaration": "fundingPhase: unknown",
           "bodySha256": "2266c66549bc0b69c3967816989ba5216cad49e3b60d16a6874be84255d8b567"
         }
@@ -13709,7 +13709,7 @@
             "status: any",
             "next: any",
             "owner: any",
-            "fundingPhase: \"AUTHORIZATION\" | \"SIGNED_DEPOSIT\" | undefined",
+            "fundingPhase: \"AUTHORIZATION\" | \"SIGNED_PERMIT\" | undefined",
             "transaction: any"
           ],
           "output": "inferred; see family contract",
@@ -13980,7 +13980,7 @@
             "next: \"NODE_VERIFYING\" | \"CRANKER_LEASED\"",
             "owner: string",
             "supportedKinds?: WorkKind[]",
-            "fundingPhase?: \"AUTHORIZATION\" | \"SIGNED_DEPOSIT\""
+            "fundingPhase?: \"AUTHORIZATION\" | \"SIGNED_PERMIT\""
           ],
           "output": "inferred; see family contract",
           "dependencyDeclaration": "dependencies: Pick<WorkDependencies, \"db\" | \"hasResolvedNonExecution\" | \"isSupportedWorkKind\" | \"randomInt\" | \"workCollection\">",
@@ -14079,7 +14079,7 @@
             "dependencies: Pick<WorkDependencies, \"db\" | \"decryptPayloadForNode\" | \"hasResolvedNonExecution\" | \"isSupportedWorkKind\" | \"randomInt\" | \"workCollection\">",
             "owner: string",
             "supportedKinds?: WorkKind[]",
-            "fundingPhase?: \"AUTHORIZATION\" | \"SIGNED_DEPOSIT\""
+            "fundingPhase?: \"AUTHORIZATION\" | \"SIGNED_PERMIT\""
           ],
           "output": "inferred; see family contract",
           "dependencyDeclaration": "dependencies: Pick<WorkDependencies, \"db\" | \"decryptPayloadForNode\" | \"hasResolvedNonExecution\" | \"isSupportedWorkKind\" | \"randomInt\" | \"workCollection\">",
@@ -14250,7 +14250,7 @@
           "line": 2,
           "inputs": [
             "work: { kind?: unknown; fundingPhase?: unknown }",
-            "fundingPhase?: \"AUTHORIZATION\" | \"SIGNED_DEPOSIT\""
+            "fundingPhase?: \"AUTHORIZATION\" | \"SIGNED_PERMIT\""
           ],
           "output": "boolean",
           "dependencyDeclaration": "work: { kind?: unknown; fundingPhase?: unknown }",
@@ -14453,7 +14453,7 @@
             "dependencies: Pick<WorkDependencies, \"isSupportedWorkKind\">",
             "candidate: any",
             "next: any",
-            "fundingPhase: \"AUTHORIZATION\" | \"SIGNED_DEPOSIT\" | undefined",
+            "fundingPhase: \"AUTHORIZATION\" | \"SIGNED_PERMIT\" | undefined",
             "transaction: any"
           ],
           "output": "inferred; see family contract",

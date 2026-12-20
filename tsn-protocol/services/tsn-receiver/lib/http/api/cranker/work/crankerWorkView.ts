@@ -13,9 +13,7 @@ export function crankerWorkView(dependencies: Pick<Dependencies, "crankerExecuti
     if (!work)
         return null;
     const verifiedPayload = dependencies.verifiedPayloadForWork(work);
-    // Funding work exposes only the already sender-signed transaction envelope
-    // required for sponsorship. It never exposes the private Node payload,
-    // recipient TIN, route map, commitment plaintext, or payment record fields.
+    // Funding passes the signed permit and mode. Private routing stays encrypted for Node.
     const executionPayload = verifiedPayload ? dependencies.crankerExecutionPayload(work.kind, verifiedPayload) : undefined;
     return {
         id: work.id, kind: work.kind, status: work.status, stateVersion: work.stateVersion,
@@ -27,6 +25,7 @@ export function crankerWorkView(dependencies: Pick<Dependencies, "crankerExecuti
             nodeAttestation: work.verification.nodeAttestation ?? null,
             ...(executionPayload && Object.keys(executionPayload).length ? { verifiedPayload: executionPayload } : {}),
         } : null,
+        ...(work.fundingPermit ? { fundingPermit: work.fundingPermit } : {}),
         authorization: work.authorization ?? null,
         result: work.result ?? null,
     };

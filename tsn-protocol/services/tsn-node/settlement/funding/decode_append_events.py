@@ -10,7 +10,9 @@ import hashlib
 from settlement.witness.hex_field import hex_field
 import re
 
-def decode_append_events(receipt: Any, root_address: str, program: str = TCAP_PROGRAM) -> list[dict[str, Any]]:
+def decode_append_events(
+    receipt: Any, root_address: str, program: str = TCAP_PROGRAM, *, ignore_other_roots: bool = False,
+) -> list[dict[str, Any]]:
     if not isinstance(receipt, dict) or not isinstance(receipt.get("meta"), dict) or receipt["meta"].get("err") is not None:
         raise ValueError("TCAP funding history receipt is absent or unsuccessful")
     logs = receipt["meta"].get("logMessages")
@@ -38,7 +40,11 @@ def decode_append_events(receipt: Any, root_address: str, program: str = TCAP_PR
                 raise ValueError("TCAP funding append event encoding is invalid") from exc
             if data[:8] != discriminator:
                 continue
-            if len(data) != 156 or str(Pubkey(data[8:40])) != root_address:
+            if len(data) != 156:
+                raise ValueError("TCAP funding append event root or layout is invalid")
+            if str(Pubkey(data[8:40])) != root_address:
+                if ignore_other_roots:
+                    continue
                 raise ValueError("TCAP funding append event root or layout is invalid")
             index = int.from_bytes(data[40:48], "little")
             commitment = data[48:80].hex()

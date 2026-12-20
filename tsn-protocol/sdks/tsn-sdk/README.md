@@ -45,17 +45,39 @@ npm --prefix tsn-sdk run build
 - `docs/INTEGRATION.md`
 - `docs/CRANKER.md`
 
+## Private Channel pilot
+
+Use `@trustlink/tsn-sdk/private-channel` to read a pinned pilot route and prepare its unsigned wallet deposit. The SDK derives the accounts, reads the finalized channel and verifier together, and converts the decimal amount to base units using the registered mint.
+
+```ts
+import { prepareChannelDeposit, readChannelContext } from "@trustlink/tsn-sdk/private-channel";
+
+const route = { mint, channelId, circuitCommitment, keyCommitment };
+const context = await readChannelContext(connection, route);
+
+const { transaction, amountBaseUnits } = await prepareChannelDeposit(connection, {
+  ...route,
+  depositor: walletPublicKey,
+  amount: "0.01",
+  fundingNoteCommitment: authorizedChannelFundingCommitment,
+});
+```
+
+The authorized commitment must bind the same amount, private recipient position and key, and ordered Memo pair used by the checkpoint. Trusted pilot tooling can derive that public commitment and funded leaf with `deriveChannelFundingNote` from an already authorized binding. Keep the note opening in the protected witness workflow. Verifier enrollment, channel initialization, Memo publication and checkpoint instruction builders are also in the channel module.
+
+The deposit funds the channel vault. Crediting an enrolled TIN requires a separate proof and finalized checkpoint. XP's current payment flow uses native credit while channel enrollment, checkpoint dispatch and owner recovery are in development.
+
 ## Prepare a funded credit
 
-The experimental first-release v1 credit path uses `tcap_funded_note_v1`. Create one private note with `createFundingNoteV1()` and sign the canonical message containing its public commitment. Submit `buildPaymentAuthorizationIntentRequest` with that same message, signature and complete private note to restricted `/intents` ingress. Initial request builders and payment-job helpers reject a preattached funding transaction or blockhash context. Receiver stores authorization work; Node checks the signed identity, asset and available source funds before publishing `FUNDING_READY`. Keep the secret and blinding out of logs, public receipts and application storage.
+The experimental first-release v1 credit path uses `tcap_funded_note_v1`. Create one private note with `createFundingNoteV1()` and sign the canonical payment message containing its commitment. Submit `buildPaymentAuthorizationIntentRequest` with that message, signature and private note through restricted `/intents` ingress. Receiver stores authorization work. Node validates the signed identity, asset and source funds before publishing `FUNDING_READY`. Keep the secret and blinding in protected state and out of logs and public receipts.
 
 Use `waitForTsnFundingReadiness` with the authenticated application's status reader and optional abort signal. Its ready result describes Receiver coordination; fetch the owner-authenticated deposit preparation from Node `/network/funding/readiness` using the original work ID, sender public key and canonical message signature. `assertTsnFundingReadiness` validates its version, expiry, signed amount, original note and canonical deposit accounts. The reference XP enables an explicit **Ready to approve funding** button only while readiness matches the original work and remains unexpired; its idle expiry timer disables the approval action. Cancelling before funding approval stops the local approval workflow; it does not remove the already stored signed intent or extend its original expiry.
 
-After the user selects funding approval, fetch a fresh Node blockhash and preserve exactly `senderFundingBlockhashContext: { blockhash, lastValidBlockHeight, contextSlot }`. The hash must be canonical nonzero 32-byte Base58, the height a positive safe integer and the slot a nonnegative safe integer. Build the deposit from Node's verified accounts and the original note commitment, then ask the same wallet to sign it. `buildCompleteTsnFundingRequest` checks the owner signature, issued hash and exact deposit, allowing only canonical nonduplicate ComputeBudget settings. Send its result to `/network/funding/complete`; this attaches the funding approval to the original ready work instead of creating another intent or consuming another canonical-message nonce. Node performs final wire/context validation and simulation before Cranker submission.
+When the user approves funding, call `createTsnFundingDepositPermit` with the original request and verified readiness. Check the note-specific SPL allowance with `prepareTcapDepositAllowance`. If needed, ask the wallet to sign the exact `ApproveChecked` transaction built by `buildTcapDepositAllowanceTransaction` and submit it immediately. The wallet pays that transaction's fee. Ask the same wallet to sign the detached permit message and pass its signature to `buildCompleteTsnFundingRequest`. Submit the result to `/network/funding/complete` for the original intent.
 
-XP pins the ready version, original authorization commitment, wallet, issued tuple and saved signed wire. Its readiness timer is cleared on cancellation, wallet changes, signed-completion retention, successful attachment and linked settlement confirmation. Cancellation holds the same control lock as approval, and its response can invalidate only the captured pending intent and wallet generation. Repeated clicks cannot create concurrent approvals, and a lost ingress or completion response retries the identical request. Once a signed completion is saved, retries preserve its exact wire and blockhash; inspect the original status and signature before considering another deposit. The context is a client-reported routing hint, rather than an issuer attestation or proof of nonexecution. Confirmed funding still has a separate settlement and owner-recovery outcome. See the [payment guide](../../tsn-docs/sdk/payment-guide.mdx) for the approval and submission boundaries.
+Cranker verifies the Node attestation, fetches the deposit transaction's fresh blockhash and signs as payer. The durable checkpoint identifies that exact attempt. TCAP checks the permit and its live allowance, transfers the approved amount and creates a permanent redemption receipt in one transaction. Reuse the exact signed permit if the completion response is lost. Check the original work and finalized redemption before creating a new payment. Finalized funding enables a separate TIN credit and owner recovery. [Payment guide](../../tsn-docs/sdk/payment-guide.mdx)
 
-The earlier November 17 blockhash-context repair passed SDK/browser builds, 16 focused SDK tests and 13 offline XP tests before intent-first staging; its full SDK run passed 103 of 108 tests, with five existing TIN envelope/route/creation failures reproduced against independently compiled original source. The staging change passed SDK/browser compilation, 21 focused SDK checks, 26 offline XP checks and the five typed examples with 13 offline example scenarios. Its full SDK run passed 108 of 113 checks with the same five TIN failures. Synthetic wallet approvals and mocked RPC validate this scoped implementation; service reload, live funding, settlement and visual browser verification remain separate checks.
+The permit SDK and browser builds and their offline tests use synthetic approvals and RPC fixtures. Devnet funding and linked credit still require deployment and live verification. [December 10 validation](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/references/TSN-OPERATOR-GUIDE-20261105.md#tcap-one-time-deposit-permit-december-10-2026)
 
 The current serializer uses a 905-byte `buildTsnTinCreditV1Instruction` with sixteen TSNP accounts and thirteen proof inputs. Amount is represented by a blinded commitment, reserve/global funding accounts are readonly, and the shared-root/epoch accounts bind the transition. A single funded note supports credit; separate aggregate-accounting builders support leased Node work; historical 825/857-byte receipts and 905-byte receipts under the former selector remain independently readable. New circuit/key and epoch verifier activation are required; fixture/build tests do not prove live execution. See [ABI](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/credit-abi.md).
 

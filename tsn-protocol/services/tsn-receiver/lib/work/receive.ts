@@ -3,14 +3,16 @@ import type { ReceiverWork, WorkKind, WorkStatus } from "../work-contract";
 import type { WorkDependencies } from "./dependencies";
 import { assertTinDebitIngress } from "../contracts/validation/assert-tin-debit-ingress";
 import { persistReceivedWork } from "./persist-received-work";
-export async function receive(dependencies: Pick<WorkDependencies, "assertPaymentAuthorizationIngress" | "assertExternalWorkKind" | "createReceivedWork" | "db" | "encryptPayloadForNode" | "payloadCommitment" | "wakeTsnNode" | "workCollection">, input: {
+import { redactedPaymentPayload } from "./redactedPaymentPayload";
+export async function receive(dependencies: Pick<WorkDependencies, "assertAuthorizedFundingIngress" | "assertExternalWorkKind" | "createReceivedWork" | "db" | "encryptPayloadForNode" | "payloadCommitment" | "wakeTsnNode" | "workCollection">, input: {
     id?: string;
     kind: WorkKind;
     payload: Record<string, unknown>;
 }) {
     dependencies.assertExternalWorkKind(input.kind);
-    if (input.kind === "AUTHORIZED_FUNDING")
-        dependencies.assertPaymentAuthorizationIngress(input.payload);
+    const fundingPermit = input.kind === "AUTHORIZED_FUNDING"
+        ? dependencies.assertAuthorizedFundingIngress(input.payload)
+        : null;
     if (input.kind === "AUTHORIZED_FUNDING" && input.id && input.id !== input.payload.paymentId) throw new Error("FUNDING_WORK_ID_MISMATCH");
     if (input.kind === "TIN_DEBIT") {
         assertTinDebitIngress(input.payload);
@@ -25,12 +27,13 @@ export async function receive(dependencies: Pick<WorkDependencies, "assertPaymen
         }
         : input.payload;
     const work: ReceiverWork = dependencies.createReceivedWork({ ...input, ...(["AUTHORIZED_FUNDING", "TIN_DEBIT"].includes(input.kind) ? { id: String(input.payload.paymentId) } : {}), payload: durablePayload, payloadCommitment: dependencies.payloadCommitment(input.payload) });
-    if (input.kind === "AUTHORIZED_FUNDING") {
-        work.fundingPhase = "AUTHORIZATION";
-        work.authorizationPayloadCommitment = work.payloadCommitment;
+    if (input.kind === "AUTHORIZED_FUNDING" && fundingPermit) {
+        work.fundingPhase = "SIGNED_PERMIT";
+        work.fundingPermit = { digest: fundingPermit.digest, commitment: dependencies.payloadCommitment(input.payload.senderFundingDepositPermit) };
     }
     const ref = dependencies.workCollection.doc(work.id);
-    const result = await dependencies.db.runTransaction(persistReceivedWork.bind(null, dependencies, ref, work));
+    const permitRef = fundingPermit ? dependencies.db.collection("tsn_funding_permit_bindings").doc(fundingPermit.digest) : undefined;
+    const result = await dependencies.db.runTransaction(persistReceivedWork.bind(null, dependencies, ref, work, permitRef));
     // Notify only after the Firestore transaction is durable. The notification
     // contains no payload; the Node re-reads work through its authenticated API.
     if (result.created) {

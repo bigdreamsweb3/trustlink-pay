@@ -1,5 +1,6 @@
 from pathlib import Path
 from app.solana_pubkey import Pubkey
+from nacl.signing import SigningKey
 from cases.hidden_head_transport.origin import SOURCE_FILE as __file__
 from credit_amount import commitment as amount_commitment
 import base64
@@ -38,7 +39,33 @@ def setUpClass(cls):
     transition.update(memo)
     transition.update(dna='0c' * 32, recordEphemeralPublicKey='0b' * 32, actionCommitment=public_inputs[3])
     public_inputs[2] = memo['memoCommitmentField']
-    fixture = {'transition': transition, 'operator': cls.operator, 'authority': cls.authority, 'blockhash': cls.blockhash, 'motherEscrow': str(server.get_mother_escrow_pda()), 'tipRouteRoot': str(Pubkey.find_program_address([b'tip:route-merkle-root:v1'], Pubkey.from_string(server.TINS_PROGRAM_ID))[0]), 'gpruVerifier': str(Pubkey.find_program_address([b'gpru:hidden-head-verifier:v1'], Pubkey.from_string(server.GPRU_PROGRAM_ID))[0])}
+    owner_key = SigningKey(bytes([21]) * 32)
+    permit_terms = {
+        'route': 'native', 'owner': str(Pubkey(bytes(owner_key.verify_key))),
+        'source': account('offline permit source'), 'config': transition['tcapConfig'],
+        'assetEntry': transition['assetEntry'], 'mint': account('offline permit mint'),
+        'tokenProgram': 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+        'target': transition['reserveState'], 'vault': account('offline permit vault'),
+        'fundingRoot': transition['fundingRootAccount'], 'amountBaseUnits': '1',
+        'fundingNoteCommitment': field('offline permit note'), 'expiresAt': 2_000_000_000,
+    }
+    permit_keys = [Pubkey.from_string(permit_terms[name]) for name in
+        ('config', 'owner', 'source', 'assetEntry', 'mint', 'tokenProgram', 'target', 'vault', 'fundingRoot')]
+    delegate = Pubkey.find_program_address(
+        [b'tcap:deposit-delegate:v1', bytes(Pubkey.from_string(permit_terms['owner'])),
+         bytes(Pubkey.from_string(permit_terms['source'])), bytes.fromhex(permit_terms['fundingNoteCommitment'])], tcap,
+    )[0]
+    permit_args = int(permit_terms['amountBaseUnits']).to_bytes(8, 'little') + bytes.fromhex(permit_terms['fundingNoteCommitment']) + permit_terms['expiresAt'].to_bytes(8, 'little')
+    permit_digest = hashlib.sha256(b''.join((
+        b'trustlink:devnet:tcap-deposit-permit:v1\x00', bytes(tcap), b'\x00',
+        *(bytes(key) for key in permit_keys), bytes(delegate), permit_args,
+    ))).digest()
+    permit_message = ('TrustLink Devnet TCAP deposit permit v1\n' + str(Pubkey(permit_digest))).encode('utf-8')
+    deposit_permit = {'terms': permit_terms,
+        'ownerSignatureB64': base64.b64encode(owner_key.sign(permit_message).signature).decode('ascii')}
+    transition.update(atomicDeposit=True, depositAmountBaseUnits='1', fundingNoteCommitment=permit_terms['fundingNoteCommitment'])
+    cls.deposit_permit = deposit_permit
+    fixture = {'transition': transition, 'depositPermit': deposit_permit, 'operator': cls.operator, 'authority': cls.authority, 'blockhash': cls.blockhash, 'motherEscrow': str(server.get_mother_escrow_pda()), 'tipRouteRoot': str(Pubkey.find_program_address([b'tip:route-merkle-root:v1'], Pubkey.from_string(server.TINS_PROGRAM_ID))[0]), 'gpruVerifier': str(Pubkey.find_program_address([b'gpru:hidden-head-verifier:v1'], Pubkey.from_string(server.GPRU_PROGRAM_ID))[0])}
     cranker = Path(__file__).resolve().parents[2] / 'tsn-cranker-op-daemon'
     result = subprocess.run([shutil.which('node') or 'node', '--import', 'tsx', 'tests/settlement-v1-fixture.ts'],
         cwd=cranker, input=json.dumps(fixture), text=True, capture_output=True, timeout=60)

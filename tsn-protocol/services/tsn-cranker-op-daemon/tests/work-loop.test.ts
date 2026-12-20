@@ -30,8 +30,8 @@ test("funding completes while native authorization remains blocked", async () =>
 
 test("each lane processes one item at a time and preserves kind coverage", async () => {
   assert.deepEqual([...FUNDING_WORK_KINDS, ...NATIVE_WORK_KINDS].sort(),
-    ["AUTHORIZED_FUNDING", "SETTLEMENT", "TIN_OPERATION", "TCAP_EPOCH_ACCOUNTING", "TIN_DEBIT"].sort());
-  assert.equal(new Set([...FUNDING_WORK_KINDS, ...NATIVE_WORK_KINDS]).size, 5);
+    ["AUTHORIZED_FUNDING", "TIN_OPERATION", "TCAP_EPOCH_ACCOUNTING", "TIN_DEBIT"].sort());
+  assert.equal(new Set([...FUNDING_WORK_KINDS, ...NATIVE_WORK_KINDS]).size, 4);
   const stop = new AbortController();
   let active = 0, maximum = 0, claims = 0;
   const processed: number[] = [];

@@ -18,7 +18,8 @@ class Dependencies(Protocol):
     funding_root_address: Callable[..., Any]
 
 
-async def prepare_funding_deposit_accounts(node: Dependencies, request: Any, verified: dict[str, Any], amount: int) -> dict[str, str]:
+async def prepare_funding_deposit_accounts(node: Dependencies, request: Any, verified: dict[str, Any], amount: int,
+    source_address: str | None = None) -> dict[str, str]:
     program = Pubkey.from_string(node.TCAP_PROGRAM_ID)
     config, _ = Pubkey.find_program_address([b"tcap:global-config:v1"], program)
     entry_address = verified["tcapAssetEntry"]
@@ -63,10 +64,13 @@ async def prepare_funding_deposit_accounts(node: Dependencies, request: Any, ver
         try:
             data = funding_account_data(value.get("account"), verified["tokenProgram"], 165)
             balance = int.from_bytes(data[64:72], "little")
+            address = str(Pubkey.from_string(value["pubkey"]))
+            if (source_address is not None and address != source_address):
+                continue
             if (data[:32] == bytes(Pubkey.from_string(request.tokenMintAddress))
                 and data[32:64] == bytes(Pubkey.from_string(request.senderWallet))
                 and data[108] == 1 and balance >= amount and balance > best_balance):
-                selected = str(Pubkey.from_string(value["pubkey"]))
+                selected = address
                 best_balance = balance
         except (ValueError, TypeError, KeyError):
             continue

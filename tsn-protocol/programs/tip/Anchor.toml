@@ -6,13 +6,13 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-tins_program = "C32xHyEgw5aoKmH9etcfUSff6EU7jGDihWF35DNHfotP"
+tins_program = "TinseNnU588NkmRZBe4ADJbxqrqQma92678UFP6VuwT"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = ["https://devnet.helius-rpc.com/?api-key=4758403f-e1c0-4013-9d93-b0efced1b123", "wss://devnet.helius-rpc.com/?api-key=4758403f-e1c0-4013-9d93-b0efced1b123"]
+cluster = "https://devnet.helius-rpc.com/?api-key=157b9d70-e817-455f-8939-c689228607df"
 wallet = "~/.config/solana/id.json"
 
 [workspace]

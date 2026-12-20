@@ -2,6 +2,7 @@
 // See cli.ts for implementation details
 
 export { TsnClient } from "./tsnClient.js";
+export { prepareSponsoredTcapDeposit, type SponsoredTcapDepositResult } from "./tcapDepositPermit.js";
 export * from "./tsnPdas.js";
 export {
   HttpTsnMempool,

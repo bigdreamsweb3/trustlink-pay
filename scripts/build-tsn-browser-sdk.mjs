@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import esbuild from "esbuild";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const bufferInject = path.join(root, "scripts/browser-buffer-inject.ts");
 await esbuild.build({
   entryPoints: [path.join(root, "protocol-tests/ui/recipient-credit-sdk.ts")],
   bundle: true,
@@ -11,12 +12,12 @@ await esbuild.build({
   format: "iife",
   globalName: "TsnRecipientCreditSdk",
   target: ["es2022"],
+  inject: [bufferInject],
   outfile: path.join(root, "protocol-tests/ui/public/tsn-recipient-credit-sdk.bundle.js"),
 });
 
 const zkSdkPackage = path.join(root, "tsn-protocol/sdks/tsn-sdk/node_modules/@solana/zk-sdk");
 const zkSdkWasm = readFileSync(path.join(zkSdkPackage, "dist/web/index_bg.wasm")).toString("base64");
-const bufferInject = path.join(root, "scripts/browser-buffer-inject.ts");
 await esbuild.build({
   entryPoints: [path.join(root, "scripts/tin-creation-sdk.browser.ts")],
   bundle: true,

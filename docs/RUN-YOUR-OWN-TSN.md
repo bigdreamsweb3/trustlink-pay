@@ -54,7 +54,7 @@ PowerShell uses backticks for multiline commands, Windows paths and `Set-Locatio
 
 ## 3. Provision authority and service keys
 
-Create dedicated keypairs for program deployment, TCAP governance, Mother authority and each Cranker operator. Fund the required Devnet fee/rent payers. The owner wallet pays its TCAP funding transaction; Cranker pays the later settlement transaction. A Cranker reserve vault is part of a distinct liquidity capability and is not the source of this sender-funded native deposit.
+Create dedicated keypairs for program deployment, TCAP governance, Mother authority and each Cranker operator. Fund the Devnet payers. Cranker needs SOL for the TCAP deposit fee, the permanent permit receipt rent and the later settlement fee. The source wallet holds the deposit asset and pays for its SPL allowance if needed.
 
 Provision the following service material in private `.env` files or the deployment secret manager:
 
@@ -68,20 +68,11 @@ Generate keys on the operator machine, store private values directly in protecte
 
 ## 4. Build and deploy the four programs
 
-Use WSL Bash for the root deployment scripts. Review each program's `Anchor.toml`, existing `target/deploy/*-keypair.json`, RPC and authorized upgrade wallet. For a new deployment, generate your team's program keypairs and reconcile their public IDs with source before compiling. Do not replace the reference deployment's keypairs.
+Run `npm run deploy:doctor`, then `npm run programs:devnet:deploy:all` from the repository root. The Windows tasks forward to Ubuntu for the current-format sBPF v3 build and use `anchor deploy` with the selected Agave 4 CLI and existing program keypair. [Devnet toolchain and build commands](DEVNET-BUILD-DEPLOY.md#current-devnet-upgrades)
 
-```bash
-export ANCHOR_PROVIDER_URL="https://api.devnet.solana.com"
-export TRUSTLINK_DEPLOY_RPC_URL="$ANCHOR_PROVIDER_URL"
-export ANCHOR_WALLET="$HOME/.config/solana/id.json"
-export SOLANA_WALLET="$ANCHOR_WALLET"
-npm run deploy:doctor
-npm run programs:devnet:deploy:all
-```
+Review each program's `Anchor.toml`, existing program keypair, RPC and authorized upgrade wallet. For a first deployment, reconcile the intended Program ID and its matching keypair with source before building. Use the existing Program IDs and upgrade authority for reference upgrades. Review the [upgrade commands and buffer handling](DEVNET-BUILD-DEPLOY.md#upgrade-from-the-v3-artifacts) before sending transactions.
 
-`programs:devnet:deploy:all` builds/deploys TIP first, then TSNP, TCAP and GPRU. `programs:devnet:deploy` covers the latter three only. The supported SBF build uses `anchor build --no-idl`; a host IDL-generation failure does not establish a bad SBF binary. See [deployment mechanics and recovery](DEVNET-BUILD-DEPLOY.md) for individual commands, buffer recovery and transport settings.
-
-For the TSNP/TCAP/GPRU wrapper, `TRUSTLINK_DEPLOY_RPC_URL` explicitly selects the RPC; without it, the workspace `Anchor.toml` cluster retains priority over generic shell RPC variables. Before buffer creation or writes, the wrapper verifies Devnet genesis and capacity, retries temporary RPC read failures three times, and checks public Devnet if the selected provider remains unavailable. `TRUSTLINK_DEPLOY_RPC_FALLBACK_URL` selects another Devnet backup or `none` to disable it; `TRUSTLINK_DEPLOY_RPC_READ_ATTEMPTS` accepts 1–5. The chosen endpoint remains fixed through extension, upload and post-deploy inspection. These settings do not change TIP, initialization or service RPC configuration.
+The all-program task reports each upload in the same terminal as Anchor. The staged count and percentage measure matching nonzero ELF bytes from confirmed buffer reads. Once the wrapper reports an exact match, wait for Anchor's upgrade result before inspecting the deployed program. [Buffer progress and retry handling](DEVNET-BUILD-DEPLOY.md#upgrade-from-the-v3-artifacts)
 
 After each deploy, inspect Program ID, loader owner, ProgramData, upgrade authority, deployment slot and data capacity. Preserve source/build hashes and compare deployed bytes where possible. A slot change alone is weaker evidence than a binary comparison, and neither initializes protocol accounts or proves a payment. Reconcile uncertain CLI results before repeating an upgrade.
 
@@ -89,13 +80,7 @@ After each deploy, inspect Program ID, loader owner, ProgramData, upgrade author
 
 Before upgrading, drain old-selector submissions or reconcile their original signatures. Preserve confirmed TCAP funding, credit openings and signed Receiver checkpoints. Unsigned settlement work can be verified again under a fresh lease. For an old wallet-signed deposit, resolve its original wire and receipt before requesting a new approval.
 
-Upgrade GPRU, TCAP and TSNP together in a maintenance window. From the same WSL repository prompt and with the reviewed configuration above, the operator runs:
-
-```bash
-npm run gpru:program:deploy:devnet
-npm run tcap:program:deploy:devnet
-npm run tsn:program:deploy:devnet
-```
+Upgrade GPRU, TCAP and TSNP together in that order in a maintenance window. Use their individual WSL aliases in the [v3 upgrade procedure](DEVNET-BUILD-DEPLOY.md#one-click-commands).
 
 Verify all three deployed binaries before allowing new work. Publish the matching Receiver, reload Node and Cranker, and rebuild/reload SDK consumers including XP. Then confirm a new funding and credit pair and check owner recovery against both new and prior receipts. The renamed instructions use new eight-byte selectors with the existing account layouts, PDA seeds and verifier keys, so this upgrade requires no reinitialization or rekeying. The [transaction map](laboratory/cranker-transaction-map.md#tsn-v1-payment-instructions) records the selectors for receipt inspection and IDL publication.
 
@@ -190,7 +175,13 @@ First inspect the actual state:
 node scripts/hidden-head-setup.mjs status --rpc https://api.devnet.solana.com
 ```
 
-TCAP governance initializes the new global funded-note root once. Mother authority initializes a missing V2 verifier or explicitly migrates an existing V1 verifier. Review the plan without `--send` first; append `--send` only when executing the reviewed operation:
+TCAP governance initializes the new global funded-note root once. Existing 1,081-byte V1 and 6,209-byte V2 roots require the one-time same-PDA migration to the 10,306-byte V3 layout after a compatible TCAP program is deployed. The migration preserves root/count/frontier and authenticated V2 root history, fills the rent shortfall, and marks unavailable historical leaves with `legacy_tail`; a V1 account seeds only its current root. Inspect the migration plan first; it defaults to read-only and reports the source layout, target size and rent shortfall:
+
+```bash
+node scripts/hidden-head-setup.mjs migrate-funding-root --rpc https://api.devnet.solana.com --wallet /path/to/governance.json
+```
+
+Only append `--send` after governance reviews that plan and confirms the compatible program is active. Do not use initialization to replace an existing root. Mother authority initializes a missing V2 verifier or explicitly migrates an existing V1 verifier. Review the verifier plan without `--send` first; append `--send` only when executing that reviewed operation:
 
 ```bash
 node scripts/hidden-head-setup.mjs init-funding-root --rpc https://api.devnet.solana.com --wallet /path/to/governance.json
@@ -338,6 +329,20 @@ Credit, epoch and debit proving share one local lock. `TSN_PROVER_HEAP_MB` defau
 
 After reviewing/publishing Receiver source through the existing workflow, deploy it to the existing Vercel project with the new record-store settings and existing encryption/signing pins preserved. Verify that the host honors `maxDuration=180` for the relay routes, `/api/cranker/work` and `/api/cranker/settlement-signature`. The Cranker routes can spend up to 120 seconds awaiting a Node reply within the original lease. Rebuild SDK/browser code and reload local Node/Cranker under operator control. This transport change requires no program upgrade, account migration or key/artifact regeneration. Only Node, Cranker and the chosen application need workstation processes; hosted Receiver/RPC do not need local copies.
 
+Before starting the reference layout, check that hosted Receiver `/api/health` reports `READY` and that the gateway answers `getGenesisHash` with `EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG`. Run each command in its own PowerShell terminal at the workspace root.
+
+```powershell
+npm run tsn:node:dev
+npm run tsn:cranker:start
+npm run protocol-tests:ui
+```
+
+Check the Node diagnostic route at `http://127.0.0.1:8000/network/recent-blockhash`, watch Cranker's Receiver selection and RPC readiness, and open XP at `http://127.0.0.1:4317`. The XP command rebuilds the SDK and its browser bundles and uses the local Node on Devnet. Cranker probes the local Receiver first, so an independently running READY Receiver on port 8010 can put it on a different queue from Node and XP. Use the same hosted Receiver across the three processes for this layout.
+
+For a service smoke test, use a registered TIN and a Devnet wallet with the selected asset. Complete the payment message approval and stop at `FUNDING_READY` to keep the test message-only.
+
+For the one-time permit upgrade, reconcile any older signed funding work first. From the repository root in WSL, run `npm run tcap:program:deploy:devnet` using the existing upgrade authority and configured Devnet RPC. Run `npm run sdk:build:all` from the repository root and load the matching Receiver build in your chosen deployment. Reload Node, Cranker and XP against that same Receiver with `npm run tsn:node:dev`, `npm run tsn:cranker:start` and `npm run protocol-tests:ui` in the existing PowerShell terminals. The receipt is created on the first successful redemption of each permit. [Activation and evidence](references/TSN-OPERATOR-GUIDE-20261105.md#tcap-one-time-deposit-permit-december-10-2026)
+
 ### Firebase-free storage with Cloudflare D1
 
 Receiver now uses JSON records in Cloudflare D1 through the private [record-store Worker](../tsn-protocol/services/tsn-receiver/record-store-worker/README.md). The [Firebase-free checkpoint](references/FIREBASE-FREE-RECEIVER-20261125.md) records source and scoped checks. D1 Free currently allows 500 MB per database, 5 million row reads/day and 100,000 row writes/day; Workers Free quotas also apply. Requests stop when free quotas are exceeded. Vercel can remain the Receiver API host, and Node remains local.
@@ -390,7 +395,7 @@ The scripts-only package exposes the same SDK/browser build and local XP launch 
 
 This builds the SDK/browser bundle and starts XP in local mode at port 4317. In hosted mode, XP targets the configured Receiver plus `/node` for Node APIs; Receiver `/intents` remains its authenticated Node ingress. Its environment can select `TSN_LOCAL_NODE_URL`, `TSN_LOCAL_RECEIVER_URL` and local gateway configuration. For your own app, install/build the workspace SDK through its `file:` dependency and use the existing [SDK setup](../tsn-protocol/tsn-docs/sdk/getting-started.mdx), [typed examples](../tsn-protocol/tsn-docs/sdk/examples/) and [payment guide](../tsn-protocol/tsn-docs/sdk/payment-guide.mdx). The SDK is currently a private workspace package; a public npm release is not established by its name.
 
-For local XP with the workstation Node and hosted Receiver/RPC, set `TSN_LOCAL_NODE_URL=http://127.0.0.1:8000`, `TSN_LOCAL_RECEIVER_URL=https://tsn-receiver-kappa.vercel.app` and `TSN_RPC_URL=https://tsn-rpc-gateway.vercel.app` in private `protocol-tests/ui/.env.local`. The `--local` XP process loads that file, while hosted mode loads `.env`; inherited process variables keep precedence. The XP Receiver URL must match the Receiver configured on Node: otherwise Node can report `FUNDING_READY` to the hosted store while XP polls an unavailable local store. Reload XP under operator control after correcting its configuration; a restart clears its in-memory wallet sessions, so preserve original work IDs and reconcile any signed funding before starting another payment. The message-only authorization and later fresh-blockhash funding approval remain unchanged.
+For local XP with the workstation Node and hosted Receiver/RPC, set `TSN_LOCAL_NODE_URL=http://127.0.0.1:8000`, `TSN_LOCAL_RECEIVER_URL=https://tsn-receiver-kappa.vercel.app` and `TSN_RPC_URL=https://tsn-rpc-gateway.vercel.app` in private `protocol-tests/ui/.env.local`. The `--local` XP process loads that file, while hosted mode loads `.env`. Inherited process variables keep precedence. Match XP's Receiver with Node's and Cranker's so all three read the same work. A restart clears XP's in-memory wallet sessions, so preserve work IDs and reconcile pending deposits before starting another payment.
 
 The full TrustLink Pay frontend/backend and mempool UI are optional application surfaces, separate from the minimum credit stack. Install their dependencies and database configuration before using `frontend:dev`, `backend:dev` or `tsn:mempool-ui:dev`. A TSN deployment does not automatically provision those applications' user records, notifications or external integrations.
 
@@ -398,7 +403,7 @@ The full TrustLink Pay frontend/backend and mempool UI are optional application 
 
 First check gateway RPC version/genesis, Receiver `/api/health`, Node `/network/recent-blockhash`, asset/reserve accounts and verifier status. Create or recover an owner-authorized private TIN through the current SDK/XP; verify its TIP record and finalized creation result. Direct and staged creation remain supported. Owner recovery authorization and Node resolution are different checks.
 
-Use one genuine positive funded note and persistent protected amount openings to verify single-deposit credit eligibility. Require exact confirmed wallet-signed funding, authenticated current/retained funded membership, the thirteen-input private-amount proof, lease-bound Mother authorization, confirmed credit and owner commitment-opening/history recovery. Individual credit must leave reserve assets/liabilities unchanged. Then require a complete 2–64-credit epoch proof, one authenticated pending-to-settled reclassification, preserved backing and no duplicate accounting. A singleton epoch carries forward without delaying individual credit eligibility. Public singleton funding history can remain source-linkable.
+In XP, approve funding for one unexpired ready intent. When requested, approve the wallet's exact SPL token allowance, then sign the deposit permit message. Record the Cranker-paid deposit and confirm that the TCAP receipt matches the exact finalized transfer and funded leaf. Verify authenticated current or retained funded membership, the thirteen-input private-amount proof, lease-bound Mother authorization, confirmed credit, and owner commitment-opening/history recovery. Individual credit leaves reserve assets and liabilities unchanged. For epoch accounting, verify a complete 2–64-credit proof and a single pending-to-settled reclassification with preserved backing. A singleton epoch carries forward without delaying individual credit. Public singleton funding history can remain source-linkable.
 
 Retain sanitized work IDs, version/lease metadata, transaction signatures, program/source/artifact hashes and resulting public state. `RECEIVED` settlement means coordination exists; it does not mean credit executed. Source compilation, program deployment, Node proof validation, chain confirmation and owner recovery must each have their own evidence.
 
@@ -408,27 +413,28 @@ The [November 5 public-only check](laboratory/experiments/EXP-20261103-funded-no
 
 ## 12. Diagnose failures without repeating uncertain payments
 
-**Exactly-one-deposit rejection.** The error `Wallet funding transaction must contain exactly one TCAP reserve deposit` can come from the former Node check counting every instruction rather than deposit instructions. The observed signed request contained one funded-note deposit plus wallet-added compute-limit and priority-price instructions. The corrected SDK/XP and Node permit one exact approved `tcap_fund_v1` deposit with well-formed, nonduplicate ComputeBudget instructions; they reject additional transfers, TCAP actions, Memo instructions and malformed settings. SDK/XP validate the returned owner-signed wire before ingress, and Node compares the complete successful RPC wire with that signed wire before settlement. Build the current SDK/browser bundle and load the corrected existing Node/XP processes. Inspect the original funding signature/status before rebuilding or authorizing another deposit; linked settlement `RECEIVED` does not establish submission or confirmation.
+**XP reports `No RPC selected`.** A 200 from Node's `/settlement-networks` confirms the route endpoint responded. XP separately tries the local gateway and then the configured hosted gateway. Its status check gives each endpoint ten seconds to respond and requires `result: "ok"` from the gateway's JSON-RPC `getHealth`. Select **Network status → Sync now** in the open XP tab after restoring gateway access. [Gateway configuration](RPC-GATEWAY.md#local-development)
 
-**Missing funding root.** `TCAP_FUNDING_ROOT_ACCOUNT_MISSING` blocks preparation before signing. Inspect the canonical global root and initialize it using governance after deployment. A retry against an old deposit ABI cannot supply funded membership.
+**Permit expiry and allowance.** Node verifies the exact owner signature and original funding preparation at attachment and before attesting Cranker execution. Use the existing intent and its same signed permit after a lost response. If the wallet has not approved the note-specific delegate, approve the exact SPL allowance before attachment. Once a funding note is redeemed, TCAP retains its marker permanently.
 
-**Intent-first funding approval.** Initial SDK/XP ingress contains the canonical message signature and private note without a signed deposit or bank tuple. Receiver stores phase `AUTHORIZATION`; Node validates authorization, recipient, governed asset, canonical reserve/vault and an advisory active wallet token balance before reporting signed `FUNDING_READY`. The explicit funding button uses owner-authenticated `/network/funding/readiness`, obtains a fresh confirmed hash immediately before wallet approval and completes the same intent through `/network/funding/complete`. Receiver's version/commitment-checked attachment creates settlement only then. Node verifies the original readiness evidence and exact signed deposit without consuming the authorization nonce again. Balance checks reserve no funds; final simulation and chain state still determine execution.
+**Funding approval refused with a readable action.** `POST /network/funding/complete` now returns the owner status and a sentence that says what to do next, such as requesting a fresh readiness check or signing the permit again after the intent changed. The Receiver's cause is no longer collapsed into an opaque code. With `TSN_LOCAL_FLOW_LOGS` enabled, Node also logs one gated line containing the Receiver status and a fixed reason identifier, never prose, signed bytes or private values. A `STALE_STATE_VERSION` sentence means the intent advanced after readiness, so request a new readiness check rather than resending the old version. A readiness-expiry sentence means the permit deadline passed; the permit terms reuse that deadline and the chain rejects redemption at or after it. A transport failure returns a retry sentence and leaves the attachment outcome unknown, so read the original work before retrying. The owner signs once: the note-specific SPL delegate and the detached permit authorize the program to redeem later with a fresh Cranker blockhash and no owner signature.
+**XP allowance validation.** `TIN_CREDIT_ALLOWANCE_TRANSACTION_INVALID` means XP rejected the signed approval before relaying it to RPC. XP checks the exact `ApproveChecked` instruction, the issued blockhash and the source wallet as sole signer and fee payer. Wallets can reorder legacy account keys and include valid, nonduplicate Compute Budget instructions. To load an updated validator, check the original work ID in Receiver before stopping XP, then run `npm run protocol-tests:ui` for local mode or `npm run protocol-tests:ui:live` for hosted mode and reload the page. Restarting XP clears its in-memory approvals. Confirm the original intent has no attached permit or deposit before authorizing a replacement.
 
-**Blockhash not found.** A signed transaction has a finite bank/block-height lifetime; wallet review, queue delay and RPC latency can exhaust it, and another provider may be behind the issuing bank. Completion requires the exact `senderFundingBlockhashContext` tuple. SDK/XP pin its hash, `lastValidBlockHeight` and `contextSlot`; Node binds it to the unchanged wire and signs final Cranker execution evidence. Simulation and Cranker preflight preserve the signed bytes and use `minContextSlot`. Cranker requires at least 20 remaining blocks before each endpoint send. Its FAILED evidence retains the original candidate signature and sanitized stage/context/heights; that signature does not prove a broadcast or receipt. Reconcile it before any new funding approval.
+**Funding RPC or submission failure.** Cranker fetches a fresh confirmed blockhash after leasing the permit, checks the twenty-block margin and checkpoints the signed attempt before broadcast. Gateway or Cranker fallback preserves that checkpoint's wire. A reported signature can represent a checkpoint without a broadcast. In the original XP session, **Check funding outcome** reads the same permit's redemption marker and Clock from one finalized bank. A matching redemption requires reconciliation with the existing work. XP clears a failed or unattached attempt only when the finalized permit deadline has passed, the marker is absent and the original Receiver state still matches. [Deposit ABI](laboratory/credit-abi.md#one-time-deposit-permit)
 
-For a first attachment, Node requires at least 40 blocks remaining at confirmed commitment before forwarding the deposit to Receiver. If XP says the transaction grew too old before attachment, use **Ready to approve funding** to explicitly sign with a fresh hash for the same unexpired intent. If the height read fails or attachment remains uncertain, use **Retry funding submission** to keep the same wire. Exact retries of deposits already attached to Receiver remain available after the blockhash ages out. Load the updated Node, XP and Cranker in their existing terminals with `npm --prefix tsn-scripts run tsn:node:dev`, `npm --prefix tsn-scripts run tsn:xp` and `npm --prefix tsn-scripts run tsn:cranker:start` from the repository root. See the [November 26 funding deadline check](references/FUNDING-ISOLATION-20261125.md#pre-attachment-freshness-november-26-2026).
+**Missing funding root.** `TCAP_FUNDING_ROOT_ACCOUNT_MISSING` blocks preparation. Inspect the canonical global root and initialize it using governance after deployment.
 
-The [Receiver claim correction](references/FUNDING-ISOLATION-20261125.md#signed-deposit-claim-latency-november-28-2026) removes a duplicate queue scan from the usual signed-deposit claim. Load updated Receiver source through the existing hosted deployment workflow, or reload the Receiver in its existing local terminal with `npm run tsn:receiver:dev` from the repository root. The correction uses the existing store and Worker interface. For an already attached `FAILED` deposit, use **Check funding outcome** if the original XP owner session is still available. Once the original failed attempt is reconciled, start a fresh intent and approve a new funding transaction.
+**Historical owner-signed deposits.** Preserve and reconcile earlier funding signatures and openings during an upgrade. The [November 18 staged-funding record](references/STAGED-FUNDING-20261118.md) and [funding isolation checkpoints](references/FUNDING-ISOLATION-20261125.md) document the former blockhash tuple and exact-wire recovery. The independent funding and native worker lanes continue to share the existing lease budget.
 
-Node's unsigned `/network/recent-blockhash` issuance requires confirmed visibility and at least 100 remaining blocks across three bounded candidates with four-second per-endpoint reads and nondecreasing minimum context. The returned tuple and Cranker's 20-block margin remain unchanged. Node now runs independent event-driven signed-funding and ordinary workers; the ordinary worker prepares message-only authorization and keeps proving/accounting serialized. Receiver atomically supports both funding-phase filters. Cranker has disjoint funding/native loops, independent authenticated sessions and a shared 30-per-minute lease admission budget. This replaces the nonpreemptive priority pass described in the [November 18 record](references/FUNDING-DEADLINE-20261118.md). The [November 25 record](references/FUNDING-ISOLATION-20261125.md) preserves the two later failed attempts, offline checks and remaining latency limits. Load matching Receiver, Node and Cranker source in their existing separate terminals using `npm run tsn:receiver:dev`, `npm run tsn:node:dev` and `npm run tsn:cranker:start`, after stopping their prior processes yourself. That funding-lane checkpoint required no program deployment or storage migration. The later local relay change separately requires updated Receiver/Node source and SDK/browser builds. Long wallet approval, CPU saturation and RPC/storage delays can still exhaust the lifetime; reconcile original signatures before replacement funding.
+**Deployment RPC DNS failure before upload.** A failed preflight genesis or capacity read stops before upload, even when the SBF build succeeds. The wrapper retries temporary RPC failures, including Agave's `Error: error sending request for url`, and verifies any Devnet backup before a write. The workspace `Anchor.toml` cluster remains the default. `TRUSTLINK_DEPLOY_RPC_URL` overrides it for this invocation. Authentication, wrong-cluster and program/account errors stop the process. If both endpoints fail, [check WSL DNS](DEVNET-BUILD-DEPLOY.md#repair-wsl-dns-before-retrying) before rerunning the wrapper. [WSL verification record](references/TSN-OPERATOR-GUIDE-20261105.md#wsl-dns-deployment-preflight-2026-12-08)
 
-The gateway tries other providers with identical payloads after `BlockhashNotFound`, minimum-context failures and malformed envelopes. Compare the short `blockhashFingerprint` across issuance, simulation and submission, plus provider and bank-context diagnostics; HTTP 200 alone does not establish simulation success. Node keeps unavailable hashes within the reported lifetime retryable and returns terminal hash rejection only after all explicit rejections and observed bank heights beyond it. Partial transport/context/height failure remains uncertain and retries under the active lease within the existing 600-second processing window. The tuple is client-reported rather than issuer-signed and does not prove expiry or nonexecution. The earlier rejected requests did not record correlated issued/signed hashes, so their exact cause remains unresolved.
+**Post-deploy inspection failure.** The upload CLI returned success and verification remains incomplete. Inspect the deployed state and bytes before repeating the upgrade.
 
-Load the repaired services in their existing repository-root PowerShell terminals using `npm run rpc:gateway:dev`, `npm run tsn:receiver:dev`, `npm run tsn:node:dev` and `npm run tsn:cranker:start`; use the existing `npm run protocol-tests:ui` command to rebuild and load XP. No program deployment, account migration, environment or dependency change is required for this repair. Inspect the original funding signature/work result before another deposit. Confirmed funding remains readable without the tuple and supports its linked settlement; old pending work is not upgraded with fabricated context. Cranker cannot refresh owner-signed bytes, and genuine expiry requires rebuilding and a fresh owner signature only after the original attempt is reconciled. The [November 17 checkpoint](DOCUMENTATION_STATUS.md#end-to-end-funding-blockhash-context-repair-2026-11-17) records its original offline verification; the [November 18 staged-funding record](references/STAGED-FUNDING-20261118.md) records the current message-first approval, same-intent attachment, matching reload commands and remaining live checks.
+**TIP build cannot find `build-sbf`.** The `tip:build` task enters WSL before invoking the builder. Run `node scripts/solana-deploy-doctor.mjs --build-only` to check the installed v3 compiler toolchain.
 
-**RPC unavailable or slow.** Verify actual RPC methods, provider genesis hashes, rate limits and per-provider latency. “Network ready” is reachability, not proof that the chosen bank recognizes a transaction. Node tries its configured gateway and public Devnet; those endpoints can themselves route different backend banks. Keep secrets out of URLs printed in evidence. Persistent outages can leave work awaiting lease recovery/another authenticated wake; do not label it confirmed or bypass verification.
+**`Detected sbpf_version required by the executable which are not enabled`.** If the artifact is v3 and Agave prints this error locally before upload, run `npm run deploy:doctor` and check the upload CLI version. Agave 4.0 and newer recognize the active Devnet v3 feature address. If the on-chain loader rejects a previously uploaded buffer, compare the retained buffer with the intended ELF before retrying. [Devnet upload procedure](DEVNET-BUILD-DEPLOY.md#upgrade-from-the-v3-artifacts)
 
-**Deployment RPC DNS failure before upload.** A successful SBF build followed by a failed genesis/capacity read means upload has not started. The corrected wrapper retries temporary DNS, timeout, HTTP 429 and server failures, then checks a verified Devnet backup before any write. The workspace `Anchor.toml` cluster remains the default; `TRUSTLINK_DEPLOY_RPC_URL` explicitly overrides it for this invocation. Authentication, wrong-cluster and program/account errors do not select a backup. After exhausted availability retries, inspect WSL DNS and the intended provider with read-only CLI commands; use a reliable same-cluster provider rather than assuming public Devnet is always available. The [November 15 wrapper correction](references/TSN-OPERATOR-GUIDE-20261105.md#deployment-wrapper-rpc-recovery-correction-2026-11-15) records offline validation and preserves the original DNS observation. A failed post-deploy inspection has a different meaning: the upload CLI returned success but verification is incomplete, so inspect deployed state/bytes before repeating an upgrade. Buffer recovery, deployment verification and payment recovery remain separate.
+**`ELF error` with `invalid file header`.** Rebuild with the Agave 4 compiler and platform-tools v1.54 or newer. An older sBPF v3 ELF can have the correct version flags and still use a machine value and segment layout the current parser rejects. Anchor forwards the compiled ELF to Agave. [Build the v3 artifacts](DEVNET-BUILD-DEPLOY.md#build-the-v3-artifacts)
 
 **Windows local Receiver lock access error.** The isolated JSON adapter now retries `EPERM`/`EACCES` only while opening its exclusive lock, with at most eight attempts and increasing delays totaling 1,120 ms. Access errors never trigger stale-lock deletion; existing contention handling stays separate. A transient denial can recover within that bounded window, while persistent access errors still fail and leave stored work unchanged. Load the corrected Receiver code in its existing service terminal before evaluating live recovery. A subsequent lease/confirmation must still be checked independently; an earlier `poll failed` line does not describe later work status. See [the current validation record](DOCUMENTATION_STATUS.md#tcap-credit-stack-correction-2026-11-15).
 
@@ -479,6 +485,56 @@ Node reconstructs membership at the selected root/count and confirms it remains 
 Receiver preserves domain 404 and bounded protocol rejections; signing endpoint/transport/HTTP 5xx availability failures can use the configured fallback and otherwise return a sanitized 503. Cranker maps only the exact signing-unavailable response to its current-lease unsigned retry reason. Node validates the exact unsigned native message and current lease before selecting the final confirmed blockhash; only the hash bytes may change before Mother and payer signing. Issuing context and lifetime remain checkpointed and used as minimum RPC context. No saved attempt or owner-signed deposit is refreshed by this path.
 
 The [November 7 experiment](laboratory/experiments/EXP-20261107-private-credit-epoch.md) preserves the old pool timing, unavailable signing, store contention and expired-attempt investigations as historical evidence. Those pool commands are no longer operating procedures. Existing on-chain pool accounts remain inert historical records until separately authorized closure; removing their runtime does not reclaim rent or alter reserve custody.
+
+## Private Channel checkpoint development
+
+The experimental Private Channel route has TCAP custody and GPRU verification in source. XP's browser façade exports the channel SDK helpers. Its current payment handler takes the native credit route. Starting the reference services exercises native credit. A channel payment in XP still needs TIP channel-key enrollment and recovery, authorized funding-note issuance, and a service path that turns ordered Private Channels executions into a proven checkpoint. [Experiment and ABI](laboratory/experiments/EXP-20261209-private-channel-validity-batch.md)
+
+For receipt preparation, the lab can read one block from a caller-pinned channel RPC and project exact successful packets in the operator's reported order. Supply the authorized wires and the expected preceding slot and blockhash. Treat the result as an operator report. The live adapter still needs to verify owner authorization and connect the ordered actions to the checkpoint witness and TCAP publication. [Read-only receipt projector](../scripts/private-channels-lab/channel-receipts.mjs)
+
+Prepare a matching development proof and verifying key for the eleven-input `checkpoint.circom` relation with the [checkpoint fixture runner](../tsn-protocol/programs/gpru/research/private_channel_batch_v1/README.md#run-the-checkpoint-fixtures). Run `npm run gpru:program:build:devnet` and `npm run tcap:program:build:devnet` from the repository root for build-only verification. Inspect the compiler diagnostics and exact artifacts. The [Devnet deployment workflow](DEVNET-BUILD-DEPLOY.md#one-click-commands) uses the existing program identities. Upgrade GPRU first and then TCAP from WSL Bash, and check finalized byte parity with the new artifacts before activating the pilot. See the [dated Devnet comparison](references/TSN-OPERATOR-GUIDE-20261105.md#private-channel-sdk-and-devnet-readiness-december-9-2026).
+
+The reference WSL installation uses Agave 4.2.2. With the authorized upgrade wallet configured, run from the workspace root in Ubuntu.
+
+```bash
+export TRUSTLINK_AGAVE_BIN="$HOME/.local/share/solana/install/releases/trustlink-cli-v4.2.2/solana-release/bin"
+export TRUSTLINK_AGAVE_DEPLOY_BIN="$TRUSTLINK_AGAVE_BIN"
+export TRUSTLINK_DEPLOY_RPC_URL=https://api.devnet.solana.com
+node scripts/devnet-program-deploy.mjs deploy gpru &&
+node scripts/devnet-program-deploy.mjs deploy tcap
+```
+
+After both upgrades, compare each finalized dump against the artifact that was uploaded.
+
+```bash
+channel_check_dir=$(mktemp -d)
+check_program() {
+  local program_id="$1" artifact="$2" dump="$channel_check_dir/$1.so"
+  "$TRUSTLINK_AGAVE_DEPLOY_BIN/solana" program dump --commitment finalized --url "$TRUSTLINK_DEPLOY_RPC_URL" "$program_id" "$dump" || return
+  python3 - "$artifact" "$dump" <<'PY'
+from pathlib import Path
+import sys
+
+artifact, deployed = (Path(arg).read_bytes() for arg in sys.argv[1:])
+if not deployed.startswith(artifact) or any(deployed[len(artifact):]):
+    raise SystemExit(f"Finalized bytes differ from {sys.argv[1]}")
+print(f"Finalized bytes match {sys.argv[1]}")
+PY
+}
+check_program 6XsdcNRG7SkSceLduXmEvbrpCqgHfM6oj12Qx49o1hVR tsn-protocol/programs/gpru/target/deploy/tsn_gpru_proof_contract.so
+check_program tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF tsn-protocol/programs/tcap/target/deploy/tcap.so
+```
+
+After verifying the deployed binaries, the Mother authority would initialize `GpruChannelVerifierV1`, upload all twelve IC points for the four-way circuit, and enable its exact circuit and key commitments. TCAP governance would then use that verifier to initialize a fresh channel ID for an active, approved classic SPL asset. TCAP derives the checkpoint from two empty 16-level Poseidon4 maps and initializes a separate 32-level binary funding tree. The new vault starts with zero recorded backing, and the checkpoint begins at sequence zero. The binary-tree evidence applies to its own circuit and key. Preserve any established route and its pinned verifier.
+
+Use `readChannelContext` from `@trustlink/tsn-sdk/private-channel` with the activated route's mint, channel ID, circuit commitment and key commitment. It checks the finalized channel and its canonical vault, funding tree and enabled verifier. For a controlled pilot with the checkpoint witness and recovery data ready, use `prepareChannelDeposit` with the already authorized channel funding commitment and a decimal amount. Confirm the finalized `fund_private_channel_v1` transaction, exact vault and backing increase, and funding leaf, root and count. The SDK also builds the two-slot Memo publication and checkpoint instructions. A successful checkpoint advances two slots and closes the publication. A proven withdrawal also pays the bound token account and decreases backing when the asset permits withdrawals. Before funding, verify that the selected asset permits the pilot's intended recovery and payout. [SDK usage](../tsn-protocol/sdks/tsn-sdk/README.md#private-channel-pilot) · [Four-way checkpoint record](references/TSN-OPERATOR-GUIDE-20261105.md#tcap-four-way-private-checkpoint-december-9-2026)
+
+Build the SDK before running the lab's wire and receipt checks. The lab uses the SDK's builders and converts SnarkJS artifacts locally. Exercise altered publication bytes, an unrecorded root/count pair, a mismatched payout account, and stale-head rejection when testing the activated route.
+
+```powershell
+npm run tsn:sdk:build
+node --test scripts/private-channels-lab/channel-receipts.test.mjs scripts/private-channels-lab/transactions.test.mjs
+```
 
 ## External-route runtime retirement, November 22, 2026
 

@@ -87,6 +87,8 @@ export async function preparePaymentFunding(input: {
   session: PaymentSession;
   readiness: TsnFundingReadiness;
   sender: Parameters<typeof approveFunding>[0]["sender"];
+  connection: Parameters<typeof approveFunding>[0]["connection"];
+  signMessage: Parameters<typeof approveFunding>[0]["signMessage"];
   signTransaction: Parameters<typeof approveFunding>[0]["signTransaction"];
 }): Promise<CompleteTsnFundingRequest> {
   return approveFunding({
@@ -94,17 +96,9 @@ export async function preparePaymentFunding(input: {
     workId: input.session.workId,
     readiness: input.readiness,
     sender: input.sender,
+    connection: input.connection,
+    signMessage: input.signMessage,
     signTransaction: input.signTransaction,
-    readFundingBlockhashContext: async () => {
-      const issued = await input.session.node.get<{
-        recentBlockhash: string; lastValidBlockHeight: number; contextSlot: number;
-      }>("/network/recent-blockhash");
-      return {
-        blockhash: issued.recentBlockhash,
-        lastValidBlockHeight: issued.lastValidBlockHeight,
-        contextSlot: issued.contextSlot,
-      };
-    },
   });
 }
 

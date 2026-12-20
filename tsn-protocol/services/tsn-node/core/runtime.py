@@ -47,6 +47,7 @@ from funding_snapshot_sync import FUNDING_ROOT_CHANGED
 from funding_snapshot_sync import FUNDING_ROOT_INVALID
 from funding_snapshot_sync import ensure_funding_snapshot
 from funding_snapshot_sync import funding_membership
+from funding_snapshot_sync import funding_membership_after_deposit
 from funding_snapshot_sync import funding_root_address
 from funding_snapshot_sync import read_funding_root
 from funding_snapshot_sync import select_funding_root
@@ -252,7 +253,6 @@ from api.handlers.prepare_tin_debit import prepare_tin_debit_request
 from api.handlers.post_tin_debit import post_tin_debit
 from api.handlers import post_intent
 from api.handlers import get_network_recent_blockhash
-from api.handlers import post_funding_readiness, post_complete_funding
 from api.handlers import list_intents
 from api.handlers import update_intent_status
 from api.handlers import list_pending_intent_work
@@ -385,6 +385,7 @@ class NodeRuntime:
     ensure_tip_snapshot = staticmethod(ensure_tip_snapshot)
     epoch_credits = staticmethod(epoch_credits)
     funding_membership = staticmethod(funding_membership)
+    funding_membership_after_deposit = staticmethod(funding_membership_after_deposit)
     funding_nullifier = staticmethod(funding_nullifier)
     funding_root_address = staticmethod(funding_root_address)
     glob = glob
@@ -583,8 +584,6 @@ class NodeRuntime:
     post_tin_debit = post_tin_debit
     post_intent = post_intent
     get_network_recent_blockhash = get_network_recent_blockhash
-    post_funding_readiness = post_funding_readiness
-    post_complete_funding = post_complete_funding
     list_intents = list_intents
     update_intent_status = update_intent_status
     list_pending_intent_work = list_pending_intent_work

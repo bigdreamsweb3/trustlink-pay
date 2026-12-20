@@ -26,7 +26,7 @@ async def _process_receiver_work_with_lease(node: Dependencies, client: httpx.As
     work_id = work.get("id")
     version = work.get("stateVersion")
     can_reuse_claim = False
-    if (work.get("kind") == "AUTHORIZED_FUNDING" and work.get("fundingPhase") == "SIGNED_DEPOSIT"
+    if (work.get("kind") == "AUTHORIZED_FUNDING" and work.get("fundingPhase") == "SIGNED_PERMIT"
             and work.get("status") == "NODE_VERIFYING" and isinstance(work_id, str) and work_id
             and type(version) is int and version > 0 and isinstance(lease, dict)
             and lease.get("owner") == node.TSN_NODE_ID and lease.get("leaseId") == work_id

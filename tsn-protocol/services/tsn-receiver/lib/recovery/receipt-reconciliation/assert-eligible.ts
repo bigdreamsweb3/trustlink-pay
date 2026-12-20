@@ -1,21 +1,17 @@
 import type { Dependencies } from "./dependencies";
 import { payloadCommitment } from "../../work-contract";
 import type { ReceiverWork } from "../../work-contract";
-import { hash } from "./hash";
-import { HISTORICAL_TIN_CREDIT_AUTHORIZATION_KIND, HISTORICAL_TIN_CREDIT_SIGNED_STAGE, TIN_CREDIT_AUTHORIZATION_KIND, TIN_CREDIT_SIGNED_STAGE } from "../../contracts/constants";
-import { hasHistoricalTinCreditCheckpoint } from "../../contracts/recovery/has-historical-tin-credit-checkpoint";
+import { FUNDING_PERMIT_SIGNED_STAGE, TIN_CREDIT_AUTHORIZATION_KIND } from "../../contracts/constants";
 
 /** assertEligible component. Inputs and results retain the original settlement-reconciliation contract; declared dependencies identify replaceable ports. Errors propagate in their original order. */
-export function assertEligible(dependencies: Pick<Dependencies, "clock">, work: ReceiverWork, funding: ReceiverWork | null, expectedVersion: number, reportOwner?: string) {
-  const native = work.kind === "SETTLEMENT";
-  const historical = hasHistoricalTinCreditCheckpoint(work);
-  const creditKind = historical ? HISTORICAL_TIN_CREDIT_AUTHORIZATION_KIND : TIN_CREDIT_AUTHORIZATION_KIND;
-  const expectedKind = native ? creditKind : work.kind === "TIN_DEBIT" ? "TSN_TCAP_GPRU_TIN_DEBIT_AUTHORIZATION_V1" : "TSN_TCAP_COORDINATION_AUTHORIZATION_V1";
+export function assertEligible(dependencies: Pick<Dependencies, "clock">, work: ReceiverWork, _funding: ReceiverWork | null, expectedVersion: number, reportOwner?: string) {
+  const atomic = work.kind === "AUTHORIZED_FUNDING";
+  const expectedKind = atomic ? TIN_CREDIT_AUTHORIZATION_KIND : work.kind === "TIN_DEBIT" ? "TSN_TCAP_GPRU_TIN_DEBIT_AUTHORIZATION_V1" : "TSN_TCAP_COORDINATION_AUTHORIZATION_V1";
   const expectedStage = {
-    SETTLEMENT: historical ? HISTORICAL_TIN_CREDIT_SIGNED_STAGE : TIN_CREDIT_SIGNED_STAGE,
+    AUTHORIZED_FUNDING: FUNDING_PERMIT_SIGNED_STAGE,
     TCAP_EPOCH_ACCOUNTING: "TCAP_EPOCH_ACCOUNTING_V1_SIGNED",
     TIN_DEBIT: "TCAP_GPRU_TIN_DEBIT_V1_SIGNED",
-  }[work.kind as "SETTLEMENT" | "TCAP_EPOCH_ACCOUNTING" | "TIN_DEBIT"];
+  }[work.kind as "AUTHORIZED_FUNDING" | "TCAP_EPOCH_ACCOUNTING" | "TIN_DEBIT"];
   if (!expectedStage) throw new Error("SETTLEMENT_RECONCILIATION_KIND_INVALID");
   if (reportOwner) {
     const auth = work.authorization;
@@ -38,9 +34,13 @@ export function assertEligible(dependencies: Pick<Dependencies, "clock">, work: 
     if (work.status !== "FAILED" || work.nodeLease || work.crankerLease
         || work.authorization?.kind !== expectedKind) throw new Error("SETTLEMENT_RECONCILIATION_NOT_FAILED_NATIVE_CREDIT");
   }
+  if (atomic) {
+    if (!work.fundingPermit || work.result?.permitDigest !== work.fundingPermit.digest
+        || (work.authorization?.transition as Record<string, unknown> | undefined)?.atomicDeposit !== true) {
+      throw new Error("ATOMIC_FUNDING_RECEIPT_PERMIT_MISMATCH");
+    }
+    return;
+  }
   if (work.kind === "TIN_DEBIT") return;
-  if (!native) { if (payloadCommitment(work.payload) !== work.payloadCommitment) throw new Error("PRIVATE_COORDINATION_PAYLOAD_MISMATCH"); return; }
-  if (!funding || funding.kind !== "AUTHORIZED_FUNDING" || funding.status !== "CONFIRMED" || !funding.result?.signature) throw new Error("SETTLEMENT_FUNDING_NOT_CONFIRMED");
-  const id = `settlement-${hash(`${funding.id}:${funding.payloadCommitment}`).toString("hex").slice(0, 32)}`;
-  if (work.id !== id || work.payload.intentId !== funding.id || payloadCommitment(work.payload) !== work.payloadCommitment) throw new Error("SETTLEMENT_FUNDING_REFERENCE_MISMATCH");
+  if (payloadCommitment(work.payload) !== work.payloadCommitment) throw new Error("PRIVATE_COORDINATION_PAYLOAD_MISMATCH");
 }

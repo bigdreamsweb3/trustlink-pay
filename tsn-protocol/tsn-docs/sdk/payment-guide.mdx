@@ -3,12 +3,12 @@ title: "Accept a wallet-to-TIN payment"
 description: "Collect a Solana wallet payment for a registered TIN and confirm the recipient's credit."
 ---
 
-Add a checkout option that lets the sender pay a recipient by their ten-digit TIN. The sender approves the payment details and then approves the wallet deposit. Use the two resulting Solana signatures to confirm the deposit and the recipient's credit before you mark the order paid.
+Add a checkout option that lets the sender pay a recipient by their ten-digit TIN. The sender approves the payment details, then signs a one-time permit for the exact deposit. Use the finalized deposit and credit transactions to confirm payment before marking the order paid.
 
 ## Before you begin
 
 - [Install the TSN SDK](/sdk/getting-started). Connect a wallet with `signMessage` and `signTransaction` support.
-- Get the Receiver URL, Solana RPC URL, and an accepted token mint for your TSN deployment. Fund the sender wallet with that token and enough SOL for the deposit transaction fee. [Check your endpoints](/developers/getting-started#check-your-endpoints).
+- Get the Receiver URL, Solana RPC URL, and an accepted token mint for your TSN deployment. The sender wallet needs the deposit tokens and enough SOL for any required SPL allowance transaction. Cranker pays the TCAP deposit fee and funds its receipt account. [Check your endpoints](/developers/getting-started#check-your-endpoints).
 - Have a registered recipient TIN. If you need one for your test, [create a TIN](/developers/create-tin) first.
 - Resolve the recipient TIN in your trusted backend. Show the sender the TIN and display name from the lookup. Pass the resolved `ownerPubkeyHash` to the example. [Configure recipient lookup](/sdk/configuration#protected-identity-and-owner-data).
 
@@ -16,10 +16,10 @@ Copy `tsn-docs/sdk/examples/payment-flow.ts` and `tsn-docs/sdk/examples/credit-d
 
 ## 1. Submit the payment intent
 
-Call `startWalletPayment` from your **Approve payment** action after the sender reviews the recipient, token, amount, and fee. Pass a decimal string such as `"0.01"`. The SDK uses the token's registered decimals. Generate one `paymentId` per payment and reuse it if the response is lost. The example sets the TSN sender fee to zero. The wallet still pays the Solana deposit fee.
+Call `startWalletPayment` from your **Approve payment** action after the sender reviews the recipient, token, amount, and fee. Pass a decimal string such as `"0.01"`. The SDK uses the token's registered decimals. Generate one `paymentId` per payment and reuse it if the response is lost. The example sets the TSN sender fee to zero.
 
 ```ts
-import { PublicKey, Transaction } from "@solana/web3.js";
+import { PublicKey, type Transaction } from "@solana/web3.js";
 import { getConnection, type CompleteTsnFundingRequest } from "@trustlink/tsn-sdk";
 import {
   isPaymentFinalized,
@@ -80,21 +80,16 @@ export async function approveWalletFunding(
   session: PaymentSession,
   readiness: Awaited<ReturnType<typeof waitForPaymentReadiness>>,
   wallet: Wallet,
+  rpcUrl: string,
   retainCompletion: (completion: CompleteTsnFundingRequest) => Promise<void>,
 ) {
   const completion = await preparePaymentFunding({
     session,
     readiness,
     sender: wallet.publicKey,
-    signTransaction: async deposit => {
-      const transaction = Transaction.from(deposit.serialize({
-        requireAllSignatures: false,
-        verifySignatures: false,
-      }));
-      transaction.lastValidBlockHeight = deposit.lastValidBlockHeight;
-      const signed = await wallet.signTransaction(transaction);
-      return signed.serialize();
-    },
+    connection: getConnection(rpcUrl),
+    signMessage: message => wallet.signMessage(message),
+    signTransaction: async allowance => (await wallet.signTransaction(allowance)).serialize(),
   });
 
   await retainCompletion(completion);
@@ -102,7 +97,7 @@ export async function approveWalletFunding(
 }
 ```
 
-The helper fetches a fresh blockhash just before the wallet prompt. Implement `retainCompletion` to save the exact signed bytes and blockhash context together before the call to `POST /node/network/funding/complete`. Keep the completion with the same `workId` so you can recover a lost response.
+The helper checks the note-specific SPL allowance and, if needed, requests and relays a wallet-signed `ApproveChecked` transaction. It requests the detached permit signature after the allowance is ready. Implement `retainCompletion` using protected storage and retry `POST /node/network/funding/complete` with the same completion and `workId` if the response is lost. Cranker obtains the deposit's blockhash after leasing the verified work.
 
 ## 3. Confirm the credit
 

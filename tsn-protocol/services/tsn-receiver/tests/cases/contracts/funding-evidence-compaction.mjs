@@ -7,10 +7,11 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { after, test } from "node:test";
 import { compileReceiverFixture } from "../../support/compile-receiver-fixture.mjs";
+import { signedPermitFixture } from "./funding-permit-fixture.mjs";
 
 export function caseFundingEvidenceCompaction(compactAuthorizedFundingVerification, fundingNoteFixture, crankerExecutionPayload) {
     const payload = { paymentId: "p", recipientHash: "h", tokenMintAddress: "m", amount: 1 };
-    const senderFundingBlockhashContext = { blockhash: "11111111111111111111111111111112", lastValidBlockHeight: 150, contextSlot: 0 };
+    const senderFundingDepositPermit = signedPermitFixture();
     const compact = compactAuthorizedFundingVerification(payload, {
         verificationType: "TSN_TCAP_GPRU_CREDIT_INTENT_V1",
         verifiedPayload: {
@@ -19,20 +20,19 @@ export function caseFundingEvidenceCompaction(compactAuthorizedFundingVerificati
             senderAuthorizationMessage: "Recipient TIN: 1234567890",
             senderAuthorizationSignature: "signature",
             senderWallet: "wallet",
-            senderSignedFundingTransaction: "signed-transaction",
             senderFundingMode: "tcap_funded_note_v1",
-            senderFundingBlockhashContext,
+            senderFundingDepositPermit,
             fundingNote: fundingNoteFixture,
             tcapCreditTransition: { nullifier: "private-transition-data" },
         },
     });
     assert.deepEqual(compact.payloadDelta, {
-        addedFields: { senderSignedFundingTransaction: "signed-transaction", senderFundingMode: "tcap_funded_note_v1", senderFundingBlockhashContext },
+        addedFields: { senderFundingMode: "tcap_funded_note_v1", senderFundingDepositPermit },
         changedFields: {},
         removedFields: [],
     });
-    assert.doesNotMatch(JSON.stringify(compact), /1234567890|senderAuthorization|senderWallet|tcapCreditTransition|fundingNote/);
-    assert.deepEqual(crankerExecutionPayload("AUTHORIZED_FUNDING", { fundingNote: fundingNoteFixture, senderSignedFundingTransaction: "signed-transaction", senderFundingMode: "tcap_funded_note_v1", senderFundingBlockhashContext }), {
-        senderSignedFundingTransaction: "signed-transaction", senderFundingMode: "tcap_funded_note_v1", senderFundingBlockhashContext,
+    assert.doesNotMatch(JSON.stringify(compact), /"1234567890"|senderAuthorization|senderWallet|tcapCreditTransition|"fundingNote"/);
+    assert.deepEqual(crankerExecutionPayload("AUTHORIZED_FUNDING", { fundingNote: fundingNoteFixture, senderFundingMode: "tcap_funded_note_v1", senderFundingDepositPermit }), {
+        senderFundingMode: "tcap_funded_note_v1", senderFundingDepositPermit,
     });
 }

@@ -22,6 +22,14 @@
       "import": "./dist/canonical-message.js",
       "types": "./dist/canonical-message.d.ts"
     },
+    "./private-channel": {
+      "types": "./dist/private-channel-context.d.ts",
+      "import": "./dist/private-channel-context.js"
+    },
+    "./tcap-deposit-permit": {
+      "types": "./dist/tcap-deposit-permit.d.ts",
+      "import": "./dist/tcap-deposit-permit.js"
+    },
     "./client": {
       "import": "./dist/client.js",
       "types": "./dist/client.d.ts"
@@ -180,7 +188,7 @@
     }
   },
   "scripts": {
-    "build": "node scripts/clean-dist.mjs && npm --prefix ../../programs/tcap-protocol/tcap-sdk run build && tsc -b --force",
+    "build": "npm --prefix ../../programs/tcap/tcap-sdk run build && node scripts/clean-dist.mjs && tsc -b --force",
     "watch": "tsc --watch",
     "test": "npm run build && node --test tests/*.test.mjs",
     "simulate": "node --input-type=module -e \"console.log('TCap snapshots are private and are read through the owner-authorized snapshot API')\""
@@ -201,7 +209,7 @@
     "@solana/spl-token": "^0.4.14",
     "@solana/web3.js": "^1.98.4",
     "@solana/zk-sdk": "0.5.4",
-    "@trustlink/tcap-sdk": "file:../../programs/tcap-protocol/tcap-sdk",
+    "@trustlink/tcap-sdk": "file:../../programs/tcap/tcap-sdk",
     "@walletconnect/modal": "^2.7.0",
     "bigint-buffer": "^1.1.5",
     "buffer": "^6.0.3",

@@ -44,9 +44,9 @@ async def verify_remote_prover_work(
     async with httpx.AsyncClient(base_url=origin, trust_env=False, follow_redirects=False) as client:
         remote = RemoteProver(client, requester, bytes.fromhex(key))
         try:
-            if work["kind"] == "SETTLEMENT" and funding is not None:
-                from settlement.proving.remote.prove_remote_credit import prove_remote_credit
-                return await prove_remote_credit(node, remote, work, funding, deadline, recheck_work)
+            if work["kind"] == "AUTHORIZED_FUNDING":
+                from verification.work.prepare_receiver_funding import prepare_receiver_funding
+                return await prepare_receiver_funding(node, work)
             if work["kind"] == "TIN_DEBIT":
                 from settlement.proving.remote.prove_remote_debit import prove_remote_debit
                 return await prove_remote_debit(node, remote, work, deadline, recheck_work)

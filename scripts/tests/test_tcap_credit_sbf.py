@@ -94,7 +94,7 @@ class TcapCreditSbfTests(unittest.TestCase):
                    + struct.pack('<6Q', 1000, 1000, 0, 0, 0, 0)
                    + bytes([1, 0, 0, 0, 0]) + struct.pack('<Q', 0))
         self.set_tcap(RESERVE, reserve)
-        self.assertEqual((len(config), len(state), len(asset), len(reserve), len(funding)), (244, 124, 287, 201, 6209))
+        self.assertEqual((len(config), len(state), len(asset), len(reserve), len(funding)), (244, 124, 287, 201, 10306))
 
     def set_tcap(self, address, data):
         self.vm.set_account(address, Account(10_000_000, data, TCAP))

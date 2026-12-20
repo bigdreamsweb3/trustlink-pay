@@ -15,3 +15,20 @@ def funding_membership(snapshot: dict[str, Any], commitment: str, token_id: int,
     if hex_field(tree.root) != snapshot["root"]:
         raise ValueError("Funding membership snapshot root differs")
     return {"fundingRoot": tree.root, "fundingIndex": index, "fundingSiblings": tree.siblings(index)}
+
+
+def funding_membership_after_deposit(snapshot: dict[str, Any], commitment: str, token_id: int, amount: int) -> dict[str, Any]:
+    """Derive the proof path the second instruction will observe after the permit deposit appends."""
+    leaves = list(snapshot["leaves"])
+    base_tree = SparseTree(32, dict(enumerate(leaves)))
+    if hex_field(base_tree.root) != snapshot["root"]:
+        raise ValueError("Funding append snapshot differs from its root")
+    if len(leaves) >= 1 << 32:
+        raise ValueError("TCAP funding root has no remaining leaf capacity")
+    leaf = funded_leaf(commitment, token_id, amount)
+    if leaves and leaves[-1] == leaf:
+        raise ValueError("TCAP deposit permit would repeat the current funded leaf")
+    index = len(leaves)
+    leaves.append(leaf)
+    tree = SparseTree(32, dict(enumerate(leaves)))
+    return {"fundingRoot": tree.root, "fundingIndex": index, "fundingSiblings": tree.siblings(index)}

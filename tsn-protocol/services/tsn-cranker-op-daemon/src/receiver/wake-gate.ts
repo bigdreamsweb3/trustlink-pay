@@ -26,11 +26,16 @@ export function createCrankerWakeGate(ports: {
         lanes.set(lane, state);
       }
       if (state.draining) return true;
-      const cursor = await readCursor();
-      const changed = cursor !== null && cursor !== state.cursor;
-      const now = ports.clock();
-      if (!changed && now < state.nextRecoveryAt) return false;
-      if (cursor !== null) state.cursor = cursor;
+      let now = ports.clock();
+      // Observe the initial cursor before scheduling recovery. A due recovery
+      // can proceed even if another lane is waiting for a hint.
+      if (state.nextRecoveryAt === 0 || now < state.nextRecoveryAt) {
+        const cursor = await readCursor();
+        now = ports.clock();
+        const changed = cursor !== null && cursor !== state.cursor;
+        if (!changed && now < state.nextRecoveryAt) return false;
+        if (cursor !== null) state.cursor = cursor;
+      }
       state.nextRecoveryAt = now + (typeof recoveryMs === "function" ? recoveryMs(lane) : recoveryMs);
       return true;
     },

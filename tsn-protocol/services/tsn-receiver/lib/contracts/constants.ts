@@ -4,6 +4,8 @@ import type { WorkKind, WorkCreationDependencies } from "./models";
 export const TIN_CREDIT_AUTHORIZATION_KIND = "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1";
 export const TIN_CREDIT_SIGNED_STAGE = "TCAP_GPRU_MEMO_CREDIT_V1_SIGNED";
 export const TIN_CREDIT_CONFIRMED_STAGE = "TCAP_GPRU_MEMO_CREDIT_V1_CONFIRMED";
+export const FUNDING_PERMIT_SIGNED_STAGE = "TCAP_FUND_AND_TIN_CREDIT_V1_SIGNED";
+export const FUNDING_PERMIT_CONFIRMED_STAGE = "TCAP_FUND_AND_TIN_CREDIT_V1_CONFIRMED";
 export const HISTORICAL_TIN_CREDIT_AUTHORIZATION_KIND = "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V3";
 export const HISTORICAL_TIN_CREDIT_SIGNED_STAGE = "TCAP_GPRU_MEMO_CREDIT_V2_SIGNED";
 
@@ -11,15 +13,13 @@ export const AUTHORIZED_FUNDING_KEYS = new Set([
   "paymentId", "intentSeedHash", "recipientHash", "recipientTin",
   "tokenMintAddress", "amount", "recipientAmount", "senderWallet", "senderAuthorizationMessage",
   "senderAuthorizationSignature", "senderAuthorizationNonce", "senderAuthorizationIssuedAt", "senderAuthorizationExpiresAt",
-  "senderFeeAmount", "senderSignedFundingTransaction", "senderFundingMode", "senderFundingBlockhashContext",
+  "senderFeeAmount", "senderFundingDepositPermit", "senderFundingMode",
   "fundingNote",
   "destinationNetwork", "destinationExecutor", "destinationToken", "settlementRouteId",
   "source",
 ]);
 
 export const PAYMENT_AUTHORIZATION_KEYS = new Set(AUTHORIZED_FUNDING_KEYS);
-PAYMENT_AUTHORIZATION_KEYS.delete("senderSignedFundingTransaction");
-PAYMENT_AUTHORIZATION_KEYS.delete("senderFundingBlockhashContext");
 
 export const INTERNAL_KEYS: Record<WorkKind, Set<string>> = {
   AUTHORIZED_FUNDING: new Set(["paymentId", "recipientHash", "tokenMintAddress", "amount", "nodeEncryptedPayload"]),

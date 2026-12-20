@@ -9,5 +9,5 @@ async def test_cancellation(self):
     with self.assertRaises(asyncio.CancelledError):
         await receiver_verification_worker(node)
     self.assertEqual(len(node.requests), 1)
-    self.assertNotIn("coordinate", node.events)
+    self.assertIn("coordinate", node.events)
     self.assertEqual(node.logger.exception.call_count, 0)

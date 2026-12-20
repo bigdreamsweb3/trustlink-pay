@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { setTimeout as wait } from "node:timers/promises";
 import vm from "node:vm";
-import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, Transaction, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
 import nacl from "tweetnacl";
 import ts from "../../tsn-protocol/sdks/tsn-sdk/node_modules/typescript/lib/typescript.js";
 import * as sdk from "../../tsn-protocol/sdks/tsn-sdk/dist/index.js";
@@ -23,9 +24,7 @@ const accounts = { depositor, config: pda(Buffer.from("tcap:global-config:v1")),
   source: sourceAccount, vault, mint, tokenProgram, tcapProgramId: program, fundingRootAccount: pda(Buffer.from("tcap:funding-root:v1")) };
 const plain = value => JSON.parse(JSON.stringify(value));
 const context = { blockhash: key(9).toBase58(), lastValidBlockHeight: 200, contextSlot: 100 };
-const freshContext = { blockhash: key(10).toBase58(), lastValidBlockHeight: 300, contextSlot: 200 };
-const oldFunding = { status: 409, detail: "FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT" };
-const unavailableFundingHeight = { status: 503, detail: "FUNDING_BLOCK_HEIGHT_UNAVAILABLE_BEFORE_ATTACHMENT" };
+const temporaryFundingFailure = { status: 503, detail: "Synthetic Receiver unavailable" };
 
 function deferred() {
   let resolve;
@@ -36,7 +35,7 @@ function deferred() {
 function harness(options = {}) {
   let { initialFailures = 0, completeFailures = 0, malformedHash = false } = options;
   const { onFundingComplete } = options;
-  const fundingResponses = [...(options.fundingResponses ?? [])], blockhashContexts = options.blockhashContexts ?? [context];
+  const fundingResponses = [...(options.fundingResponses ?? [])], allowanceWires = [];
   const data = Buffer.alloc(287);
   createHash("sha256").update("account:TcapAssetEntryV1").digest().copy(data, 0, 0, 8);
   registry.toBuffer().copy(data, 12); data.writeUInt32LE(1, 44); tokenProgram.toBuffer().copy(data, 48); mint.toBuffer().copy(data, 80);
@@ -49,6 +48,45 @@ function harness(options = {}) {
     data: address.equals(mint) ? Buffer.alloc(82) : data }; },
     async getMultipleAccountsInfo() { reads.funds++; throw new Error("Source/reserve checks belong to Node authorization"); },
     async getTokenAccountsByOwner() { reads.funds++; throw new Error("Balance checks belong to Node authorization"); } };
+  let approvedDelegate;
+  class AllowanceConnection {
+    async getAccountInfoAndContext(address) {
+      assert(address.equals(sourceAccount));
+      const account = Buffer.alloc(165);
+      mint.toBuffer().copy(account); depositor.toBuffer().copy(account, 32);
+      account.writeBigUInt64LE(2000000n, 64); account[108] = 1;
+      const delegate = options.allowanceReady ? sdk.createTsnFundingDepositPermit({
+        request: session.pendingTinCredit.request, readiness: ready(), workId: ready().workId,
+      }).permit.delegate : approvedDelegate;
+      if (delegate) {
+        account.writeUInt32LE(1, 72); delegate.toBuffer().copy(account, 76); account.writeBigUInt64LE(1250000n, 121);
+      }
+      return { context: { slot: context.contextSlot }, value: { owner: tokenProgram, data: account, executable: false } };
+    }
+    async getLatestBlockhashAndContext() {
+      reads.hashes++;
+      return { context: malformedHash ? {} : { slot: context.contextSlot }, value: context };
+    }
+    async sendRawTransaction(wire) {
+      allowanceWires.push(wire);
+      const transaction = Transaction.from(wire);
+      assert(transaction.verifySignatures());
+      const allowances = transaction.instructions.filter(instruction => instruction.programId.equals(tokenProgram));
+      assert.equal(allowances.length, 1);
+      approvedDelegate = allowances[0].keys[2].pubkey;
+      return "synthetic-allowance-signature";
+    }
+    async getSignatureStatuses() { return { value: [{ err: null, confirmationStatus: "confirmed" }] }; }
+    async getMultipleAccountsInfoAndContext(keys, commitment) {
+      assert.equal(commitment, "finalized");
+      const { terms, permit } = sdk.readSignedTcapDepositPermit(session.pendingTinCredit.completion.senderFundingDepositPermit);
+      assert(keys[0].equals(permit.receipt));
+      const clock = Buffer.alloc(40);
+      clock.writeBigUInt64LE(BigInt(context.contextSlot));
+      clock.writeBigInt64LE(BigInt(terms.expiresAt) + BigInt(options.finalizedTimeOffset ?? -1), 32);
+      return { context: { slot: context.contextSlot }, value: [null, { data: clock }] };
+    }
+  }
   const session = { wallet: depositor.toBase58(), csrfToken: "synthetic-csrf", resolvedTin: { tin: "1234567890", ownerPubkeyHash: "ab".repeat(32), expiresAt: Date.now() + 60000 } };
   const ready = () => ({ workId: session.pendingTinCreditOperationId ?? "synthetic-work", stateVersion: 3, authorizationPayloadCommitment: "ac".repeat(32),
     expiresAt: session.pendingTinCredit.request.senderAuthorizationExpiresAt, amountBaseUnits: "1250000",
@@ -57,7 +95,7 @@ function harness(options = {}) {
     operationId, kind: "AUTHORIZED_FUNDING", status: "FUNDING_READY", stateVersion: 3, fundingPhase: "AUTHORIZATION", fundingReady: true,
     fundingReadiness: { expiresAt: ready().expiresAt, authorizationPayloadCommitment: ready().authorizationPayloadCommitment } });
   const handler = vm.runInNewContext(`${handlerSource}\nhandleApi`, {
-    Buffer, PublicKey, createHash, AbortSignal, fetchNodeResponse, process: { env: {} }, tsnSdk: sdk, mode: "local",
+    Buffer, PublicKey, Connection: AllowanceConnection, createHash, AbortSignal, fetchNodeResponse, process: { env: {} }, tsnSdk: sdk, mode: "local",
     getSession: () => session, readJson: async req => req.body, json: (res, status, body) => Object.assign(res, { status, body }),
     resolveRpcUrl: async () => "http://127.0.0.1:1", createRpcReadSession: () => ({ read: operation => operation(connection) }),
     inspectTinFundingOutcome: async args => {
@@ -79,15 +117,14 @@ function harness(options = {}) {
         return Response.json({ id: "synthetic-work", stateVersion: 4, fundingPhase: "SIGNED_DEPOSIT", status: "RECEIVED" });
       }
       if (String(url).includes("/api/work-status/")) return Response.json(status(decodeURIComponent(String(url).split("/api/work-status/")[1])));
-      const { blockhash, lastValidBlockHeight, contextSlot } = blockhashContexts[Math.min(reads.hashes++, blockhashContexts.length - 1)];
-      return Response.json({ recentBlockhash: blockhash, lastValidBlockHeight, ...(malformedHash ? {} : { contextSlot }) });
+      throw new Error(`Unexpected mock route ${url}`);
     },
   });
   const call = async (pathname, body = {}, method = "POST", operationId) => {
     const res = {}; await handler({ method, headers: { "x-trustlink-csrf": session.csrfToken }, body }, res,
       { pathname, searchParams: new URLSearchParams(operationId ? { operationId } : {}) }); return res;
   };
-  return { session, reads, submitted, completed, readinessRequests, recoveryRequests, ready, status, call,
+  return { session, reads, submitted, completed, allowanceWires, readinessRequests, recoveryRequests, ready, status, call,
     setStatus: (work, operationId = session.pendingTinCreditOperationId ?? "synthetic-work") => statusOverrides.set(operationId, {
       operationId, kind: "AUTHORIZED_FUNDING", stateVersion: 5, fundingPhase: "SIGNED_DEPOSIT", ...plain(work) }),
     setOutcome: outcome => { recoveryOutcome = outcome; }, releaseOutcome: () => outcomeGate?.resolve(),
@@ -95,9 +132,45 @@ function harness(options = {}) {
     prepare: (amount = "1.25") => call("/api/tsn/sdk/prepare-tin-credit", { recipientTin: "1234567890", tokenMintAddress: mint.toBase58(), amount }),
     authorize: request => call("/api/tsn/sdk/submit-tin-credit", { request }),
     prepareFunding: () => call("/api/tsn/sdk/prepare-tin-credit-funding", { operationId: "synthetic-work" }),
-    refresh: () => call("/api/tsn/sdk/refresh-tin-credit-blockhash", { operationId: "synthetic-work", expectedStateVersion: 3, authorizationPayloadCommitment: "ac".repeat(32) }),
+    prepareAllowance: () => call("/api/tsn/sdk/prepare-tin-credit-allowance", { operationId: "synthetic-work" }),
     complete: completion => call("/api/tsn/sdk/complete-tin-credit", { completion }) };
 }
+
+test("XP accepts a slower live RPC health response after local RPC fails", async () => {
+  const localRpcUrl = "http://127.0.0.1:8787";
+  const liveRpcUrl = "https://rpc.example.test";
+  const probes = [];
+  const handler = vm.runInNewContext(`${handlerSource}\nhandleApi`, {
+    process: { env: {} }, localRpcUrl, liveRpcUrl,
+    getSession: () => ({}),
+    json: (res, status, body) => Object.assign(res, { status, body }),
+    tsnSdk: {
+      getTsnNetworkStatus: options => sdk.getTsnNetworkStatus({
+        ...options,
+        async fetchImpl(url, { method, body, signal }) {
+          probes.push({ url, method, body: body ? JSON.parse(body) : undefined });
+          if (method === "GET") return Response.json({});
+          if (url === localRpcUrl) return new Response(null, { status: 503 });
+          assert.equal(url, liveRpcUrl);
+          await wait(3_000, undefined, { signal });
+          return Response.json({ jsonrpc: "2.0", id: 1, result: "ok" });
+        },
+      }),
+    },
+  });
+  const res = {};
+  await handler({ method: "GET", headers: {} }, res, { pathname: "/api/tsn/sdk/network-status" });
+  const healthRequest = { jsonrpc: "2.0", id: 1, method: "getHealth" };
+  assert.deepEqual(probes, [
+    { url: "http://127.0.0.1:8000/settlement-networks", method: "GET", body: undefined },
+    { url: "http://127.0.0.1:8010/api/health", method: "GET", body: undefined },
+    { url: localRpcUrl, method: "POST", body: healthRequest },
+    { url: liveRpcUrl, method: "POST", body: healthRequest },
+  ]);
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.selected.rpc, { source: "live", url: liveRpcUrl });
+  assert.equal(res.body.readyForNativeTransactions, true);
+});
 
 function authorizationRequest() {
   const note = sdk.createFundingNoteV1();
@@ -112,12 +185,12 @@ function authorizationRequest() {
 
 async function staged(server) {
   await server.prepare(); const request = authorizationRequest(); await server.authorize(request);
-  const response = await server.prepareFunding(); assert.equal(response.status, 200); await server.refresh();
-  const transaction = sdk.buildTcapGpruWalletDepositTransaction({ accounts, amountBaseUnits: 1250000n, fundingNoteCommitment: request.fundingNote.commitment });
-  transaction.instructions.unshift(ComputeBudgetProgram.setComputeUnitLimit({ units: 400000 })); transaction.recentBlockhash = context.blockhash; transaction.sign(owner);
-  const completion = sdk.buildCompleteTsnFundingRequest({ request, readiness: plain(response.body), workId: "synthetic-work",
-    senderFundingDepositTxB64: transaction.serialize().toString("base64"), senderFundingBlockhashContext: context });
-  return { request, transaction, completion };
+  const response = await server.prepareFunding();
+  assert.equal(response.status, 200);
+  const funding = { request, readiness: plain(response.body), workId: "synthetic-work" };
+  const { permit } = sdk.createTsnFundingDepositPermit(funding);
+  const completion = sdk.buildCompleteTsnFundingRequest({ ...funding, ownerSignature: nacl.sign.detached(permit.message, owner.secretKey) });
+  return { request, completion };
 }
 
 test("XP prepares message metadata without source-funds checks or premature blockhash issuance", async () => {
@@ -125,7 +198,7 @@ test("XP prepares message metadata without source-funds checks or premature bloc
   assert.equal(response.body.amountBaseUnits, "1250000"); assert.equal(response.body.decimals, 6);
   assert.equal(server.reads.metadata, 2); assert.equal(server.reads.funds, 0); assert.equal(server.reads.hashes, 0);
   assert.equal("depositAccounts" in response.body || "fundingNote" in response.body, false);
-  assert.equal((await server.refresh()).status, 409);
+  assert.equal((await server.prepareAllowance()).status, 409);
 });
 
 test("XP retains registered precision validation before canonical intent approval", async () => {
@@ -136,7 +209,7 @@ test("XP retains registered precision validation before canonical intent approva
 test("XP message-only ingress pins one private note and exact immutable authorization across retries", async () => {
   const server = harness(); await server.prepare(); const request = authorizationRequest();
   const old = await server.authorize({ ...request, senderFundingBlockhashContext: context }); assert.equal(old.status, 422);
-  assert.equal((await server.authorize({ ...request, senderFundingDepositTxB64: "signed-wire" })).status, 422);
+  assert.equal((await server.authorize({ ...request, senderFundingDepositPermit: {} })).status, 422);
   const malformed = await server.authorize({ ...request, fundingNote: { ...request.fundingNote, secret: "00".repeat(32) } }); assert.equal(malformed.status, 422);
   assert.equal((await server.authorize(request)).status, 200); assert.equal((await server.authorize(request)).status, 200);
   assert.equal((await server.authorize({ ...request, paymentId: "other-work" })).status, 409);
@@ -145,23 +218,25 @@ test("XP message-only ingress pins one private note and exact immutable authoriz
   assert.equal(server.reads.hashes, 0); assert.equal(server.session.pendingTinCreditOperationId, "synthetic-work");
 });
 
-test("XP owner-authenticated readiness and final wire bind the original message, note, work and issuance tuple", async () => {
-  const server = harness(), { request, transaction, completion } = await staged(server);
+test("XP owner-authenticated readiness and the final permit bind the original message, note, and work", async () => {
+  const server = harness(), { request, completion } = await staged(server);
   assert.deepEqual(server.readinessRequests[0], { workId: "synthetic-work", senderPubkey: request.senderWallet, authorizationSignature: request.senderAuthorizationSignature });
-  for (const field of ["blockhash", "lastValidBlockHeight", "contextSlot"]) {
-    const changed = { ...completion, senderFundingBlockhashContext: { ...context, [field]: field === "blockhash" ? key(8).toBase58() : 201 } };
-    const result = await server.complete(changed); assert.equal(result.status, 409); assert.equal(result.body.error, "TIN_CREDIT_BLOCKHASH_CONTEXT_DIFFERS_FROM_ISSUANCE");
+  const permit = completion.senderFundingDepositPermit;
+  for (const [field, value] of [["vault", mint.toBase58()], ["amountBaseUnits", "1251000"], ["fundingNoteCommitment", "05".repeat(32)]]) {
+    const changed = { ...completion, senderFundingDepositPermit: { ...permit, terms: { ...permit.terms, [field]: value } } };
+    assert.equal((await server.complete(changed)).status, 422);
   }
-  const changed = sdk.TcapGpruTransaction.from(transaction.serialize()); changed.add(SystemProgram.transfer({ fromPubkey: depositor, toPubkey: mint, lamports: 1 })); changed.sign(owner);
-  assert.equal((await server.complete({ ...completion, senderFundingDepositTxB64: changed.serialize().toString("base64") })).status, 422);
-  assert.equal((await server.complete(completion)).status, 200); assert.equal(server.completed.length, 1);
-  assert.equal(server.completed[0].workId, "synthetic-work"); assert.deepEqual(server.session.pendingTinCredit.request.fundingNote, request.fundingNote);
-  assert.deepEqual(server.completed[0].senderFundingBlockhashContext, context);
+  assert.equal((await server.complete(completion)).status, 200);
+  assert.equal(server.completed.length, 1);
+  assert.equal(server.completed[0].workId, "synthetic-work");
+  assert.deepEqual(server.session.pendingTinCredit.request.fundingNote, request.fundingNote);
+  assert.equal(permit.terms.fundingNoteCommitment, request.fundingNote.commitment);
+  assert.equal(server.reads.hashes, 0, "permit completion needs no owner funding blockhash");
   assert.equal("fundingNote" in server.completed[0] || "senderAuthorizationMessage" in server.completed[0], false);
-  assert.equal((await server.refresh()).status, 409);
+  assert.equal((await server.prepareAllowance()).status, 409);
 });
 
-test("XP saves ambiguous completion and permits only the identical wire retry", async () => {
+test("XP saves ambiguous completion and permits only the identical permit retry", async () => {
   const server = harness({ completeFailures: 1 }), { completion } = await staged(server);
   await assert.rejects(server.complete(completion), /lost completion response/);
   assert.deepEqual(server.session.pendingTinCredit.completion, completion);
@@ -170,49 +245,48 @@ test("XP saves ambiguous completion and permits only the identical wire retry", 
   assert.equal((await server.complete(completion)).status, 200); assert.deepEqual(server.completed[0], server.completed[1]);
 });
 
-test("XP serializes first completion, retains a conclusive stale refusal and permits fresh issuance", async () => {
+test("XP serializes concurrent attachment of the immutable permit", async () => {
   const started = deferred(), finish = deferred();
-  const server = harness({ fundingResponses: [oldFunding], blockhashContexts: [context, freshContext],
-    async onFundingComplete() { started.resolve(); await finish.promise; } });
+  const server = harness({ async onFundingComplete() { started.resolve(); await finish.promise; } });
   const { completion } = await staged(server);
   const first = server.complete(completion);
   await started.promise;
   const duplicate = await server.complete(completion);
   assert.equal(duplicate.status, 409);
   assert.equal(duplicate.body.error, "TIN_CREDIT_FUNDING_COMPLETION_IN_PROGRESS");
-  assert.equal(server.completed.length, 1);
   finish.resolve();
-  const refused = await first;
-  assert.equal(refused.status, 409);
-  assert.equal(refused.body.error, "TIN_CREDIT_FUNDING_APPROVAL_TOO_OLD");
-  assert.equal(server.session.pendingTinCredit.completion, null);
-  assert.deepEqual(plain(server.session.pendingTinCredit.senderFundingBlockhashContext), context);
-  assert.equal((await server.complete(completion)).body.error, refused.body.error);
-  assert.equal(server.completed.length, 1);
-  assert.equal((await server.refresh()).body.recentBlockhash, freshContext.blockhash);
-  assert.equal((await server.complete(completion)).body.error, refused.body.error);
-  assert.equal(server.completed.length, 1);
+  assert.equal((await first).status, 200);
+  assert.deepEqual(server.completed, [completion]);
 });
 
-test("XP retries the same wire after a definite height outage and can then clear a definite stale refusal", async () => {
-  const server = harness({ fundingResponses: [unavailableFundingHeight, oldFunding] });
+test("XP retains the same permit when the completion service is unavailable", async () => {
+  const server = harness({ fundingResponses: [temporaryFundingFailure] });
   const { completion } = await staged(server);
-  const unavailable = await server.complete(completion);
-  assert.equal(unavailable.status, 503);
-  assert.equal(unavailable.body.detail, unavailableFundingHeight.detail);
+  assert.equal((await server.complete(completion)).status, 503);
   assert.deepEqual(server.session.pendingTinCredit.completion, completion);
-  assert.equal((await server.refresh()).status, 409);
-  assert.equal((await server.complete(completion)).body.error, "TIN_CREDIT_FUNDING_APPROVAL_TOO_OLD");
+  assert.equal((await server.complete(completion)).status, 200);
   assert.deepEqual(server.completed, [completion, completion]);
-  assert.equal(server.session.pendingTinCredit.completion, null);
 });
 
-test("XP requires current readiness and canonical complete blockhash context", async () => {
-  const server = harness({ malformedHash: true }); await server.prepare(); await server.authorize(authorizationRequest()); await server.prepareFunding();
-  const badFence = await server.call("/api/tsn/sdk/refresh-tin-credit-blockhash", { operationId: "synthetic-work", expectedStateVersion: 2, authorizationPayloadCommitment: "ac".repeat(32) });
-  assert.equal(badFence.status, 409); assert.equal(server.reads.hashes, 0);
-  assert.equal((await server.refresh()).status, 503);
-  assert.equal(server.session.pendingTinCredit.senderFundingBlockhashContext, undefined);
+test("XP releases a failed or unattached permit only after the finalized TCAP clock reaches expiry and the receipt is absent", async () => {
+  for (const [offset, attached] of [[-1, true], [0, true], [0, false]]) {
+    const server = harness({ finalizedTimeOffset: offset, fundingResponses: attached ? [] : [temporaryFundingFailure] });
+    const { completion } = await staged(server);
+    await server.complete(completion);
+    if (attached) server.setStatus({ status: "FAILED", settlement: { status: "RECEIVED" } });
+    const outcome = await server.recover();
+    assert.equal(outcome.body.status, offset < 0 ? "OUTCOME_UNKNOWN" : "NONEXECUTION_CONFIRMED");
+    assert.equal(server.session.pendingTinCredit === null, offset >= 0);
+  }
+});
+
+test("XP requires the exact ready work and a valid blockhash only for the SPL allowance", async () => {
+  const server = harness({ malformedHash: true });
+  await server.prepare(); await server.authorize(authorizationRequest()); await server.prepareFunding();
+  assert.equal((await server.call("/api/tsn/sdk/prepare-tin-credit-allowance", { operationId: "other-work" })).status, 409);
+  assert.equal(server.reads.hashes, 0);
+  assert.equal((await server.prepareAllowance()).status, 409);
+  assert.equal(server.session.pendingTinCredit.allowance, undefined);
 });
 
 test("XP wallet change clears the pending owner approval and operation reference", async () => {
@@ -249,7 +323,7 @@ function browserClock() {
 async function browserCreditHarness(options = {}) {
   const browserFile = "../../protocol-tests/ui/public/tsn-dapp.js";
   const browserSource = ts.createSourceFile(browserFile, await readFile(new URL(browserFile, import.meta.url), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-  const names = new Set(["clearTinFundingReadinessTimer", "hasCurrentTinFundingReadiness", "renderTinFundingControls", "invalidateTinFundingApproval", "handleWalletDisconnect", "cancelTinFundingApproval", "requireCurrentTinFunding", "payTin", "watchTinFundingAuthorization", "approveTinFunding", "recoverTinCredit", "watchTinCredit"]), declarations = [];
+  const names = new Set(["clearTinFundingReadinessTimer", "hasCurrentTinFundingReadiness", "renderTinFundingControls", "invalidateTinFundingApproval", "handleWalletDisconnect", "cancelTinFundingApproval", "requireCurrentTinFunding", "canCheckTinFundingOutcome", "payTin", "watchTinFundingAuthorization", "approveTinFunding", "recoverTinCredit", "watchTinCredit"]), declarations = [];
   function visit(node) {
     if (ts.isFunctionDeclaration(node) && names.has(node.name?.text)) {
       const text = node.getText(browserSource);
@@ -271,16 +345,22 @@ async function browserCreditHarness(options = {}) {
   let recoveryFailures = options.recoveryFailures ?? 0, completionResponseFailures = options.completionResponseFailures ?? 0, statusGate;
   const wallet = { publicKey: owner.publicKey, async signTransaction(transaction) {
     transactionSignatures++; if (lateSign) await lateSign;
-    transaction.instructions.unshift(ComputeBudgetProgram.setComputeUnitLimit({ units: 400000 }));
+    if (options.signAllowance) return options.signAllowance(transaction);
     if (options.replaceBlockhash) transaction.recentBlockhash = key(8).toBase58(); transaction.partialSign(owner); return transaction;
   } };
   const instance = vm.runInNewContext(`let pendingTinCredit; let tinCreditInFlight = false; let tinCreditGeneration = 0; let tinFundingReadinessTimer; let pendingTinDebitId; const tinDebitRetryState = {};\n${declarations.join("\n")}\nfunction watchTinCredit(operationId){if(creditTrackingEnabled)return actualWatchTinCredit(operationId);}\n({payTin,approveTinFunding,cancelTinFundingApproval,recoverTinCredit,renderTinFundingControls,watchCredit:actualWatchTinCredit,getPending:()=>pendingTinCredit,getGeneration:()=>tinCreditGeneration,disconnectWallet:()=>handleWalletDisconnect(activeWallet),setWallet:wallet=>{activeWallet=wallet;renderTinFundingControls();}})`, {
     Buffer, BigInt, Error, AbortController, Date: clock.Date, setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout, crypto: globalThis.crypto,
     window: { TsnRecipientCreditSdk: { ...sdk, PublicKey } }, $: name => elements[name] ??= { style: {} },
-    requireWallet() {}, requireNetwork() {}, setWalletConnectedView() {}, ownerTinIdentity: null, balanceController: null, balanceInFlight: null,
+    requireWallet() {}, requireNetwork() {}, setWalletConnectedView() {}, invalidatePublicPayoutReviews() {},
+    ownerTinIdentity: null, balanceController: null, balanceInFlight: null,
     creditTrackingEnabled: Boolean(options.trackCredit),
     resolvedTin: { tin: "1234567890", ownerPubkeyHash: "ab".repeat(32), displayName: "Synthetic owner" }, activeWallet: wallet,
     sign: async message => { messages.push(message); return Buffer.from(nacl.sign.detached(new TextEncoder().encode(message), owner.secretKey)).toString("base64"); },
+    signBytes: async bytes => {
+      messages.push(Buffer.from(bytes).toString("utf8"));
+      return Buffer.from(nacl.sign.detached(new Uint8Array(bytes), owner.secretKey)).toString("base64");
+    },
+    decodeBase64: value => Buffer.from(value, "base64"),
     encodeBase64: value => Buffer.from(value).toString("base64"),
     api: async (path, request = {}) => {
       const body = request.body ? JSON.parse(request.body) : {}; calls.push({ path, body });
@@ -312,22 +392,64 @@ test("XP browser signs only the canonical message before readiness and requires 
   assert.equal(browser.elements.approveTinFunding.disabled, false); assert.equal(browser.clock.ids().length, 1);
   const initial = browser.server.submitted[0], note = initial.fundingNote;
   await browser.approveTinFunding(); await browser.settle();
-  assert.equal(browser.messages.length, 1); assert.equal(browser.transactionSignatures(), 1); assert.equal(browser.server.completed.length, 1);
+  assert.equal(browser.messages.length, 2); assert.equal(browser.transactionSignatures(), 1); assert.equal(browser.server.completed.length, 1);
   assert.equal(browser.clock.ids().length, 0, "attached funding must leave no readiness timer");
-  const completion = browser.server.completed[0], transaction = sdk.TcapGpruTransaction.from(Buffer.from(completion.senderFundingDepositTxB64, "base64"));
-  assert.equal(transaction.recentBlockhash, context.blockhash); assert.equal(transaction.verifySignatures(), true);
-  assert.equal(transaction.instructions.find(ix => ix.programId.equals(program)).data.subarray(16).toString("hex"), note.commitment);
+  const completion = browser.server.completed[0];
+  const { terms } = sdk.readSignedTcapDepositPermit(completion.senderFundingDepositPermit);
+  assert.equal(terms.fundingNoteCommitment, note.commitment);
+  assert.equal(terms.amountBaseUnits, 1250000n);
+  assert.equal(browser.server.allowanceWires.length, 1);
+  const allowance = Transaction.from(browser.server.allowanceWires[0]);
+  assert(allowance.instructions[0].programId.equals(tokenProgram));
+  assert.equal(allowance.recentBlockhash, context.blockhash);
+  assert.equal("senderFundingBlockhashContext" in completion, false);
   assert.equal(completion.workId, browser.getPending().workId); assert.equal(browser.server.submitted.length, 1);
   assert.equal(JSON.stringify(browser.logs).includes(note.secret) || JSON.stringify(browser.logs).includes(note.blinding), false);
+});
+
+test("XP relays the wallet's reordered allowance with priority fees before attaching its permit", async () => {
+  let walletWire;
+  const browser = await browserCreditHarness({
+    signAllowance(transaction) {
+      const message = new TransactionMessage({
+        payerKey: transaction.feePayer,
+        recentBlockhash: transaction.recentBlockhash,
+        instructions: [
+          ComputeBudgetProgram.setComputeUnitLimit({ units: 80_000 }),
+          ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1000n }),
+          ...transaction.instructions,
+        ],
+      }).compileToLegacyMessage();
+      const sharedKeys = message.accountKeys.filter(key => !key.equals(ComputeBudgetProgram.programId)).map(key => key.toBase58());
+      assert.notDeepEqual(sharedKeys, transaction.compileMessage().accountKeys.map(key => key.toBase58()));
+      const signed = new VersionedTransaction(message);
+      signed.sign([owner]);
+      walletWire = Buffer.from(signed.serialize());
+      return signed;
+    },
+    onFundingComplete() {
+      assert.deepEqual(browser.server.allowanceWires, [walletWire]);
+    },
+  });
+  await browser.payTin(); await browser.settle();
+  const { workId } = browser.getPending();
+  assert.equal(browser.server.allowanceWires.length, 0);
+  await browser.approveTinFunding();
+  assert.equal(browser.server.allowanceWires.length, 1, JSON.stringify(browser.logs));
+  assert.equal(browser.transactionSignatures(), 1);
+  assert.equal(browser.messages.length, 2);
+  assert.equal(browser.server.completed.length, 1);
+  assert.equal(browser.server.completed[0].workId, workId);
+  assert.equal(browser.getPending().attached, true);
 });
 
 test("XP browser double clicks cannot repeat the message or funding signature", async () => {
   const browser = await browserCreditHarness(); await Promise.all([browser.payTin(), browser.payTin()]); await browser.settle();
   await Promise.all([browser.approveTinFunding(), browser.approveTinFunding()]); await browser.settle();
-  assert.equal(browser.messages.length, 1); assert.equal(browser.transactionSignatures(), 1); assert.equal(browser.server.submitted.length, 1); assert.equal(browser.server.completed.length, 1);
+  assert.equal(browser.messages.length, 2); assert.equal(browser.transactionSignatures(), 1); assert.equal(browser.server.submitted.length, 1); assert.equal(browser.server.completed.length, 1);
 });
 
-test("XP browser retries lost ingress and completion responses with the same intent and exact signed wire", async () => {
+test("XP browser retries lost ingress and completion responses with the same intent and exact signed permit", async () => {
   const browser = await browserCreditHarness({ initialFailures: 1, completeFailures: 1 }); await browser.payTin(); await browser.payTin(); await browser.settle();
   assert.equal(browser.messages.length, 1); assert.deepEqual(browser.server.submitted[0], browser.server.submitted[1]);
   await browser.approveTinFunding(); assert.equal(browser.elements.approveTinFunding.textContent, "Retry funding submission");
@@ -341,41 +463,26 @@ test("XP browser retries lost ingress and completion responses with the same int
   assert.equal(browser.server.readinessRequests.length, preparations, "exact completion retry must not request another readiness decision");
 });
 
-test("XP browser replays a lost stale refusal and asks for a fresh signature only on another approval", async () => {
-  const browser = await browserCreditHarness({ completionResponseFailures: 1, fundingResponses: [oldFunding],
-    blockhashContexts: [context, freshContext] });
-  await browser.payTin(); await browser.settle();
-  await browser.approveTinFunding();
-  assert.equal(browser.elements.approveTinFunding.textContent, "Retry funding submission");
-  await browser.approveTinFunding();
-  assert.equal(browser.getPending().completion, null);
-  assert.match(browser.elements.tinCreditResult.textContent, /sign a fresh transaction/);
-  assert.equal(browser.elements.approveTinFunding.textContent, "Ready to approve funding");
-  assert.equal(browser.transactionSignatures(), 1);
+test("XP browser skips the allowance transaction when the exact note already has approval", async () => {
+  const browser = await browserCreditHarness({ allowanceReady: true });
+  await browser.payTin(); await browser.settle(); await browser.approveTinFunding();
+  assert.equal(browser.messages.length, 2);
+  assert.equal(browser.transactionSignatures(), 0);
+  assert.equal(browser.server.reads.hashes, 0);
   assert.equal(browser.server.completed.length, 1);
-  await browser.approveTinFunding();
-  assert.equal(browser.transactionSignatures(), 2);
-  assert.equal(browser.messages.length, 1);
-  assert.equal(browser.server.submitted.length, 1);
-  const [first, second] = browser.server.completed;
-  assert.equal(second.workId, first.workId);
-  assert.equal(second.authorizationPayloadCommitment, first.authorizationPayloadCommitment);
-  assert.notEqual(second.senderFundingDepositTxB64, first.senderFundingDepositTxB64);
-  assert.deepEqual(second.senderFundingBlockhashContext, freshContext);
   assert.equal(browser.getPending().attached, true);
 });
 
-test("XP browser keeps a previously ambiguous wire when a later completion says the blockhash is too old", async () => {
-  const browser = await browserCreditHarness({ completeFailures: 1, fundingResponses: [oldFunding] });
-  await browser.payTin(); await browser.settle();
-  await browser.approveTinFunding();
+test("XP browser preserves the same permit across a lost response and another service error", async () => {
+  const browser = await browserCreditHarness({ completeFailures: 1, fundingResponses: [temporaryFundingFailure] });
+  await browser.payTin(); await browser.settle(); await browser.approveTinFunding();
   const completion = browser.getPending().completion;
   await browser.approveTinFunding();
   assert.equal(browser.getPending().completion, completion);
   assert.equal(browser.elements.approveTinFunding.textContent, "Retry funding submission");
-  assert.equal(browser.transactionSignatures(), 1);
+  assert.equal(browser.messages.length, 2); assert.equal(browser.transactionSignatures(), 1);
   assert.deepEqual(browser.server.completed[0], browser.server.completed[1]);
-  assert.equal((await browser.server.refresh()).status, 409);
+  assert.equal((await browser.server.prepareAllowance()).status, 409);
 });
 
 test("XP browser cancellation fences late readiness without approving or submitting funding", async () => {
@@ -387,7 +494,8 @@ test("XP browser cancellation fences late readiness without approving or submitt
 
 test("XP browser rejects a wallet-replaced blockhash before same-intent completion", async () => {
   const browser = await browserCreditHarness({ replaceBlockhash: true }); await browser.payTin(); await browser.settle(); await browser.approveTinFunding();
-  assert.equal(browser.server.completed.length, 0); assert.equal(browser.logs.some(values => values.join(" ").includes("BLOCKHASH_DIFFERS_FROM_ISSUANCE")), true);
+  assert.equal(browser.server.allowanceWires.length, 0);
+  assert.equal(browser.server.completed.length, 0); assert.equal(browser.logs.some(values => values.join(" ").includes("TIN_CREDIT_ALLOWANCE_TRANSACTION_INVALID")), true);
 });
 
 test("XP browser expires idle funding approval without issuing a blockhash or discarding its original work", async () => {
@@ -443,9 +551,8 @@ test("XP browser expiry during a wallet prompt keeps the original approval locke
   assert.equal(browser.elements.approveTinFunding.disabled, true); assert.equal(browser.elements.cancelTinFunding.disabled, true); assert.equal(browser.elements.recipientTin.disabled, true);
   assert.equal(browser.elements.approveTinFunding.textContent, "Funding approval expired");
   await browser.approveTinFunding(); assert.equal(browser.transactionSignatures(), 1);
-  // Only the browser clock advances; SDK real-time expiry validation remains separately enforced.
   browser.releaseSigning(); await approval;
-  assert.equal(browser.transactionSignatures(), 1); assert.equal(browser.server.completed.length, 1); assert.equal(browser.clock.ids().length, 0);
+  assert.equal(browser.transactionSignatures(), 1); assert.equal(browser.server.completed.length, 0); assert.equal(browser.clock.ids().length, 0);
   assert.equal(browser.elements.cancelTinFunding.disabled, false);
 });
 

@@ -5,15 +5,14 @@ explicit structural ports; raised errors retain the original contract.
 """
 from __future__ import annotations
 from app.solana_pubkey import Pubkey
+from core.schemas.tcap_deposit_permit import TcapDepositPermit
 import hashlib
 import httpx
 import os
 from typing import Any, Callable, Protocol
 
 class Dependencies(Protocol):
-    _parse_signed_tcap_deposit_instructions: Callable[..., Any]
     _private_coordination_pending: Any
-    _select_tcap_private_funding_deposit: Callable[..., Any]
     clean_env: Callable[..., Any]
     read_epoch: Callable[..., Any]
     receiver_request: Callable[..., Any]
@@ -40,9 +39,10 @@ async def _coordinate_private_credit_work(node: Dependencies, client: httpx.Asyn
     for funding in inventory:
         if funding.get("kind") != "AUTHORIZED_FUNDING" or funding.get("status") != "CONFIRMED": continue
         if not isinstance((funding.get("payload") or {}).get("fundingNote"), dict): continue
-        instructions = node._parse_signed_tcap_deposit_instructions(funding["payload"]["senderSignedFundingTransaction"])
-        accounts = node._select_tcap_private_funding_deposit(instructions, confirmed_history=True)[1]
-        grouped[accounts[2]] = {"assetEntry": accounts[2], "reserveState": accounts[3], "tcapConfig": accounts[1]}
+        payload = funding["payload"]
+        if "senderFundingDepositPermit" not in payload: continue
+        permit = TcapDepositPermit.model_validate(payload["senderFundingDepositPermit"]).terms
+        grouped[permit.assetEntry] = {"assetEntry": permit.assetEntry, "reserveState": permit.target, "tcapConfig": permit.config}
     for asset_entry, payload in grouped.items():
         epoch = await node.read_epoch(node.solana_rpc, asset_entry, payload["reserveState"])
         if epoch["count"] < 2: continue

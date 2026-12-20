@@ -1,0 +1,41 @@
+---
+title: "private-channel-funding-note API"
+description: "Source-derived exports, parameter and result types, public methods and source links."
+---
+
+This reference is generated from the checked-out TypeScript exports. Types and signatures describe the package contract; source presence does not establish deployment or service availability. Error expressions below are direct throws, not an exhaustive list of failures from dependencies.
+
+[Source module](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-funding-note.ts). See the [reference index](/sdk/api-reference) for package import boundaries and verification scope.
+
+## ChannelFundingNoteParams
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 14](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-funding-note.ts#L14).
+
+```ts
+export type ChannelFundingNoteParams = {
+  scope: bigint;
+  asset: bigint;
+  recipientPosition: bigint;
+  recipientKey: BabyJubPointV1;
+  memos: ChannelMemoRecord["memos"];
+  amount: bigint;
+  fundingSecret: bigint;
+  salt: bigint;
+};
+```
+
+## deriveChannelFundingNote
+
+Derives public commitments from an already authorized private recipient binding and a base-unit amount.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 36](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-funding-note.ts#L36).
+
+```ts
+deriveChannelFundingNote({ scope, asset, recipientPosition, recipientKey, memos, amount, fundingSecret, salt, }: ChannelFundingNoteParams): { noteCommitment: bigint; fundedLeaf: bigint; }
+```
+
+Direct failure expressions:
+
+```text
+new Error("Recipient key must be a nonidentity BabyJubjub subgroup point")
+```

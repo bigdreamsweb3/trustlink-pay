@@ -10,9 +10,12 @@ pub mod funding_state;
 pub mod private_funding;
 pub mod private_epoch;
 pub use private_epoch::*;
+
 pub mod native_exit_backing;
 pub use native_exit_backing::{InitializeTinExitBackingArgsV1, InitializeTinExitBackingV1};
 pub(crate) use native_exit_backing::__client_accounts_initialize_tin_exit_backing_v1;
+#[cfg(feature = "cpi")]
+pub(crate) use native_exit_backing::__cpi_client_accounts_initialize_tin_exit_backing_v1;
 pub mod instructions;
 pub mod state;
 
@@ -42,6 +45,57 @@ pub mod tcap {
 
 
     pub fn account_credit_epoch_v1(ctx: Context<AccountCreditEpochV1>, args: AccountCreditEpochArgsV1) -> Result<()> { private_epoch::account_epoch(ctx,args) }
+
+    pub fn initialize_private_channel_v1(
+        ctx: Context<InitializePrivateChannelV1>,
+        args: InitializePrivateChannelArgsV1,
+    ) -> Result<()> {
+        instructions::private_channel_funding::initialize(ctx, args)
+    }
+
+    pub fn fund_private_channel_v1(
+        ctx: Context<FundPrivateChannelV1>,
+        amount: u64,
+        note_commitment: [u8; 32],
+    ) -> Result<()> {
+        instructions::private_channel_funding::fund(ctx, amount, note_commitment)
+    }
+
+    pub fn tcap_fund_channel_with_permit_v1(
+        ctx: Context<FundPrivateChannelWithPermitV1>,
+        amount: u64,
+        note_commitment: [u8; 32],
+        expires_at: u64,
+    ) -> Result<()> {
+        instructions::deposit_permit::fund_channel_with_permit(ctx, amount, note_commitment, expires_at)
+    }
+
+    pub fn fund_private_channel_with_permit_v1(
+        ctx: Context<FundPrivateChannelWithPermitV1>,
+        amount: u64,
+        note_commitment: [u8; 32],
+        expires_at: u64,
+    ) -> Result<()> {
+        instructions::deposit_permit::fund_channel_with_permit(ctx, amount, note_commitment, expires_at)
+    }
+
+    pub fn publish_private_channel_memos_v1(
+        ctx: Context<PublishPrivateChannelMemosV1>,
+        args: PublishPrivateChannelMemosArgsV1,
+    ) -> Result<()> {
+        instructions::private_channel_checkpoint::publish_memos(ctx, args)
+    }
+
+    pub fn close_private_channel_memos_v1(_ctx: Context<ClosePrivateChannelMemosV1>) -> Result<()> {
+        Ok(())
+    }
+
+    pub fn apply_private_channel_checkpoint_v1(
+        ctx: Context<ApplyPrivateChannelCheckpointV1>,
+        args: ApplyPrivateChannelCheckpointArgsV1,
+    ) -> Result<()> {
+        instructions::private_channel_checkpoint::apply_checkpoint(ctx, args)
+    }
 
     pub fn initialize_tcap_v1(
         ctx: Context<InitializeTcapV1>,
@@ -296,6 +350,15 @@ pub mod tcap {
     /// Commit a funded private note atomically with the exact wallet-authorized reserve deposit.
     pub fn tcap_fund_v1(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitment: [u8;32]) -> Result<()> {
         instructions::deposit_private_funding_v1::handler(ctx,amount,note_commitment)
+    }
+
+    pub fn tcap_fund_with_permit_v1(
+        ctx: Context<TcapFundWithPermitV1>,
+        amount: u64,
+        note_commitment: [u8; 32],
+        expires_at: u64,
+    ) -> Result<()> {
+        instructions::deposit_permit::fund_native_with_permit(ctx, amount, note_commitment, expires_at)
     }
 
     /// Governance-only first initialization; no root replacement or reset is supported.

@@ -2,6 +2,7 @@ import { sha256 } from "@noble/hashes/sha2";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils";
 import { assertFundingNoteV1, type FundingNoteV1 } from "./gpru/funding-note.js";
 import { PublicKey } from "@solana/web3.js";
+import type { SignedTcapDepositPermit } from "./tcap-deposit-permit.js";
 
 /** Issuance context supplied by the client; routing metadata, not an issuer attestation. */
 export type SenderFundingBlockhashContext = {
@@ -69,6 +70,7 @@ export type CreateIntentRequest = {
   senderFeeAmount?: number | null;
   senderFundingMode: "tcap_funded_note_v1";
   fundingNote: FundingNoteV1;
+  senderFundingDepositPermit?: SignedTcapDepositPermit;
   recipientAmount?: number;
   source?: string;
   destinationNetwork?: string | null;
@@ -174,7 +176,7 @@ export function buildCreateIntentRequest(params: {
   source?: string;
 }): CreateIntentRequest {
   if (params.senderFundingMode !== "tcap_funded_note_v1") throw new Error("TCAP_FUNDED_NOTE_V1_REQUIRED");
-  if ("senderSignedFundingTransaction" in params || "senderFundingDepositTxB64" in params || "senderFundingBlockhashContext" in params) {
+  if ("senderFundingDepositPermit" in params || "senderSignedFundingTransaction" in params || "senderFundingDepositTxB64" in params || "senderFundingBlockhashContext" in params) {
     throw new Error("TSN_INITIAL_INTENT_REQUIRES_MESSAGE_AUTHORIZATION_ONLY");
   }
   return {

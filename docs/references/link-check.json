@@ -2,6 +2,26 @@
   "scope": "Two documentation trees, all tsn-protocol Markdown, .agents Markdown and AGENTS/root README references: local targets, exported-subtree boundary, internal-only operator-guide publication, Mintlify navigation, frontmatter, fence balance. Remote URLs, anchors and Mermaid rendering require separate validation.",
   "issues": [
     {
+      "file": "docs/RUN-YOUR-OWN-TSN.md",
+      "target": "../tsn-scripts/package.json",
+      "kind": "local link"
+    },
+    {
+      "file": "docs/references/DIP-MULTIHOPPER-20261124.md",
+      "target": "../../tsn-protocol/services/tsn-cranker-op-daemon/src/dbrix/owner-signed-funding.ts",
+      "kind": "local link"
+    },
+    {
+      "file": "docs/references/FUNDING-ISOLATION-20261125.md",
+      "target": "../../tsn-protocol/services/tsn-cranker-op-daemon/src/dbrix/owner-signed-funding.ts",
+      "kind": "local link"
+    },
+    {
+      "file": "docs/references/STAGED-FUNDING-20261118.md",
+      "target": "../../tsn-protocol/services/tsn-cranker-op-daemon/src/dbrix/owner-signed-funding.ts",
+      "kind": "local link"
+    },
+    {
       "file": "docs/references/TSN-POSITIONING-20261122.md",
       "target": "../../tsn-protocol/tsn-docs/overview/solana-integration.mdx",
       "kind": "local link"
@@ -22,113 +42,23 @@
       "kind": "local link"
     },
     {
+      "file": "tsn-protocol/docs/mces/candidate-assessment.md",
+      "target": "../../services/tsn-mempool-ui/app/page.tsx",
+      "kind": "local link"
+    },
+    {
+      "file": "tsn-protocol/docs/mces/candidate-assessment.md",
+      "target": "../../services/tsn-mempool-ui/app/api/mempool/route.ts",
+      "kind": "local link"
+    },
+    {
+      "file": "tsn-protocol/programs/gpru/README.md",
+      "target": "../tcap-protocol/programs/tcap/src/instructions/tin_exit.rs",
+      "kind": "local link"
+    },
+    {
       "file": "tsn-protocol/services/tsn-node/AGENTS.md",
       "kind": "premature operator-guide publication"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/about/current-technology.mdx",
-      "target": "/overview/solana-integration",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/about/current-technology.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/about/current-technology.mdx",
-      "target": "/overview/identity-attestations",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/about/trustlink-labs.mdx",
-      "target": "/overview/solana-integration",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/about/trustlink-labs.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/about/what-were-building.mdx",
-      "target": "/overview/solana-integration",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/about/what-were-building.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/api-reference/sdk/tsn-sdk.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/developers/network-status.mdx",
-      "target": "/overview/solana-integration",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/developers/network-status.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/get-started/faq.mdx",
-      "target": "/overview/solana-integration",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/get-started/faq.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/get-started/faq.mdx",
-      "target": "/overview/identity-attestations",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/layers/tin.mdx",
-      "target": "/overview/identity-attestations",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/operators/tsn-cranker.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/overview/architecture.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/overview/introduction.mdx",
-      "target": "/overview/solana-integration",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/overview/introduction.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/overview/introduction.mdx",
-      "target": "/overview/identity-attestations",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/overview/introduction.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
-    },
-    {
-      "file": "tsn-protocol/tsn-docs/sdk/integrations.mdx",
-      "target": "/overview/cross-network-roadmap",
-      "kind": "local link"
     }
   ]
 }

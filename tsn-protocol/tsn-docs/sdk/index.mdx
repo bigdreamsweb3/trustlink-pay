@@ -6,6 +6,8 @@ description: "TypeScript entry points for recipient lookup, wallet payments, TIN
 
 Use the TypeScript SDK with your wallet adapter, trusted TIN lookup, and configured TSN endpoints. [Install the private workspace package](/sdk/getting-started) and run the [quickstart](/developers/getting-started) to check connectivity.
 
+The experimental `@trustlink/tsn-sdk/private-channel` entry point reads a finalized pilot route and builds an unsigned deposit from an authorized channel funding note. It also exposes builders for the verifier and the Memo-bound checkpoint. TIN enrollment, checkpoint dispatch and owner recovery are pending for this route. [Channel context and deposit](/api-reference/sdk/modules/private-channel-context) · [Checkpoint builders](/api-reference/sdk/modules/private-channel)
+
 | Task | Start with |
 | --- | --- |
 | Connect to Node through Receiver | [`TsnHttpClient`](/api-reference/sdk/modules/client) and [SDK configuration](/sdk/configuration) |

@@ -43,3 +43,4 @@ from settlement.funding.publish_snapshot import publish_snapshot
 from settlement.funding.select_base import select_base
 from settlement.funding.ensure_funding_snapshot import ensure_funding_snapshot
 from settlement.funding.funding_membership import funding_membership
+from settlement.funding.funding_membership import funding_membership_after_deposit

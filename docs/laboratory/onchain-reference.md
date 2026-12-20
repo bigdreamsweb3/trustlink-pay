@@ -4934,10 +4934,10 @@ config: Account<'info, TcapGlobalConfigV1>
 
 ```rust
 payer: Signer<'info>
-config: Account<'info, TcapGlobalConfigV1>
-asset_entry: Account<'info, TcapAssetEntryV1>
-reserve_state: Account<'info, TcapReserveStateV1>
-commitment_root: Account<'info, TcapCommitmentRootStateV1>
+config: Box<Account<'info, TcapGlobalConfigV1>>
+asset_entry: Box<Account<'info, TcapAssetEntryV1>>
+reserve_state: Box<Account<'info, TcapReserveStateV1>>
+commitment_root: Box<Account<'info, TcapCommitmentRootStateV1>>
 tsn_program: UncheckedAccount<'info>
 tsn_epoch_commitment: UncheckedAccount<'info>
 tsn_authorization_signer: Signer<'info>
@@ -5004,13 +5004,13 @@ pub fn handler(ctx: Context<MigrateAssetEntryCustodyGraphV2>) -> Result<()>
 
 ```rust
 governance: Signer<'info>
-config: Account<'info, TcapGlobalConfigV1>
-asset_entry: Account<'info, TcapAssetEntryV1>
-governance_policy: Account<'info, TcapAssetGovernancePolicyV2>
-asset_state: Account<'info, TcapAssetStateV1>
-previous_reserve_state: Account<'info, TcapReserveStateV1>
+config: Box<Account<'info, TcapGlobalConfigV1>>
+asset_entry: Box<Account<'info, TcapAssetEntryV1>>
+governance_policy: Box<Account<'info, TcapAssetGovernancePolicyV2>>
+asset_state: Box<Account<'info, TcapAssetStateV1>>
+previous_reserve_state: Box<Account<'info, TcapReserveStateV1>>
 previous_vault: InterfaceAccount<'info, TokenAccount>
-target_reserve_state: Account<'info, TcapReserveStateV1>
+target_reserve_state: Box<Account<'info, TcapReserveStateV1>>
 target_vault: InterfaceAccount<'info, TokenAccount>
 mint: InterfaceAccount<'info, Mint>
 token_program: Interface<'info, TokenInterface>

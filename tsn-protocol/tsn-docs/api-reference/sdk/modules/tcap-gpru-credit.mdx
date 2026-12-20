@@ -11,7 +11,7 @@ This reference is generated from the checked-out TypeScript exports. Types and s
 
 Check the wallet's signed deposit before attachment to the same intent, without rewriting its approved bytes.
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 134](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L134).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 135](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L135).
 
 ```ts
 assertSignedTcapGpruWalletDepositTransaction(wire: Uint8Array, fields: Parameters<typeof buildTcapGpruWalletDepositTransaction>[0], blockhashContext: SenderFundingBlockhashContext): void
@@ -25,15 +25,14 @@ new Error("TCAP_SIGNED_DEPOSIT_OWNER_SIGNATURE_INVALID")
 new Error("TCAP_SIGNED_DEPOSIT_BLOCKHASH_DIFFERS_FROM_ISSUANCE")
 new Error("TCAP_SIGNED_DEPOSIT_COUNT_INVALID")
 new Error("TCAP_SIGNED_DEPOSIT_DIFFERS_FROM_APPROVAL")
-new Error("TCAP_SIGNED_DEPOSIT_EXTRA_INSTRUCTION_INVALID")
-new Error("TCAP_SIGNED_DEPOSIT_COMPUTE_BUDGET_INVALID")
+new Error(`TCAP_SIGNED_DEPOSIT_${budgetError}`)
 ```
 
 ## buildTcapAccountCreditEpochV1Instruction
 
 Aggregate accounting has no Memo and changes liabilities once for a complete verified epoch.
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 232](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L232).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 217](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L217).
 
 ```ts
 buildTcapAccountCreditEpochV1Instruction(f: { authority: PublicKey; mother: PublicKey; config: PublicKey; assetEntry: PublicKey; reserveState: PublicKey; epoch: PublicKey; total: bigint; proof: GpruTcapEpochProofV1; }): TransactionInstruction
@@ -49,7 +48,7 @@ new Error("INVALID_CREDIT_EPOCH_TOTAL_OR_PROOF")
 
 Builds only the sender-signed reserve deposit. TIP settlement is Node-owned.
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 105](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L105).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 106](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L106).
 
 ```ts
 buildTcapGpruWalletDepositTransaction(fields: { accounts: TcapGpruDepositAccounts; amountBaseUnits: bigint; fundingNoteCommitment: string; }): Transaction
@@ -66,7 +65,7 @@ new Error("TCAP_FUNDING_ROOT_NOT_CANONICAL")
 
 Mother-authorized memo credit, fenced by TCAP's shared settlement root.
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 184](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L184).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 169](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L169).
 
 ```ts
 buildTsnTinCreditV1Instruction(fields: { authority: PublicKey; motherEscrow: PublicKey; tcapProgramId?: PublicKey; commitmentRoot: PublicKey; assetEntry: PublicKey; reserveState: PublicKey; config: PublicKey; tipRouteRoot: PublicKey; fundingRootAccount: PublicKey; accountingEpoch: PublicKey; gpruVerifier: PublicKey; instructions?: PublicKey; gpruProgramId?: PublicKey; authorizationDigest: string; validAfterSlot: string | bigint; expiresAtSlot: string | bigint; previousTcapRoot: string; tcapRootSequence: string | bigint; tokenId: number; amountCommitment: string; nullifier: string; proof: GpruHiddenHeadProofV2; }): TransactionInstruction
@@ -82,7 +81,7 @@ new Error("TCAP_CONFIG_NOT_CANONICAL")
 
 ## GPRU_PROGRAM_ID
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 12](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L12).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 13](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L13).
 
 ```ts
 PublicKey
@@ -90,7 +89,7 @@ PublicKey
 
 ## GPRU_TCAP_PROGRAM_ID
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 9](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L9).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 10](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L10).
 
 ```ts
 PublicKey
@@ -98,7 +97,7 @@ PublicKey
 
 ## GpruHiddenHeadProofV2
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 22](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L22).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 23](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L23).
 
 ```ts
 export type GpruHiddenHeadProofV2 = {
@@ -115,7 +114,7 @@ export type GpruHiddenHeadProofV2 = {
 
 ## GpruTcapEpochProofV1
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 230](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L230).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 215](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L215).
 
 ```ts
 export type GpruTcapEpochProofV1={publicInputs:readonly string[];proofA:string;proofB:string;proofC:string};
@@ -126,7 +125,7 @@ export type GpruTcapEpochProofV1={publicInputs:readonly string[];proofA:string;p
 Reads the canonical reserve and vault from TCAP's on-chain asset entry.
 The reserve is never derived from an assetState PDA.
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 58](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L58).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 59](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L59).
 
 ```ts
 resolveTcapGpruDepositAccounts(connection: Connection, fields: { depositor: PublicKey; mint: PublicKey; tokenProgram: PublicKey; tcapProgramId: PublicKey; }): Promise<{ depositor: PublicKey; tcapProgramId: PublicKey; config: PublicKey; registry: PublicKey; assetEntry: PublicKey; assetEntryAccount: AccountInfo<Buffer<ArrayBufferLike>>; reserveState: PublicKey; reserveAuthority: PublicKey; source: PublicKey; vault: PublicKey; mint: PublicKey; tokenProgram: PublicKey; fundingRootAccount: PublicKey; tokenId: number; decimals: number; }>
@@ -147,7 +146,7 @@ new Error("TCAP_ASSET_ENTRY_RESERVE_NOT_CONFIGURED")
 
 Address projection used for one sender-approved reserve deposit.
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 101](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L101).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 102](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts#L102).
 
 ```ts
 export type TcapGpruDepositAccounts = Pick<Awaited<ReturnType<typeof resolveTcapGpruDepositAccounts>>,

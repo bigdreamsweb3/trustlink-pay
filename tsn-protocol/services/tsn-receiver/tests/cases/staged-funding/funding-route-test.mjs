@@ -1,33 +1,20 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { createAuthorization } from "./create-authorization.mjs";
 import { createCaseDependencies } from "./create-case-dependencies.mjs";
-import { createReadyWork } from "./create-ready-work.mjs";
-import { attachmentParams } from "./attachment-params.mjs";
-import { readWork } from "./read-work.mjs";
 import { responseJson } from "./response-json.mjs";
-import { requestJson } from "./request-json.mjs";
-import { requireNodeService } from "./require-node-service.mjs";
+import { readWork } from "./read-work.mjs";
 
-/** The guarded HTTP attachment requires Node authentication and returns the same durable work. */
+/** The retired attachment route is absent, and public status includes no private permit. */
 export async function fundingRouteTest(fixture) {
+  const payload = createAuthorization("route-privacy");
+  assert.equal(typeof payload.senderFundingDepositPermit.ownerSignatureB64, "string");
   const context = createCaseDependencies(fixture);
-  const { work } = await createReadyWork(context);
-  const params = attachmentParams(work), calls = [];
-  const routeDependencies = { NextResponse: { json: responseJson }, requireService: requireNodeService.bind(null, calls),
-    attachSignedFunding: context.attach };
-  const before = await readWork(context, work.id);
-  const denied = await context.postSignedFunding(routeDependencies, { credential: "wrong", json: requestJson.bind(null, params) });
-  assert.equal(denied.status, 401);
-  assert.deepEqual(await readWork(context, work.id), before);
-  const invalid = await context.postSignedFunding(routeDependencies, { credential: "synthetic-node-credential",
-    json: requestJson.bind(null, { ...params, expectedVersion: "3" }) });
-  assert.equal(invalid.status, 409);
-  assert.deepEqual(await readWork(context, work.id), before);
-  const accepted = await context.postSignedFunding(routeDependencies, { credential: "synthetic-node-credential", json: requestJson.bind(null, params) });
-  assert.equal(accepted.status, 200);
-  assert.equal(accepted.data.work.id, work.id);
-  assert.equal(accepted.data.work.fundingPhase, "SIGNED_DEPOSIT");
-  const conflict = await context.postSignedFunding(routeDependencies, { credential: "synthetic-node-credential",
-    json: requestJson.bind(null, { ...params, senderSignedFundingTransaction: "changed-wire" }) });
-  assert.equal(conflict.status, 409);
-  assert.deepEqual(calls, ["node", "node", "node", "node"]);
+  const work = await context.receive({ id: payload.paymentId, kind: "AUTHORIZED_FUNDING", payload });
+  const response = await context.getPublicStatus({ NextResponse: { json: responseJson }, createHash,
+    getWork: readWork.bind(null, context) }, {}, { params: Promise.resolve({ id: work.id }) });
+  assert.equal(response.status, 200);
+  assert.equal(response.data.status, "pending");
+  assert.equal(response.data.kind, "AUTHORIZED_FUNDING");
+  assert.doesNotMatch(JSON.stringify(response.data), /senderFundingDepositPermit|ownerSignatureB64|senderWallet|fundingNote/);
 }

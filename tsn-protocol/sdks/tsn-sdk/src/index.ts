@@ -34,6 +34,8 @@ export * from "./gpru/chain-history.js";
 export * from "./gpru/funding-note.js";
 export * from "./tcap-one-time-credit.js";
 export * from "./tcap-gpru-credit.js";
+export * from "./private-channel-context.js";
+export * from "./tcap-deposit-permit.js";
 export * from "./tin-envelopes.js";
 export * from "./tin-device-access.js";
 export * from "./tin-device-key-envelope.js";

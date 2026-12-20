@@ -17,9 +17,9 @@ Your application submits wallet-approved payments through the Receiver and check
 | TCAP | Enforces accepted asset and reserve rules, records funding, and applies the authorized balance transition. |
 | GPRU | Verifies the private-state transition proof and its binding to the encrypted Memo. |
 
-On Solana, `tcap_fund_v1` records the deposit and `tin_credit_v1` applies the credit. For a TIN-to-TIN transfer, look for `tin_debit_v1`. The staged exit payout uses `tcap_exit_v1`. Explorers can decode these names with the matching program IDL. [Read payment results](/developers/payment-intent-lifecycle)
+On Solana, `tcap_fund_with_permit_v1` redeems the wallet's one-time deposit permit and `tin_credit_v1` applies the linked credit. A TIN-to-TIN transfer uses `tin_debit_v1`. The staged exit payout uses `tcap_exit_v1`. Explorers can decode these names with the matching program IDL. [Read payment results](/developers/payment-intent-lifecycle)
 
-TCAP applies aggregate accounting after GPRU verifies the proof for a complete credit epoch. A wallet-to-TIN payment can settle from a single confirmed deposit. [Credit-epoch accounting](/layers/tcap#native-credit-epoch-lifecycle)
+TCAP applies aggregate accounting after GPRU verifies the proof for a complete credit epoch. A wallet-to-TIN payment can settle from a single finalized deposit. [Credit-epoch accounting](/layers/tcap#native-credit-epoch-lifecycle)
 
 ## Privacy boundary
 

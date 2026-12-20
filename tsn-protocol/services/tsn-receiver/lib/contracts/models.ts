@@ -1,10 +1,9 @@
-/** Sender-signed, Node-verified reserve funding and separate settlement work. */
+/** Sender-authorized funding and native work. */
 export type WorkKind = "AUTHORIZED_FUNDING" | "SETTLEMENT" | "TIN_DEBIT" | "TIN_OPERATION" | "TCAP_EPOCH_ACCOUNTING";
 
 export type WorkStatus =
   | "RECEIVED"
   | "NODE_VERIFYING"
-  | "FUNDING_READY"
   | "VERIFIED"
   | "REJECTED"
   | "CRANKER_LEASED"
@@ -26,13 +25,9 @@ export type ReceiverWork = {
   verification?: Record<string, unknown> | null;
   result?: Record<string, unknown> | null;
   authorization?: Record<string, unknown> | null;
-  fundingPhase?: "AUTHORIZATION" | "SIGNED_DEPOSIT";
-  authorizationPayloadCommitment?: string;
-  fundingReadiness?: { expiresAt: string; authorizationPayloadCommitment: string; nodeEncryptedPreflight: Record<string, unknown> };
-  fundingReadinessAttestation?: Record<string, unknown>;
-  fundingReadinessReceiverLease?: Record<string, unknown>;
-  authorizationPreflight?: Record<string, unknown>;
-  fundingAttachmentCommitment?: string;
+  fundingPhase?: "SIGNED_PERMIT";
+  fundingPermit?: { digest: string; commitment: string };
+  fundingSubmissionLease?: { owner: string; version: number };
   deferredUntil?: string;
   retryHistory?: Record<string, unknown>[];
   nonExecutionResolution?: Record<string, unknown>;
@@ -50,14 +45,6 @@ export type SenderFundingBlockhashContext = {
   blockhash: string;
   lastValidBlockHeight: number;
   contextSlot: number;
-};
-
-export type SignedFundingAttachment = {
-  id: string;
-  expectedVersion: number;
-  authorizationPayloadCommitment: string;
-  senderSignedFundingTransaction: string;
-  senderFundingBlockhashContext: SenderFundingBlockhashContext;
 };
 
 /** Native clock and entropy port used by work creation; defaults preserve the public facade. */

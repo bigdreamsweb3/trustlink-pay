@@ -11,6 +11,6 @@ export async function retryLeasedSettlementFundingRoot(dependencies: Pick<WorkDe
 }) {
     const ref = dependencies.workCollection.doc(params.id);
     const result = await dependencies.db.runTransaction(retryLeasedFundingRootTransaction.bind(null, dependencies, ref, params));
-    await dependencies.wakeTsnNode("SETTLEMENT_FUNDED_ROOT_RETRY");
+    await dependencies.wakeTsnNode("PRIVATE_CREDIT_RETRY");
     return result;
 }

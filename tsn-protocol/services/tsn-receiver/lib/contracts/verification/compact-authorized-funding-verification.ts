@@ -16,7 +16,7 @@ export function compactAuthorizedFundingVerification(
   const verified = evidence.verifiedPayload;
   const verifiedPayload = verified && typeof verified === "object" && !Array.isArray(verified)
     ? Object.fromEntries(
-        ["paymentId", "recipientHash", "tokenMintAddress", "amount", "senderSignedFundingTransaction", "senderFundingMode", "senderFundingBlockhashContext"]
+        ["paymentId", "recipientHash", "tokenMintAddress", "amount", "senderFundingDepositPermit", "senderFundingMode", "tcapCreditTransition"]
           .filter(hasDefinedVerifiedField.bind(null, verified as Record<string, unknown>))
           .map(verifiedFieldEntry.bind(null, verified as Record<string, unknown>)),
       )

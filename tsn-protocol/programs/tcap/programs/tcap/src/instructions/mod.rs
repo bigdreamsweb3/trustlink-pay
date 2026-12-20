@@ -13,10 +13,38 @@ pub mod initialize_tcap_tip_liability_v2;
 pub mod migrate_asset_entry_custody_graph_v2;
 pub mod debit_tcap_balance_v1;
 pub mod deposit_asset_v2;
+pub mod deposit_permit;
 pub mod deposit_private_funding_v1;
+pub mod private_channel_checkpoint;
+pub mod private_channel_funding;
 pub mod initialize_private_funding_root_v1;
 pub mod migrate_private_funding_root_v2;
+pub use deposit_permit::{FundPrivateChannelWithPermitV1, TcapFundWithPermitV1};
+pub(crate) use deposit_permit::{
+    __client_accounts_fund_private_channel_with_permit_v1, __client_accounts_tcap_fund_with_permit_v1,
+};
+#[cfg(feature = "cpi")]
+pub(crate) use deposit_permit::{
+    __cpi_client_accounts_fund_private_channel_with_permit_v1, __cpi_client_accounts_tcap_fund_with_permit_v1,
+};
 pub use deposit_private_funding_v1::*;
+pub use private_channel_checkpoint::{
+    ApplyPrivateChannelCheckpointArgsV1, ApplyPrivateChannelCheckpointV1, ClosePrivateChannelMemosV1,
+    PublishPrivateChannelMemosArgsV1, PublishPrivateChannelMemosV1,
+};
+pub(crate) use private_channel_checkpoint::{
+    __client_accounts_apply_private_channel_checkpoint_v1, __client_accounts_close_private_channel_memos_v1,
+    __client_accounts_publish_private_channel_memos_v1,
+};
+#[cfg(feature = "cpi")]
+pub(crate) use private_channel_checkpoint::{
+    __cpi_client_accounts_apply_private_channel_checkpoint_v1, __cpi_client_accounts_close_private_channel_memos_v1,
+    __cpi_client_accounts_publish_private_channel_memos_v1,
+};
+pub use private_channel_funding::{FundPrivateChannelV1, InitializePrivateChannelArgsV1, InitializePrivateChannelV1};
+pub(crate) use private_channel_funding::{__client_accounts_fund_private_channel_v1, __client_accounts_initialize_private_channel_v1};
+#[cfg(feature = "cpi")]
+pub(crate) use private_channel_funding::{__cpi_client_accounts_fund_private_channel_v1, __cpi_client_accounts_initialize_private_channel_v1};
 pub use initialize_private_funding_root_v1::*;
 pub use migrate_private_funding_root_v2::*;
 pub mod deposit_with_funding_commitment_v2;

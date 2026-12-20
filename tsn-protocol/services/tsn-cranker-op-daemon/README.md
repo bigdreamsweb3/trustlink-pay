@@ -6,23 +6,21 @@ authorized on-chain transaction.
 
 ## Independent funding submission
 
-The daemon runs one `AUTHORIZED_FUNDING` loop independently from its serialized settlement, TIN, debit and accounting loop. Each loop completes one work item before its next claim. Slow native authorization or confirmation therefore does not hold the funding loop. Both loops share the existing thirty-per-minute operator lease admission budget; they use distinct Receiver sessions so one loop cannot overtake the other's authenticated request counter. Claim duration and age of the Node decision are logged alongside the existing work identity. The exact owner wire, twenty-block guard, Node attestation, confirmation and failed-attempt reconciliation remain required.
+The daemon runs one `AUTHORIZED_FUNDING` loop independently from its serialized settlement, TIN, debit and accounting loop. Each loop completes one work item before its next claim. Both share a thirty-per-minute operator lease budget and use distinct Receiver sessions to preserve authentication counters. The daemon logs claim duration and the age of the Node decision.
 
-While idle, the loops share read-only `GET /api/cranker/wake` polling for an opaque cursor. A changed cursor triggers authenticated claims, and a successful claim keeps its lane draining until an empty result. The idle funding lane makes an authenticated recovery claim every ten seconds to limit delay against the owner-signed blockhash lifetime. The idle native lane checks every sixty seconds. These checks cover missed notifications and expired leases, and claim failures keep the existing retry cadence. This reduces idle replay-counter and rate-limit writes while keeping the normal signed admission and lease checks on every actual claim.
+While idle, the loops share read-only `GET /api/cranker/wake` polling for an opaque cursor. A changed cursor triggers authenticated claims, and a successful claim keeps the lane draining until an empty result. Recovery claims are due every ten seconds for funding and every sixty seconds for the native lane. An already-due claim proceeds directly to lease admission. [Wake handling](src/receiver/wake-gate.ts)
 
-Load matching Receiver, Node and Cranker source through their existing commands. No program, dependency, environment or storage migration change is required. RPC/storage delay, wallet review and CPU saturation can still cause expiry. The [November 25 validation](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/references/FUNDING-ISOLATION-20261125.md) distinguishes offline scheduling/authorization checks from live payment evidence.
+Activate the permit by upgrading TCAP and loading matching Receiver, Node, Cranker and SDK builds. Each new redemption creates its own receipt from the sponsor's SOL. [Native transaction contract](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/credit-abi.md)
 
 ## Funding and settlement
 
-Native wallet-to-TIN credit separates the sender-approved TCAP reserve deposit from the proof-authorized confidential-state transition. Cranker broadcasts the deposit without changing its signed bytes or payer; the SDK sets the depositor as its fee payer. Cranker pays the later native settlement transaction fee and obtains the exact Mother-authority co-signature through Receiver.
+Native wallet-to-TIN credit separates the wallet-approved TCAP reserve deposit from the proof-authorized confidential-state transition. The owner supplies a note-specific SPL allowance and detached approval. Cranker selects the deposit transaction's blockhash, signs as payer, and covers its fee and receipt rent. Cranker also pays for the later settlement and obtains the Mother-authority co-signature through Receiver.
 
 ## Responsibilities
 
 - Lease Node-verified `AUTHORIZED_FUNDING` work and internally-created
   `SETTLEMENT` work from the TSN Receiver.
-- For `AUTHORIZED_FUNDING`, submit only the sender-signed, Node-verified
-  `tcap_fund_v1` transaction in `tcap_funded_note_v1` mode. The
-  deposit transfers exact reserve assets and appends a funded leaf to TCAP's global tree.
+- For `AUTHORIZED_FUNDING`, validate the Node-attested permit and prepare `tcap_fund_with_permit_v1` in `tcap_funded_note_v1` mode. TCAP transfers the exact assets and appends the funded leaf atomically with a permanent permit receipt.
 - For native `SETTLEMENT`, verify the Node receipt, current Receiver lease, Mother authority,
   public transition, current roots, proof-bound Memo and expiry, then submit the co-signed TSNP credit.
   Cranker receives no private note opening or funding membership path and holds no Mother key.
@@ -35,11 +33,11 @@ Native wallet-to-TIN credit separates the sender-approved TCAP reserve deposit f
 User device signs the canonical intent approval
     -> Receiver stores AUTHORIZATION work; Node checks authorization, recipient, asset and advisory funds
     -> Node returns FUNDING_READY; application shows Ready to approve funding
-    -> User approves a deposit with a fresh blockhash in the wallet
-    -> Receiver attaches that exact signed deposit to the same intent and creates its internal settlement reference
-    -> Node performs final signed-deposit verification and returns VERIFIED
-    -> Cranker leases funding, checks the 20-block margin and submits the exact sender-signed TCAP deposit
-    -> Funding confirms; Node verifies the linked settlement and proves funded membership
+    -> User approves the SPL allowance if needed and signs the deposit permit
+    -> Receiver attaches the exact permit to the original intent and creates its settlement reference
+    -> Node verifies the permit and attests execution
+    -> Cranker leases funding, fetches a fresh blockhash, signs, and checkpoints the wire identity before submission
+    -> The deposit finalizes; Node checks the exact receipt and proves funded membership
     -> Receiver exposes Node-verified settlement authorization to the leased Cranker
     -> Cranker builds the exact settlement message and requests the Mother Node signature through Receiver
     -> Mother validates lease/message, selects the final blockhash and signs that message
@@ -58,16 +56,16 @@ the signed commitment against the exact execution payload returned by the
 Receiver. Configure this public key from the Node verification keypair; the
 Cranker does not need the private signing key. Mother co-signing is separate from that decision receipt; TCAP and GPRU enforce the funded membership, asset/amount binding, secret-derived nullifier and confidential-state proof on chain.
 
-A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared head/nullifier state remains mandatory for one-time spending. Before signing, Cranker checks canonical global funding-account ownership/PDA, exact version-2 layout and selected-root retention. Retired-root/shared-root/epoch/route/authorization conflicts require authenticated fresh verification; a saved signature requires reconciliation. Receiver independently checks lease and confirmed funding lineage.
+A single genuine confirmed deposit supports credit without creating a pool account or waiting for another depositor. The canonical global funding account authenticates current and up to 128 retained root/count/leaf records. New deposits within that window preserve funded membership; a retired root requires fresh unsigned verification. The latest shared head/nullifier state remains mandatory for one-time spending. Before signing, Cranker checks canonical global funding-account ownership/PDA, the exact 10,306-byte version-3 layout and selected-root retention. Existing version-1 and version-2 roots require the explicit same-PDA governance migration after compatible TCAP deployment. Retired-root/shared-root/epoch/route/authorization conflicts require authenticated fresh verification; a saved signature requires reconciliation. Receiver independently checks lease and confirmed funding lineage.
 
 Before leasing work, startup checks the single configured TSN RPC gateway with
 `getVersion` and validates Mother Escrow through that same gateway. If either
 check fails, the Cranker stops before claiming Receiver work; it does not switch
 to another endpoint during startup. If an `AUTHORIZED_FUNDING` submission gets
-`BlockhashNotFound`, the Cranker retries the exact same sender-signed bytes
+`BlockhashNotFound`, the Cranker retries the exact same payer-signed bytes
 through `TSN_RPC_FALLBACK_URL` (default
-`https://api.devnet.solana.com`). It does not refresh the blockhash or modify
-the transaction, and this retry does not apply to other work kinds. Before each
+`https://api.devnet.solana.com`). This retry preserves the signed transaction
+and applies to funding work. Before each
 endpoint sends, a confirmed `getBlockHeight` request uses the original
 `minContextSlot`; fewer than 20 blocks before the reported deadline or an invalid
 or unavailable height prevents that send. The gateway
@@ -114,9 +112,9 @@ initialization, environment configuration, and troubleshooting, see
 - [Native transaction contract](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/credit-abi.md)
 - [TSN operations and verification](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/operations-and-verification.md)
 
-Funding execution requires the Node-signed `senderFundingBlockhashContext` tuple alongside its wire and mode. Cranker validates the exact keys, canonical nonzero hash and integer lifetime/slot, verifies all wallet signatures and checks that serialization preserves the wire. Confirmed height checks and preflight use the tuple's `contextSlot` as `minContextSlot` for both the selected endpoint and the existing funding fallback. Gateway bank failover preserves the exact request; it cannot extend the owner-signed deposit's blockhash lifetime. This tuple is a client-reported hint rather than independent expiry/nonexecution evidence; inspect original signatures and confirmed funding before replacement.
+Funding execution requires Node's signed projection of `senderFundingDepositPermit` and `senderFundingMode`. Cranker verifies the detached approval, checks whether TCAP already redeemed it, and signs a new transaction only when no finalized receipt exists. Its blockhash context supplies `minContextSlot` for the confirmed height check and preflight. The saved checkpoint contains the payer signature, blockhash, lifetime, wire hash and permit digest.
 
-The single FAILED report retains the original owner signature and `fundingSubmission` evidence: short hash fingerprint, context slot, reported last valid height, 20-block minimum and each endpoint's observed height, remaining blocks, phase and whether the send method was invoked. Numeric RPC/instruction/custom codes are retained when available; provider messages, transaction wires and logs are excluded. `sendInvoked=false` describes only that recorded attempt, and neither a margin rejection nor a failed send proves nonexecution. Confirmation failure retains the same identity; a chain-confirmed transaction with a pending Receiver receipt remains a pending confirmation report. Offline funding tests cover the margin boundary, malformed heights, same-wire fallback and ambiguous submission evidence; live submission remains unverified.
+An uncertain submission keeps its checkpoint. Cranker reports the matching finalized transaction, or discovers the actual redemption through the receipt address if another sponsor submitted it first. Receiver preserves the earlier attempt when reconciling a different signature. The receipt and credited funding lineage are verified independently before settlement. Keep the original work when confirmation is pending.
 
 ## Experimental private-credit and aggregate accounting
 
@@ -126,7 +124,7 @@ Individual credit keeps the actual amount in a fresh blinded commitment, updates
 
 Native hidden-head credit and epoch accounting receive a bounded 180-second Cranker lease covering Node authorization, Mother co-signing and submission. Node claims and funding/TIN/other-settlement Cranker claims remain 60 seconds. Signing requires the current active lease; expired unsigned work requires fresh verification, while a saved signature retains its reconciliation boundary.
 
-For native credit and epoch accounting, Node validates the exact unsigned V1 message, verified transition and current lease before selecting the final confirmed blockhash. It changes only message bytes [8:40], revalidates the full message/hash in a positive nondecreasing bank context and synchronously rechecks lease limits before Mother signs. No awaited RPC follows the final validity check. Cranker verifies the Mother signature, authority, exact non-hash bytes and canonical positive lifetime/context metadata before payer signing. The final issuing context becomes `minContextSlot` for the 20-block margin check, preflight and height polling; Receiver durably checkpoints that final identity before broadcast. No recorded attempt or owner-signed deposit can be refreshed through this path.
+For native credit and epoch accounting, Node validates the exact unsigned V1 message, verified transition and current lease before selecting the final confirmed blockhash. It changes only message bytes [8:40], revalidates the full message/hash in a positive nondecreasing bank context and synchronously rechecks lease limits before Mother signs. No awaited RPC follows the final validity check. Cranker verifies the Mother signature, authority, exact remaining bytes and positive lifetime/context metadata before payer signing. The final issuing context becomes `minContextSlot` for the 20-block margin check, preflight and height polling. Receiver durably checkpoints that final identity before broadcast.
 
 Receiver preserves the exact domain 404 `Receiver work was not found`. Missing signing endpoints, transport/interrupted-body failure and HTTP 5xx can use configured fallback; exhaustion returns a sanitized signing-service 503. Exact signing/lifetime/height availability failures may requeue unsigned native work only under active owner/lease/version and no-checkpoint guards. Malformed metadata and signed attempts are excluded. Pool-specific recovery is retired.
 

@@ -302,37 +302,43 @@ mod verifier_setup_tests {
         assert!(validate_funding_root_bytes(&data,5,&selected).is_err());
     }
     fn funding_root_fixture() -> Vec<u8> {
-        let mut data=vec![0;6209];data[..8].copy_from_slice(&hashv(&[b"account:TcapFundingMerkleRootV1"]).to_bytes()[..8]);
-        data[8..10].copy_from_slice(&2u16.to_le_bytes());data[10..12].copy_from_slice(&1u16.to_le_bytes());data[12]=5;
+        let mut data=vec![0;10306];data[..8].copy_from_slice(&hashv(&[b"account:TcapFundingMerkleRootV1"]).to_bytes()[..8]);
+        data[8..10].copy_from_slice(&3u16.to_le_bytes());data[10..12].copy_from_slice(&1u16.to_le_bytes());data[12]=5;
         data[44]=1;data[45..53].copy_from_slice(&1u64.to_le_bytes());data[53..57].copy_from_slice(&32u32.to_le_bytes());
         data[1081..1085].copy_from_slice(&128u32.to_le_bytes());data[1116]=1;data[1117..1125].copy_from_slice(&1u64.to_le_bytes());
-        data[6205..6207].copy_from_slice(&1u16.to_le_bytes());data[6207..6209].copy_from_slice(&1u16.to_le_bytes());data
+        data[1128]=1;data[10301..10303].copy_from_slice(&1u16.to_le_bytes());data[10303..10305].copy_from_slice(&1u16.to_le_bytes());data
     }
     #[test]
     fn retained_roots_and_malformed_history_are_bound_to_authoritative_account() {
         let mut data=funding_root_fixture();let first:[u8;32]=data[13..45].try_into().unwrap();
         data[44]=2;data[45..53].copy_from_slice(&2u64.to_le_bytes());data[1156]=2;
-        data[1157..1165].copy_from_slice(&2u64.to_le_bytes());data[6205..6207].copy_from_slice(&2u16.to_le_bytes());data[6207..6209].copy_from_slice(&2u16.to_le_bytes());
+        data[1157..1189].fill(0);data[1188]=2;
+        data[1189..1197].copy_from_slice(&2u64.to_le_bytes());data[1228]=2;
+        data[10301..10303].copy_from_slice(&2u16.to_le_bytes());data[10303..10305].copy_from_slice(&2u16.to_le_bytes());
         validate_funding_root_bytes(&data,5,&first).unwrap();
         assert!(validate_funding_root_bytes(&data,5,&[3;32]).is_err());
-        for offset in [8,53,1081,1117,1165,6205,6207] {
+        for offset in [8,53,1081,1117,1189,1128,10301,10303] {
             let mut changed=data.clone();changed[offset]^=1;assert!(validate_funding_root_bytes(&changed,5,&first).is_err());
         }
-        let mut empty=funding_root_fixture();empty[45..53].fill(0);empty[1085..6209].fill(0);
+        let mut invalid_tail=data.clone();invalid_tail[10305]=2;
+        assert!(validate_funding_root_bytes(&invalid_tail,5,&first).is_err());
+        let mut migrated=funding_root_fixture();migrated[1125..1157].fill(0);migrated[10305]=1;
+        validate_funding_root_bytes(&migrated,5,&first).unwrap();
+        let mut empty=funding_root_fixture();empty[45..53].fill(0);empty[1085..10306].fill(0);
         assert!(validate_funding_root_bytes(&empty,5,&first).is_err());
     }
     #[test]
     fn full_funding_history_validates_wrap_order_and_rejects_evicted_root() {
         let mut data=funding_root_fixture();data[45..53].copy_from_slice(&129u64.to_le_bytes());
-        data[6205..6207].copy_from_slice(&1u16.to_le_bytes());data[6207..6209].copy_from_slice(&128u16.to_le_bytes());
+        data[10301..10303].copy_from_slice(&1u16.to_le_bytes());data[10303..10305].copy_from_slice(&128u16.to_le_bytes());
         for index in 0..128 {
-            let offset=1085+40*((index+1)%128);data[offset..offset+32].fill(0);data[offset+31]=(index+2) as u8;
+            let offset=1085+72*((index+1)%128);data[offset..offset+32].fill(0);data[40+offset..72+offset].fill(0);data[offset+31]=(index+2) as u8;data[offset+71]=1;
             data[offset+32..offset+40].copy_from_slice(&((index+2) as u64).to_le_bytes());
         }
         data[44]=129;let mut retained=[0;32];retained[31]=2;
         validate_funding_root_bytes(&data,5,&retained).unwrap();
         let mut evicted=[0;32];evicted[31]=1;assert!(validate_funding_root_bytes(&data,5,&evicted).is_err());
-        data[6205..6207].copy_from_slice(&2u16.to_le_bytes());assert!(validate_funding_root_bytes(&data,5,&retained).is_err());
+        data[10301..10303].copy_from_slice(&2u16.to_le_bytes());assert!(validate_funding_root_bytes(&data,5,&retained).is_err());
     }
 
     #[test]
@@ -479,26 +485,31 @@ fn validate_funding_root(account:&UncheckedAccount,selected:&[u8;32])->Result<[u
 }
 fn validate_funding_root_bytes(data:&[u8],bump:u8,selected:&[u8;32])->Result<[u8;32]> {
     let disc=hashv(&[b"account:TcapFundingMerkleRootV1"]).to_bytes();
-    require!(data.len()==6209 && data[..8]==disc[..8] && data[8..10]==2u16.to_le_bytes()
+    // Version 3 adds a 32-byte funded leaf to each retained history entry.
+    require!(data.len()==10306 && data[..8]==disc[..8] && data[8..10]==3u16.to_le_bytes()
         && data[10..12]==1u16.to_le_bytes() && data[12]==bump
         && data[53..57]==32u32.to_le_bytes() && data[1081..1085]==128u32.to_le_bytes(),HiddenHeadError::InvalidFundingRoot);
     let leaf_count=u64::from_le_bytes(data[45..53].try_into().unwrap());
     let root:[u8;32]=data[13..45].try_into().unwrap();
-    let count=usize::from(u16::from_le_bytes(data[6207..6209].try_into().unwrap()));
-    let next=usize::from(u16::from_le_bytes(data[6205..6207].try_into().unwrap()));
+    let next=usize::from(u16::from_le_bytes(data[10301..10303].try_into().unwrap()));
+    let count=usize::from(u16::from_le_bytes(data[10303..10305].try_into().unwrap()));
+    let legacy_tail=data[10305];
     require!(leaf_count>0 && leaf_count<=1u64<<32 && root!=[0;32] && is_canonical_bn254_scalar(&root)
         && count>0 && count<=128 && count as u64<=leaf_count && next<128 && (count==128 || next==count)
-        && *selected!=[0;32] && is_canonical_bn254_scalar(selected),HiddenHeadError::InvalidFundingRoot);
+        && legacy_tail<=1 && *selected!=[0;32] && is_canonical_bn254_scalar(selected),HiddenHeadError::InvalidFundingRoot);
     for node in data[57..1081].chunks_exact(32) {require!(is_canonical_bn254_scalar(node.try_into().unwrap()),HiddenHeadError::InvalidFundingRoot);}
     let start=if count==128 {next} else {0};let mut found=*selected==root;
+
     for index in 0..count {
-        let offset=1085+40*((start+index)%128);let entry:[u8;32]=data[offset..offset+32].try_into().unwrap();
+        let offset=1085+72*((start+index)%128);let entry:[u8;32]=data[offset..offset+32].try_into().unwrap();
         let entry_count=u64::from_le_bytes(data[offset+32..offset+40].try_into().unwrap());
-        require!(entry!=[0;32] && is_canonical_bn254_scalar(&entry) && entry_count==leaf_count-count as u64+index as u64+1,HiddenHeadError::InvalidFundingRoot);
+        let entry_leaf:[u8;32]=data[offset+40..offset+72].try_into().unwrap();
+        require!(entry!=[0;32] && is_canonical_bn254_scalar(&entry) && entry_count==leaf_count-count as u64+index as u64+1
+            && (entry_leaf!=[0;32] || legacy_tail==1) && is_canonical_bn254_scalar(&entry_leaf),HiddenHeadError::InvalidFundingRoot);
         if index==count-1 {require!(entry==root,HiddenHeadError::InvalidFundingRoot);}
         found|=entry==*selected;
     }
-    require!(data[1085+40*count..6205].iter().all(|byte|*byte==0) && found,HiddenHeadError::InvalidFundingRoot);
+    require!(data[1085+72*count..10301].iter().all(|byte|*byte==0) && found,HiddenHeadError::InvalidFundingRoot);
     Ok(*selected)
 }
 

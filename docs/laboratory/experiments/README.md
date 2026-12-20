@@ -1,5 +1,7 @@
 # Research and experiment register
 
+- [EXP-20261209: Private Channel balance validity batch](EXP-20261209-private-channel-validity-batch.md) tests signed private transfers, funded issuance and burn entitlement, and records the proposed TCAP checkpoint and payout boundary.
+
 - [EXP-20261124: TIN-Debit readiness](EXP-20261124-tin-debit-readiness.md) records current offline SDK/Receiver/Cranker checks, the corrected Memo-length decoder, and circuit/domain/service blockers to live execution.
 
 - [EXP-20261107: private credit and complete epoch accounting](EXP-20261107-private-credit-epoch.md) records current amount commitment/pool/epoch contracts, real local proofs/native verification, offline coordination/recovery and missing SBF/activation/privacy checks.

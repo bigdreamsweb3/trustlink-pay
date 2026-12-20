@@ -80,20 +80,31 @@ export function buildFundingRootMigration(authority) {
 
 const BN254 = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
 const canonicalField = bytes => BigInt("0x"+bytes.toString("hex")) < BN254;
+export const FUNDING_ROOT_V2_BYTES = 6209;
+export const FUNDING_ROOT_BYTES = 10306;
+const HISTORY_START = 1085;
+const HISTORY_ENTRY_BYTES = 72;
+const HISTORY_CURSOR = HISTORY_START + HISTORY_ENTRY_BYTES * 128;
+
 export function decodeFundingRoot(info) {
-  const data=decodeAccount(info,TCAP,"TcapFundingMerkleRootV1",6209);
-  const prefix=decodeFundingPrefix(data,2);
-  const count=data.readUInt16LE(6207),next=data.readUInt16LE(6205),leaves=BigInt(prefix.leafCount);
-  if(data.readUInt32LE(1081)!==128 || count>128 || next>=128 || (count<128 && next!==count)
+  const data=decodeAccount(info,TCAP,"TcapFundingMerkleRootV1",FUNDING_ROOT_BYTES);
+  const prefix=decodeFundingPrefix(data,3);
+  const cursor=data.readUInt16LE(HISTORY_CURSOR),count=data.readUInt16LE(HISTORY_CURSOR+2),leaves=BigInt(prefix.leafCount);
+  const legacyTail=data[HISTORY_CURSOR+4];
+  if(data.readUInt32LE(1081)!==128 || count>128 || cursor>=128 || (count<128 && cursor!==count)
     || (leaves===0n ? count!==0 : count===0 || BigInt(count)>leaves)) throw new Error("Invalid funding history layout");
-  const start=count===128 ? next : 0;
+  if(legacyTail>1)throw new Error("Invalid funding tail marker");
+  const start=count===128 ? cursor : 0;
   for(let index=0;index<count;index++) {
-    const offset=1085+40*((start+index)%128),root=data.subarray(offset,offset+32),entryCount=data.readBigUInt64LE(offset+32);
+    const offset=HISTORY_START+HISTORY_ENTRY_BYTES*((start+index)%128),root=data.subarray(offset,offset+32),entryCount=data.readBigUInt64LE(offset+32);
+    const leaf=data.subarray(offset+40,offset+72);
+    // A migrated entry has no historical leaf; a new entry may not be zero.
     if(root.every(byte=>byte===0) || !canonicalField(root) || entryCount!==leaves-BigInt(count)+BigInt(index)+1n
+      || (!legacyTail && leaf.every(byte=>byte===0)) || !canonicalField(leaf)
       || (index===count-1 && root.toString("hex")!==prefix.currentRoot)) throw new Error("Invalid funding history entry");
   }
-  if(data.subarray(1085+40*count,6205).some(byte=>byte!==0))throw new Error("Invalid inactive funding history entry");
-  return {...prefix,historyCount:count,nextHistoryIndex:next};
+  if(data.subarray(HISTORY_START+HISTORY_ENTRY_BYTES*count,HISTORY_CURSOR).some(byte=>byte!==0))throw new Error("Invalid inactive funding history entry");
+  return {...prefix,historyCount:count,nextHistoryIndex:cursor,legacyTail:legacyTail===1};
 }
 
 function decodeFundingPrefix(data,version) {
@@ -111,14 +122,33 @@ export function decodeLegacyFundingRootForMigration(info) {
   return decodeFundingPrefix(decodeAccount(info,TCAP,"TcapFundingMerkleRootV1",1081),1);
 }
 
+function decodeFundingRootV2ForMigration(info) {
+  const data=decodeAccount(info,TCAP,"TcapFundingMerkleRootV1",FUNDING_ROOT_V2_BYTES);
+  const prefix=decodeFundingPrefix(data,2);
+  const count=data.readUInt16LE(6207),next=data.readUInt16LE(6205),leaves=BigInt(prefix.leafCount);
+  if(data.readUInt32LE(1081)!==128 || count>128 || next>=128 || (count<128 && next!==count)
+    || (leaves===0n ? count!==0 : count===0 || BigInt(count)>leaves)) throw new Error("Invalid funding history layout");
+  const start=count===128 ? next : 0;
+  for(let index=0;index<count;index++) {
+    const offset=HISTORY_START+40*((start+index)%128),root=data.subarray(offset,offset+32),entryCount=data.readBigUInt64LE(32+offset);
+    if(root.every(byte=>byte===0) || !canonicalField(root) || entryCount!==leaves-BigInt(count)+BigInt(index)+1n
+      || (index===count-1 && root.toString("hex")!==prefix.currentRoot)) throw new Error("Invalid funding history entry");
+  }
+  if(data.subarray(HISTORY_START+40*count,6205).some(byte=>byte!==0))throw new Error("Invalid inactive funding history entry");
+  return {...prefix,historyCount:count,nextHistoryIndex:next};
+}
+
 export function planFundingRootMigration(info,minimumBalance) {
   if(!info)throw new Error("Cannot migrate a missing funding root; initialize it explicitly");
-  if(info.data.length===6209) {
-    return {required:false,...decodeFundingRoot(info),targetBytes:6209,reallocBytes:0,rentTopUp:"0"};
-  }
-  const old=decodeLegacyFundingRootForMigration(info);
   if(!Number.isSafeInteger(minimumBalance) || minimumBalance<0 || !Number.isSafeInteger(info.lamports) || info.lamports<0) throw new Error("Invalid migration rent metadata");
-  return {required:true,...old,targetBytes:6209,reallocBytes:5128,
+  const isV2=info.data?.length===FUNDING_ROOT_V2_BYTES;
+  const isV1=info.data?.length===1081;
+  if(!isV1 && !isV2) {
+    const current=decodeFundingRoot(info);
+    return {required:false,...current,rentTopUp:"0",reallocBytes:0};
+  }
+  const old=isV2 ? decodeFundingRootV2ForMigration(info) : decodeLegacyFundingRootForMigration(info);
+  return {required:true,...old,targetBytes:FUNDING_ROOT_BYTES,reallocBytes:FUNDING_ROOT_BYTES-info.data.length,
     rentTopUp:String(Math.max(0,minimumBalance-info.lamports)),seededHistoryCount:old.leafCount==="0" ? 0 : 1};
 }
 
@@ -179,8 +209,10 @@ export async function main(argv) {
     const root = decodeRoot(rootInfo);
     const verifierVersion=decodeVerifierVersion(verifierInfo);
     const migrationInspection=["status","migrate-funding-root"].includes(selected.command);
-    const fundingRoot=fundingInfo ? (migrationInspection && fundingInfo.data.length===1081
-      ? {...decodeLegacyFundingRootForMigration(fundingInfo),migrationRequired:true} : decodeFundingRoot(fundingInfo)) : null;
+    let fundingRoot=null;
+    if(fundingInfo && migrationInspection && [1081,FUNDING_ROOT_V2_BYTES].includes(fundingInfo.data.length)) {
+      fundingRoot={...decodeFundingPrefix(fundingInfo.data,fundingInfo.data.length===1081 ? 1 : 2),migrationRequired:true};
+    } else if(fundingInfo) fundingRoot=decodeFundingRoot(fundingInfo);
     const summary = { checkedAt: new Date().toISOString(), slot: read.context.slot, rpc: new URL(rpc).origin, motherAuthority: mother.toBase58(), governanceAuthority: governance.toBase58(), accounts: Object.fromEntries(Object.entries(ADDRESSES).map(([name, key]) => [name, key.toBase58()])), config: { version: config.readUInt16LE(8), paused: config[207] !== 0, proofVerifierProgram: new PublicKey(config.subarray(174, 206)).toBase58(), proofVerifierEnabled: config[206] !== 0 }, root, fundingRoot, verifier: { version:verifierVersion, exists: !!verifierInfo, bytes: verifierInfo?.data.length ?? 0, enabled: verifierInfo ? verifierInfo.data[106] === 1 : false } };
     console.log(JSON.stringify(summary, null, 2));
     if (selected.command === "status") return summary;
@@ -194,10 +226,10 @@ export async function main(argv) {
       requiredAuthority = governance;
       instructions = [buildRootActivation(governance)];
     } else if(selected.command === "migrate-funding-root") {
-      const minimumBalance=await connection.getMinimumBalanceForRentExemption(6209,"confirmed");
+      const minimumBalance=await connection.getMinimumBalanceForRentExemption(FUNDING_ROOT_BYTES,"confirmed");
       fundingMigration=planFundingRootMigration(fundingInfo,minimumBalance);
       console.log(JSON.stringify({fundingRootMigration:fundingMigration}));
-      if(!fundingMigration.required){console.log("Funding root already uses the validated V2 layout; no transaction needed.");return;}
+      if(!fundingMigration.required){console.log("Funding root already uses the validated history layout; no transaction needed.");return;}
       requiredAuthority=governance;
       instructions=[buildFundingRootMigration(governance)];
     } else if(selected.command === "init-funding-root") {

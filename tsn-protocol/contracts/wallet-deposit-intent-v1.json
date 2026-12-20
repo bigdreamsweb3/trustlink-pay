@@ -8,8 +8,8 @@
     "workKind": "AUTHORIZED_FUNDING",
     "fundingMode": "tcap_funded_note_v1",
     "destination": "Current native ingress requires recipientTin and recipientHash; Node resolves the authenticated TIN route for later TIN-Credit",
-    "authorization": "Sender signs the canonical payment message binding recipient TIN and displayed identity, asset, amount, fee, nonce, expiry and funding-note commitment before approving the exact deposit transaction; Node independently resolves the route",
-    "initialIngress": "Message authorization only; no signed deposit or blockhash context",
+    "authorization": "Sender signs the canonical payment message binding recipient TIN and displayed identity, asset, amount, fee, nonce, expiry and funding-note commitment before signing the one-time TCAP deposit permit. Node independently resolves the route.",
+    "initialIngress": "Canonical payment message and its approval only. Attach the deposit permit after readiness.",
     "readiness": "Node verification produces FUNDING_READY for the original work; this status supplies no Cranker execution or confirmed funding",
     "signedAttachment": {
       "request": "CompleteTsnFundingRequest",
@@ -19,14 +19,13 @@
         "authorizationSignature",
         "expectedStateVersion",
         "authorizationPayloadCommitment",
-        "senderFundingDepositTxB64",
-        "senderFundingBlockhashContext"
+        "senderFundingDepositPermit"
       ],
-      "effect": "Attach the exact wallet-approved deposit to the same versioned authorized work; no new intent or recipient substitution"
+      "effect": "Attach the exact signed permit as {terms, ownerSignatureB64} to the same versioned work. The payment intent and recipient binding remain immutable."
     },
-    "execution": "Node checks the signed instruction/accounts/amount/note and returns a verified execution projection; Cranker submits the owner-signed wire unchanged",
-    "completion": "Confirmed funding enables independent settlement verification; deposit confirmation alone does not establish recipient credit or wallet delivery",
-    "recovery": "Reconcile the original work and chain signatures before preparing another deposit; changing a signed blockhash invalidates its authorization"
+    "execution": "Node checks the wallet signature and exact permit terms. Cranker supplies the fee and receipt rent, gets a fresh blockhash, and checkpoints its own signed redemption before sending it.",
+    "completion": "Finalized redemption and an authenticated funded leaf enable independent verification of the recipient credit.",
+    "recovery": "Reconcile the original work, TCAP redemption marker and finalized transaction. For an absent marker, use the finalized TCAP clock to determine whether the permit is still redeemable."
   },
   "program": "TCAP",
   "encoding": "8-byte Anchor discriminator followed by Borsh fields",
@@ -315,7 +314,20 @@
       "fundingRootSeeds": [
         "tcap:funding-root:v1"
       ],
-      "scope": "Current native funded-note funding used by separately coordinated TIN-Credit"
+      "scope": "Retained direct wallet-funded instruction and historical receipt contract"
+    },
+    "nativeSponsoredFundedNote": {
+      "instruction": "tcap_fund_with_permit_v1",
+      "discriminatorHex": "68f0e15453108f6c",
+      "instructionBytes": 56,
+      "arguments": ["amount: u64 LE", "note_commitment: canonical nonzero BN254 BE32", "expires_at: Unix seconds as u64 LE"],
+      "accounts": ["payer (signer, writable)", "config", "assetEntry", "reserveState (writable)", "source (writable)", "vault (writable)", "mint", "tokenProgram", "fundingRoot (writable)", "delegate", "permitReceipt (writable)", "instructions sysvar", "System program"],
+      "authorization": "Verify the immediately preceding canonical Ed25519 instruction for the SPL source owner. Check that the owner granted the note-specific delegate at least the signed amount and that the Clock is before expiry.",
+      "delegateSeeds": ["tcap:deposit-delegate:v1", "owner", "source", "note_commitment"],
+      "receiptSeeds": ["tcap:deposit-permit:v1", "owner", "note_commitment"],
+      "receipt": "TcapDepositPermitReceiptV1 with the 8-byte discriminator, 32-byte digest and u64 LE redemption slot",
+      "stateEffect": "Atomically transfer the exact amount to the governed vault, update pending obligations, append the native funded leaf and create the permanent receipt.",
+      "scope": "Native TSN SDK, Receiver, Node, Cranker and XP source contract"
     },
     "reserveOnly": {
       "instruction": "deposit_reserve_asset_v1",
@@ -371,7 +383,7 @@
         }
       ],
       "stateEffect": "Actual token transfer to governed vault; add actual assets and pending obligations; no funded-note leaf append or recipient credit",
-      "boundary": "Distinct retained source capability; it is not accepted in place of tcap_fund_v1 by current native TIN-credit ingress"
+      "boundary": "Distinct retained source capability outside the current native TIN-credit ingress"
     }
   },
   "privacy": {
@@ -383,7 +395,7 @@
       "restrictedStorage": "Receiver encrypts full native ingress with AES-256-GCM and retains paymentId plus recipientHash outside the envelope; authenticated Node projection decrypts it",
       "publicFundingView": "For fundingPhase work, publicCoordinationPayload allowlists paymentId only; public status still exposes coordination metadata, commitments and transaction results",
       "otherPublicViews": "Work without fundingPhase may expose paymentId, intentId, recipientHash, source, tokenMintAddress and amount when present; complete lifecycle privacy requires further review",
-      "onchainDeposit": "tcap_fund_v1 carries amount and note commitment, with no plaintext destination or purpose field"
+      "onchainDeposit": "tcap_fund_with_permit_v1 carries the public amount, note commitment and permit deadline. The recipient and settlement authorization stay in restricted work."
     },
     "retainedIntentClaim": {
       "status": "Does not meet the required intent-hiding boundary",

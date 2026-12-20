@@ -71,32 +71,104 @@ test("funding initializer is governance-only and funding root decoder enforces s
   const ix=buildFundingRootInitialization(authority);assert.equal(ix.keys.length,4);assert.ok(ix.keys[0].isSigner);assert.ok(ix.keys[0].isWritable);assert.equal(ix.keys[2].pubkey.toBase58(),ADDRESSES.fundingRoot.toBase58());
   const data=fundingFixture();
   assert.equal(decodeFundingRoot({owner:TCAP,data}).leafCount,"0");
-  const wrongLength=Buffer.from(data);wrongLength.writeUInt32LE(31,53);assert.throws(()=>decodeFundingRoot({owner:TCAP,data:wrongLength}),/Invalid/);
-  const full=fundingFixture(2n**32n);assert.equal(decodeFundingRoot({owner:TCAP,data:full}).leafCount,"4294967296");full.writeBigUInt64LE(2n**32n+1n,45);assert.throws(()=>decodeFundingRoot({owner:TCAP,data:full}),/Invalid/);
+  const wrongLength=Buffer.from(fundingFixture());wrongLength.writeUInt32LE(31,53);assert.throws(()=>decodeFundingRoot({owner:TCAP,data:wrongLength}),/Invalid/);
+  assert.equal(decodeFundingRoot({owner:TCAP,data:fundingFixture(1n)}).leafCount,"1");
   assert.throws(()=>decodeFundingRoot({owner:GPRU,data}),/invalid/);
 });
 
-function fundingFixture(leaves=0n) {
-  const data=Buffer.alloc(6209);Buffer.from(digest(Buffer.from("account:TcapFundingMerkleRootV1"))).subarray(0,8).copy(data);
-  data.writeUInt16LE(2,8);data.writeUInt16LE(1,10);data[12]=PublicKey.findProgramAddressSync([Buffer.from("tcap:funding-root:v1")],TCAP)[1];
-  data[44]=1;data.writeBigUInt64LE(leaves,45);data.writeUInt32LE(32,53);data.writeUInt32LE(128,1081);
-  if(leaves>0n){data[1116]=1;data.writeBigUInt64LE(leaves,1117);data.writeUInt16LE(1,6205);data.writeUInt16LE(1,6207);}
-  return data;
+const fundingRootProgramId = TCAP.toBase58()
+const fundingRootBump = PublicKey.findProgramAddressSync([Buffer.from("tcap:funding-root:v1")],TCAP)[1]
+const fundingRootDigest = createHash("sha256").update("account:TcapFundingMerkleRootV1").digest().subarray(0, 8)
+
+function fundingFixture(leaves=0n,version=3,legacyTail=false) {
+  if(version===1){return legacyFundingFixture(leaves)}
+  const v2=version===2
+  const data=Buffer.alloc(v2 ? 6209 : 10306)
+  fundingRootDigest.copy(data)
+  data.writeUInt16LE(version,8)
+  data.writeUInt16LE(1,10)
+  data[12]=fundingRootBump
+  const total=Number(leaves)
+  const count=Math.min(total,128)
+  data[31]=1
+  if(total===0)data[13]=1
+  data.writeBigUInt64LE(leaves,45)
+  data.writeUInt32LE(32,53)
+  data.writeUInt32LE(128,1081)
+  const entrySize=v2 ? 40 : 72
+  const cursor=count===128 ? total%128 : count
+  const start=count===128 ? cursor : 0
+  for(let index=0;index<count;index++) {
+    const slot=(start+index)%128
+    const offset=1085+entrySize*slot
+    data[offset+31]=index+1
+    const entryCount=v2 ? BigInt(index+1) : BigInt(total-count+index+1)
+    data.writeBigUInt64LE(entryCount,offset+32)
+    if(!v2 && !legacyTail)data[offset+71]=index+2
+  }
+  if(count) {
+    const latestSlot=(start+count-1)%128
+    const latestOffset=1085+entrySize*latestSlot
+    data.subarray(13,45).set(data.subarray(latestOffset,latestOffset+32))
+  }
+  else if(v2)data[45]=0
+  if(v2) {
+    data.writeUInt16LE(count,6205) // next_history_index: the next free slot
+    data.writeUInt16LE(count,6207) // history_count
+  } else {
+    data.writeUInt16LE(cursor,10301) // a full ring starts at its oldest slot
+    data.writeUInt16LE(count,10303)
+    data[10305]=Number(legacyTail)
+  }
+  return data
 }
 
-test("funding V2 validates chronological wrapped history, inactive zeros and latest-root agreement",()=>{
-  const data=fundingFixture(129n);data.writeUInt16LE(128,6207);data.writeUInt16LE(1,6205);
-  for(let index=0;index<128;index++) {
-    const offset=1085+40*((index+1)%128);data.subarray(offset,offset+32).fill(0);data[offset+31]=index+1;
-    data.writeBigUInt64LE(BigInt(index+2),offset+32);
+function legacyFundingFixture(leaves) {
+  const data=Buffer.alloc(1081)
+  fundingRootDigest.copy(data)
+  data.writeUInt16LE(1,8)
+  data.writeUInt16LE(1,10)
+  data[12]=fundingRootBump
+  data[13]=1
+  data.writeBigUInt64LE(leaves,45)
+  data.writeUInt32LE(32,53)
+  return data
+}
+
+test("funding V3 validates wrapped history, inactive zeros and latest-root agreement",()=>{
+  const data=fundingFixture(129n)
+  assert.equal(data.length,10306)
+  assert.equal(data.readUInt16LE(10301),1)
+  assert.equal(data.readUInt16LE(10303),128)
+  assert.equal(data[10305],0)
+  assert.equal(decodeFundingRoot({owner:TCAP,data}).historyCount,128)
+  for(const offset of [10301,10303]) {
+    const changed=Buffer.from(data)
+    changed[offset]^=1
+    assert.throws(()=>decodeFundingRoot({owner:TCAP,data:changed}),/Invalid/)
   }
-  data[44]=128;assert.equal(decodeFundingRoot({owner:TCAP,data}).historyCount,128);
-  for(const offset of [8,12,53,1081,1117,6205,6207]) {
-    const changed=Buffer.from(data);changed[offset]^=1;assert.throws(()=>decodeFundingRoot({owner:TCAP,data:changed}),/Invalid/);
+  const invalidTail=Buffer.from(data)
+  invalidTail[10305]=2
+  assert.throws(()=>decodeFundingRoot({owner:TCAP,data:invalidTail}),/tail marker/)
+  for(const index of [0,2,16]) {
+    const changed=Buffer.from(data)
+    changed[1085+72*index+71]=0
+    assert.throws(()=>decodeFundingRoot({owner:TCAP,data:changed}),/Invalid/)
   }
-  const partial=fundingFixture(1n);partial[1125]=1;assert.throws(()=>decodeFundingRoot({owner:TCAP,data:partial}),/inactive/);
-  const empty=fundingFixture();empty.writeUInt16LE(1,6207);assert.throws(()=>decodeFundingRoot({owner:TCAP,data:empty}),/history/);
-});
+  for(const offset of [8,12,53,1081]) {
+    const changed=Buffer.from(data)
+    changed[offset]^=1
+    assert.throws(()=>decodeFundingRoot({owner:TCAP,data:changed}),/Invalid/)
+  }
+  const partial=fundingFixture(1n)
+  partial[1085+72+71]=1
+  assert.throws(()=>decodeFundingRoot({owner:TCAP,data:partial}),/Invalid/)
+  const noLeaves=fundingFixture()
+  noLeaves.writeUInt16LE(1,10303)
+  assert.throws(()=>decodeFundingRoot({owner:TCAP,data:noLeaves}),/Invalid/)
+  const migratedV2=fundingFixture(1n,3,true)
+  assert.equal(decodeFundingRoot({owner:TCAP,data:migratedV2}).legacyTail,true)
+})
 
 test("explicit funding migration plans one governance packet, rent topup and authoritative seed without runtime legacy fallback",()=>{
   const instruction=buildFundingRootMigration(authority);
@@ -107,15 +179,33 @@ test("explicit funding migration plans one governance packet, rent topup and aut
   assert.deepEqual(options(["migrate-funding-root","--wallet","/governance.json"]),{command:"migrate-funding-root",send:false,wallet:"/governance.json"});
   assert.equal(options(["migrate-funding-root","--send"]).send,true);
   for(const count of [0n,17n]) {
-    const data=fundingFixture(count).subarray(0,1081);data.writeUInt16LE(1,8);const info={owner:TCAP,data,lamports:1000};
+    const dataV2=fundingFixture(count,2);
+    assert.equal(dataV2.length,6209);
+    assert.equal(dataV2.readUInt16LE(8),2);
+    assert.equal(dataV2.readUInt16LE(6207),Number(count));
+    const v2={owner:TCAP,data:dataV2,lamports:1000};
+    const v2plan=planFundingRootMigration(v2,1500);
+    assert.equal(v2plan.required,true);
+    assert.equal(v2plan.version,2);
+    assert.equal(v2plan.leafCount,String(count));
+    assert.equal(v2plan.historyCount,Number(count));
+    assert.equal(v2plan.reallocBytes,4097);
+    assert.equal(v2plan.rentTopUp,"500");
+    assert.throws(()=>decodeFundingRoot(v2),/invalid/);
+    const info={owner:TCAP,data:fundingFixture(count,1),lamports:1000};
+    assert.equal(info.data.readUInt16LE(8),1);
+    assert.equal(info.data.length,1081);
     assert.equal(decodeLegacyFundingRootForMigration(info).leafCount,String(count));
     assert.throws(()=>decodeFundingRoot(info),/invalid/);
-    const plan=planFundingRootMigration(info,1500);assert.equal(plan.reallocBytes,5128);assert.equal(plan.rentTopUp,"500");assert.equal(plan.seededHistoryCount,count===0n ? 0 : 1);
-    assert.equal(planFundingRootMigration(info,500).rentTopUp,"0");
+    const plan=planFundingRootMigration(info,1500);
+    assert.equal(plan.reallocBytes,9225);
+    assert.equal(plan.rentTopUp,"500");
+    assert.equal(plan.seededHistoryCount,count===0n ? 0 : 1);
+    assert.equal(planFundingRootMigration({...info,lamports:1000},500).rentTopUp,"0");
     assert.throws(()=>planFundingRootMigration({...info,owner:GPRU},1500),/invalid/);
     assert.throws(()=>planFundingRootMigration({...info,lamports:-1},1500),/rent/);
   }
-  assert.equal(planFundingRootMigration({owner:TCAP,data:fundingFixture(17n)},1500).required,false);
+  assert.equal(planFundingRootMigration({owner:TCAP,data:fundingFixture(17n),lamports:1000},1500).required,false);
   assert.throws(()=>planFundingRootMigration(null,1500),/missing/);
-  const wrong=fundingFixture().subarray(0,1081);assert.throws(()=>decodeLegacyFundingRootForMigration({owner:TCAP,data:wrong}),/Invalid/);
+  assert.throws(()=>decodeLegacyFundingRootForMigration({owner:TCAP,data:fundingFixture(1n,2)}),/invalid/i);
 });

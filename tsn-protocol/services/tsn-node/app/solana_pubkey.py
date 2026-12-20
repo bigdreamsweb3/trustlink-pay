@@ -21,3 +21,5 @@ from app.security.solana_pubkey import (
 )
 
 __all__ = ['_decode_base58', '_encode_base58', '_as_program_id', '_is_ed25519_curve_point', 'Pubkey', 'BASE58_ALPHABET', 'MAX_SEEDS', 'MAX_SEED_LENGTH', 'PDA_MARKER', '_ED25519_D', '_ED25519_P', '_ED25519_SQRT_M1']
+
+Pubkey.__str__ = lambda self: _encode_base58(bytes(self))

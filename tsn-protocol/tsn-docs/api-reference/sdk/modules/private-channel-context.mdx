@@ -1,0 +1,82 @@
+---
+title: "private-channel-context API"
+description: "Source-derived exports, parameter and result types, public methods and source links."
+---
+
+This reference is generated from the checked-out TypeScript exports. Types and signatures describe the package contract; source presence does not establish deployment or service availability. Error expressions below are direct throws, not an exhaustive list of failures from dependencies.
+
+[Source module](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts). See the [reference index](/sdk/api-reference) for package import boundaries and verification scope.
+
+## ChannelContext
+
+Public route state at one finalized Solana slot.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 29](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts#L29).
+
+```ts
+export type ChannelContext = {
+  route: ChannelAddresses;
+  verifier: PublicKey;
+  slot: number;
+  asset: bigint;
+  decimals: number;
+  root: bigint;
+  nextSequence: bigint;
+  backing: bigint;
+  fundingRoot: bigint;
+  fundingCount: bigint;
+  depositsEnabled: boolean;
+  withdrawalsEnabled: boolean;
+};
+```
+
+## ChannelContextParams
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 21](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts#L21).
+
+```ts
+export type ChannelContextParams = {
+  mint: PublicKey;
+  channelId: Uint8Array;
+  circuitCommitment: Uint8Array;
+  keyCommitment: Uint8Array;
+};
+```
+
+## prepareChannelDeposit
+
+Build the unsigned wallet transaction for an already authorized pilot funding note.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 137](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts#L137).
+
+```ts
+prepareChannelDeposit(connection: ChannelDepositConnection, params: ChannelContextParams & { depositor: PublicKey; amount: string; fundingNoteCommitment: bigint; source?: PublicKey; }): Promise<{ transaction: Transaction; context: ChannelContext; amountBaseUnits: bigint; blockhashContextSlot: number; }>
+```
+
+Direct failure expressions:
+
+```text
+new Error("Deposits are unavailable for this channel")
+new Error("Channel deposit blockhash predates the finalized route snapshot")
+```
+
+## readChannelContext
+
+Read the canonical vault, funding tree and channel head with the caller's pinned verifier.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 69](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel-context.ts#L69).
+
+```ts
+readChannelContext(connection: ChannelReadConnection, params: ChannelContextParams): Promise<ChannelContext>
+```
+
+Direct failure expressions:
+
+```text
+new Error("Circuit commitment must be a nonzero 32-byte value")
+new Error("Channel account does not match the selected route")
+new Error("Channel verifier does not match the enabled pinned circuit and key")
+new Error("Invalid channel funding root layout")
+new Error("Channel asset is outside the registered classic SPL route")
+new Error("Invalid mint or reserve backing for the selected channel")
+```

@@ -61,68 +61,114 @@ pub struct DepositPrivateFundingV1<'info> {
 }
 
 pub fn handler(ctx: Context<DepositPrivateFundingV1>, amount: u64, note_commitment: [u8;32]) -> Result<()> {
+    let accounts = ctx.accounts;
+    fund_native(
+        NativeFundingAccounts {
+            token_id: accounts.asset_entry.token_id,
+            reserve_state: &mut accounts.reserve_state,
+            source: &accounts.source,
+            vault: &mut accounts.vault,
+            mint: &accounts.mint,
+            token_program: &accounts.token_program,
+            funding_root: &mut accounts.funding_root,
+        },
+        accounts.depositor.to_account_info(),
+        &[],
+        amount,
+        note_commitment,
+    )
+}
+
+pub(crate) struct NativeFundingAccounts<'a, 'info> {
+    pub token_id: u32,
+    pub reserve_state: &'a mut Account<'info, TcapReserveStateV1>,
+    pub source: &'a InterfaceAccount<'info, TokenAccount>,
+    pub vault: &'a mut InterfaceAccount<'info, TokenAccount>,
+    pub mint: &'a InterfaceAccount<'info, Mint>,
+    pub token_program: &'a Interface<'info, TokenInterface>,
+    pub funding_root: &'a mut Account<'info, TcapFundingMerkleRootV1>,
+}
+
+pub(crate) fn fund_native<'info>(
+    accounts: NativeFundingAccounts<'_, 'info>,
+    authority: AccountInfo<'info>,
+    signer_seeds: &[&[&[u8]]],
+    amount: u64,
+    note_commitment: [u8; 32],
+) -> Result<()> {
     require!(amount > 0, TcapError::InvalidDepositAmount);
-    ctx.accounts.funding_root.validate()?;
-    require!(ctx.accounts.funding_root.leaf_count < FUNDING_TREE_CAPACITY,TcapError::InvalidFundingRoot);
-    require!(note_commitment != [0;32] && note_commitment < BN254_MODULUS && ctx.accounts.asset_entry.token_id > 0,TcapError::FundingCommitmentMismatch);
-    require_keys_eq!(
-        *ctx.accounts.source.to_account_info().owner,
-        ctx.accounts.token_program.key(),
-        TcapError::InvalidTokenProgram
-    );
-    require_keys_eq!(
-        *ctx.accounts.vault.to_account_info().owner,
-        ctx.accounts.token_program.key(),
-        TcapError::InvalidTokenProgram
-    );
-    let vault_before = ctx.accounts.vault.amount;
+    accounts.funding_root.validate()?;
     require!(
-        ctx.accounts.reserve_state.actual_assets == vault_before,
+        accounts.funding_root.leaf_count < FUNDING_TREE_CAPACITY,
+        TcapError::InvalidFundingRoot
+    );
+    require!(
+        note_commitment != [0; 32] && note_commitment < BN254_MODULUS && accounts.token_id > 0,
+        TcapError::FundingCommitmentMismatch
+    );
+    require_keys_eq!(
+        *accounts.source.to_account_info().owner,
+        accounts.token_program.key(),
+        TcapError::InvalidTokenProgram
+    );
+    require_keys_eq!(
+        *accounts.vault.to_account_info().owner,
+        accounts.token_program.key(),
+        TcapError::InvalidTokenProgram
+    );
+    let vault_before = accounts.vault.amount;
+    require!(
+        accounts.reserve_state.actual_assets == vault_before,
         TcapError::InvalidReserve
     );
-    let next_backing = plan_native_funding(&ctx.accounts.reserve_state, amount)?;
+    let next_backing = plan_native_funding(accounts.reserve_state, amount)?;
 
     token_interface::transfer_checked(
-        CpiContext::new(
-            ctx.accounts.token_program.to_account_info(),
+        CpiContext::new_with_signer(
+            accounts.token_program.to_account_info(),
             token_interface::TransferChecked {
-                from: ctx.accounts.source.to_account_info(),
-                mint: ctx.accounts.mint.to_account_info(),
-                to: ctx.accounts.vault.to_account_info(),
-                authority: ctx.accounts.depositor.to_account_info(),
+                from: accounts.source.to_account_info(),
+                mint: accounts.mint.to_account_info(),
+                to: accounts.vault.to_account_info(),
+                authority,
             },
+            signer_seeds,
         ),
         amount,
-        ctx.accounts.mint.decimals,
+        accounts.mint.decimals,
     )?;
-    ctx.accounts.vault.reload()?;
+    accounts.vault.reload()?;
     let expected_vault_after = vault_before
         .checked_add(amount)
         .ok_or(TcapError::ArithmeticOverflow)?;
     require!(
-        ctx.accounts.vault.amount == expected_vault_after,
+        accounts.vault.amount == expected_vault_after,
         TcapError::UnexpectedTokenBalanceDelta
     );
-    ctx.accounts.reserve_state.actual_assets = ctx.accounts.vault.amount;
-    ctx.accounts.reserve_state.pending_liabilities = ctx
-        .accounts
+    accounts.reserve_state.actual_assets = accounts.vault.amount;
+    accounts.reserve_state.pending_liabilities = accounts
         .reserve_state
         .pending_liabilities
         .checked_add(amount)
         .ok_or(TcapError::ArithmeticOverflow)?;
     if let Some(backing) = next_backing {
-        write_tin_exit_backing(&ctx.accounts.reserve_state.to_account_info(), backing)?;
+        write_tin_exit_backing(&accounts.reserve_state.to_account_info(), backing)?;
     }
 
     // The leaf binds TCAP's registered token and the observed exact transfer delta.
-    let actual_amount=ctx.accounts.vault.amount.checked_sub(vault_before).ok_or(TcapError::UnexpectedTokenBalanceDelta)?;
-    require!(actual_amount == amount,TcapError::UnexpectedTokenBalanceDelta);
-    let leaf=funded_leaf(&note_commitment,ctx.accounts.asset_entry.token_id,actual_amount)?;
-    let index=append_funded_leaf(&mut ctx.accounts.funding_root,leaf)?;
+    let actual_amount = accounts.vault.amount.checked_sub(vault_before)
+        .ok_or(TcapError::UnexpectedTokenBalanceDelta)?;
+    require!(actual_amount == amount, TcapError::UnexpectedTokenBalanceDelta);
+    let leaf = funded_leaf(&note_commitment, accounts.token_id, actual_amount)?;
+    let index = append_funded_leaf(accounts.funding_root, leaf)?;
     emit!(PrivateFundingDepositedV1 {
-        funding_root:ctx.accounts.funding_root.key(),leaf_index:u64::from(index),note_commitment,
-        token_id:ctx.accounts.asset_entry.token_id,amount:actual_amount,funded_leaf:leaf,
-        root:ctx.accounts.funding_root.current_root,
+        funding_root: accounts.funding_root.key(),
+        leaf_index: u64::from(index),
+        note_commitment,
+        token_id: accounts.token_id,
+        amount: actual_amount,
+        funded_leaf: leaf,
+        root: accounts.funding_root.current_root,
     });
     Ok(())
 }

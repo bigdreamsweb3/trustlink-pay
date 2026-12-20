@@ -5,7 +5,10 @@ explicit structural ports; raised errors retain the original contract.
 """
 from __future__ import annotations
 from app.solana_pubkey import Pubkey
+from core.schemas.tcap_deposit_permit import TcapDepositPermit
 from fastapi import HTTPException
+from transactions.native.funding.native_permit_instructions import native_permit_instructions
+from transactions.native.funding.verify_native_deposit_permit import verify_native_deposit_permit
 from typing import Any
 import hashlib
 import hmac
@@ -29,6 +32,7 @@ def _verify_mother_signed_tcap_settlement_message(node: Dependencies,
     operator: str,
     authority: str,
     transition: dict[str, Any],
+    deposit_permit: dict[str, Any] | None = None,
 ) -> bytes:
     required_signatures, readonly_signed, readonly_unsigned, account_keys, recent_blockhash, instructions = node._parse_solana_v1_message(message)
     # V1 puts signatures after the message without a signature-count prefix.
@@ -123,10 +127,32 @@ def _verify_mother_signed_tcap_settlement_message(node: Dependencies,
     memo_program = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
     expected_instructions.append((memo_program, [operator], memo_payload.encode("ascii")))
     expected_keys.add(memo_program)
-    if instructions != expected_instructions or set(account_keys) != expected_keys:
-        raise HTTPException(403, "Settlement transaction does not exactly match the Node-verified TCAP transition")
-    writable_unsigned_count = len(account_keys) - required_signatures - readonly_unsigned
+    if transition.get("atomicDeposit") is not True or deposit_permit is None:
+        raise HTTPException(403, "A signed TCAP deposit permit and atomic credit are required")
     expected_writable_unsigned = {str(commitment_root), transition["accountingEpoch"]}
+    try:
+        permit = TcapDepositPermit(**deposit_permit)
+        terms = permit.terms
+        verified_permit = verify_native_deposit_permit(node.TCAP_PROGRAM_ID, permit)
+    except (TypeError, ValueError, KeyError) as exc:
+        raise HTTPException(403, "Atomic credit has no valid signed TCAP deposit permit") from exc
+    if (terms.route != "native" or terms.target != transition.get("reserveState")
+            or terms.config != transition.get("tcapConfig")
+            or terms.assetEntry != transition.get("assetEntry")
+            or terms.fundingRoot != transition.get("fundingRootAccount")):
+        raise HTTPException(403, "TCAP deposit permit does not match the Node-attested credit transition")
+    permit_instructions = native_permit_instructions(node.TCAP_PROGRAM_ID, terms, verified_permit, operator)
+    expected_instructions = [*permit_instructions, register_instruction,
+        (memo_program, [operator], memo_payload.encode("ascii"))]
+    expected_keys.update({program for program, _, _ in permit_instructions})
+    for _, keys, _ in permit_instructions:
+        expected_keys.update(keys)
+    expected_writable_unsigned.update({
+        terms.target, terms.source, terms.vault, terms.fundingRoot,
+    })
+    if instructions != expected_instructions or set(account_keys) != expected_keys:
+        raise HTTPException(403, "TCAP transaction does not exactly match the Node-verified atomic transition")
+    writable_unsigned_count = len(account_keys) - required_signatures - readonly_unsigned
     if writable_unsigned_count < 0 or set(account_keys[required_signatures:required_signatures + writable_unsigned_count]) != expected_writable_unsigned:
-        raise HTTPException(422, "Settlement transaction has unexpected writable accounts")
+        raise HTTPException(422, "TCAP transaction has unexpected writable accounts")
     return recent_blockhash

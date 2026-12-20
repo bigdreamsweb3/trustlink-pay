@@ -5,7 +5,7 @@ from server import runtime as server
 
 
 async def test_signed_deposit_reuse_requires_active_claim(self):
-    self.work.update(kind="AUTHORIZED_FUNDING", fundingPhase="SIGNED_DEPOSIT")
+    self.work.update(kind="AUTHORIZED_FUNDING", fundingPhase="SIGNED_PERMIT")
     self.work["nodeLease"]["leaseId"] = self.work["id"]
     soon = (datetime.now(timezone.utc) + timedelta(seconds=5)).isoformat()
     cases = [

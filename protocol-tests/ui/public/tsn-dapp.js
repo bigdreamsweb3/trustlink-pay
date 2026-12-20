@@ -626,130 +626,51 @@
     }
   }
 
-  function clearTinFundingReadinessTimer() {
-    if (tinFundingReadinessTimer !== undefined) clearTimeout(tinFundingReadinessTimer);
-    tinFundingReadinessTimer = undefined;
-  }
-
-  function hasCurrentTinFundingReadiness(pending) {
-    if (!pending?.readiness || pending.request?.senderWallet !== pending.senderWallet
-        || activeWallet?.publicKey?.toBase58() !== pending.senderWallet
-        || Date.parse(pending.readiness.expiresAt) <= Date.now()) return false;
-    try {
-      const sdk = window.TsnRecipientCreditSdk;
-      sdk.assertTsnFundingReadiness(pending.readiness, pending.request, pending.workId, new sdk.PublicKey(pending.prepared.tcapProgramId));
-      return true;
-    } catch { return false; }
-  }
-
   function renderTinFundingControls() {
-    clearTinFundingReadinessTimer();
-    const pending = pendingTinCredit, readinessCurrent = hasCurrentTinFundingReadiness(pending);
-    const fundingExpired = Boolean(pending?.readiness) && Date.parse(pending.readiness.expiresAt) <= Date.now();
-    const recovering = Boolean(pending?.terminalWork);
-    $("payTin").disabled = tinCreditInFlight || (recovering
-      ? activeWallet?.publicKey?.toBase58() !== pending.senderWallet
-      : !resolvedTin || Boolean(pending?.accepted));
-    $("payTin").textContent = recovering ? "Check funding outcome"
-      : pending?.request && !pending.accepted ? "Retry intent authorization" : "Authorize intent";
-    $("approveTinFunding").hidden = recovering || !(pending?.readiness || pending?.completion) || Boolean(pending?.attached);
-    $("approveTinFunding").disabled = tinCreditInFlight || (!pending?.completion && !readinessCurrent)
-      || activeWallet?.publicKey?.toBase58() !== pending?.senderWallet;
-    $("approveTinFunding").textContent = pending?.completion ? "Retry funding submission"
-      : fundingExpired ? "Funding approval expired" : readinessCurrent ? "Ready to approve funding" : "Funding approval unavailable";
-    $("cancelTinFunding").hidden = !pending || Boolean(pending.completion) || Boolean(pending.attached);
-    $("cancelTinFunding").disabled = tinCreditInFlight;
-    for (const name of ["recipientTin", "tinAmount", "tinMint"]) $(name).disabled = tinCreditInFlight || Boolean(pending);
-    if (!recovering && readinessCurrent && !pending.completion && !pending.attached) {
-      const readiness = pending.readiness, generation = tinCreditGeneration;
-      const timer = setTimeout(() => {
-        if (tinFundingReadinessTimer !== timer || pending !== pendingTinCredit || generation !== tinCreditGeneration
-            || pending.readiness !== readiness || pending.completion || pending.attached) return;
-        tinFundingReadinessTimer = undefined;
-        renderTinFundingControls();
-        if (Date.parse(readiness.expiresAt) <= Date.now() && $("tinCreditResult")) {
-          $("tinCreditResult").textContent = "Funding approval expired. Check the intent status or cancel this approval.";
-        }
-      }, Math.max(1, Math.min(2147483647, Date.parse(readiness.expiresAt) - Date.now())));
-      tinFundingReadinessTimer = timer;
+    const pending = pendingTinCredit;
+    const walletMatches = activeWallet?.publicKey?.toBase58() === pending?.senderWallet;
+    const blockedByUnresolvedAttempt = Boolean(pending?.accepted && pending.terminalWork?.status !== "REJECTED");
+    $("payTin").disabled = tinCreditInFlight || (pending ? !walletMatches : !resolvedTin);
+    $("payTin").textContent = blockedByUnresolvedAttempt ? "Check transaction status"
+      : pending?.terminalWork?.status === "REJECTED" ? "Authorize a new payment"
+      : pending?.request ? "Retry the same authorization" : "Authorize and credit TIN";
+    for (const name of ["recipientTin", "tinAmount", "tinMint"]) {
+      $(name).disabled = tinCreditInFlight || Boolean(pending?.accepted && pending.terminalWork?.status !== "REJECTED");
     }
   }
 
   function invalidateTinFundingApproval() {
-    clearTinFundingReadinessTimer();
     tinCreditGeneration++;
     pendingTinCredit?.controller?.abort();
-    if (!pendingTinCredit?.completion) pendingTinCredit = null;
+    if (!pendingTinCredit?.accepted || pendingTinCredit?.terminalWork?.status === "REJECTED") pendingTinCredit = null;
     renderTinFundingControls();
-  }
-
-  async function cancelTinFundingApproval() {
-    if (tinCreditInFlight || !pendingTinCredit || pendingTinCredit.completion || pendingTinCredit.attached) return;
-    const pending = pendingTinCredit, generation = tinCreditGeneration;
-    const current = () => pending === pendingTinCredit && generation === tinCreditGeneration
-      && activeWallet?.publicKey?.toBase58() === pending.senderWallet;
-    // Keep approval serialized until this cancellation settles, including wallet changes.
-    tinCreditInFlight = true;
-    renderTinFundingControls();
-    try {
-      await api("/api/tsn/sdk/cancel-tin-credit", { method: "POST", body: JSON.stringify({}) });
-      if (!current() || pending.completion) return;
-      invalidateTinFundingApproval();
-      log("TIN FUNDING APPROVAL CANCELLED", "No funding transaction was submitted. The signed intent remains subject to its original expiry.");
-    } catch (error) {
-      if (current()) log("TIN FUNDING CANCELLATION BLOCKED", error.message);
-    } finally { tinCreditInFlight = false; renderTinFundingControls(); }
   }
 
   function requireCurrentTinFunding(pending, generation) {
     if (pending !== pendingTinCredit || generation !== tinCreditGeneration
-        || activeWallet?.publicKey?.toBase58() !== pending.senderWallet) throw new Error("The funding approval session changed.");
-  }
-
-  async function recoverTinCredit() {
-    if (tinCreditInFlight || !pendingTinCredit?.terminalWork) return;
-    const pending = pendingTinCredit, generation = tinCreditGeneration;
-    tinCreditInFlight = true;
-    renderTinFundingControls();
-    try {
-      requireWallet(); requireNetwork(); requireCurrentTinFunding(pending, generation);
-      $("tinCreditResult").textContent = "Checking the original funding outcome. Keep this window open; wallet approval is paused.";
-      const outcome = await api("/api/tsn/sdk/recover-tin-credit", { method: "POST", body: JSON.stringify({ operationId: pending.workId }) });
-      requireCurrentTinFunding(pending, generation);
-      if (["NONEXECUTION_CONFIRMED", "UNSIGNED_INTENT_RELEASED", "CREDIT_CONFIRMED"].includes(outcome.status)) {
-        clearTinFundingReadinessTimer();
-        pending.controller.abort();
-        pendingTinCredit = null;
-        tinCreditGeneration++;
-        $("tinCreditResult").textContent = outcome.status === "CREDIT_CONFIRMED"
-          ? "The original credit is confirmed. You can authorize another intent."
-          : "The original attempt is cleared for a fresh authorization. Review the recipient and amount, then select Authorize intent.";
-        log("TIN FUNDING OUTCOME CHECKED", `${outcome.reason ?? outcome.status} The original intent and signed attempt remain recorded.`);
-      } else {
-        $("tinCreditResult").textContent = outcome.status === "FUNDING_OBSERVED"
-          ? "The original funding signature was found. Reconcile that work before approving another deposit."
-          : outcome.reason ?? "The funding outcome remains uncertain. Keep the original attempt and check again.";
-        log("TIN FUNDING RECOVERY WAITING", outcome.reason ?? outcome.status);
-      }
-    } catch (error) {
-      if (pending === pendingTinCredit && generation === tinCreditGeneration
-          && activeWallet?.publicKey?.toBase58() === pending.senderWallet) {
-        $("tinCreditResult").textContent = "The outcome check could not finish. Keep the original attempt and check again.";
-        log("TIN FUNDING RECOVERY WAITING", error instanceof Error ? error.message : String(error));
-      }
-    } finally { tinCreditInFlight = false; renderTinFundingControls(); }
+        || activeWallet?.publicKey?.toBase58() !== pending.senderWallet) throw new Error("The funding authorization session changed.");
   }
 
   async function payTin() {
-    if (pendingTinCredit?.terminalWork) { await recoverTinCredit(); return; }
-    if (tinCreditInFlight || pendingTinCredit?.accepted) return;
+    if (tinCreditInFlight) return;
+    if (pendingTinCredit?.accepted && pendingTinCredit.terminalWork?.status !== "REJECTED") {
+      void watchTinCredit(pendingTinCredit.workId);
+      return;
+    }
+    if (pendingTinCredit?.terminalWork?.status === "REJECTED") {
+      pendingTinCredit.controller?.abort();
+      pendingTinCredit = null;
+      tinCreditGeneration++;
+    }
     let stage = "validating sender and recipient";
     tinCreditInFlight = true;
     renderTinFundingControls();
     try {
       requireWallet(); requireNetwork();
       const sdk = window.TsnRecipientCreditSdk;
-      if (!sdk?.createFundingNoteV1 || !sdk?.waitForTsnFundingReadiness) throw new Error("The browser SDK is missing staged funding authorization.");
+      if (!sdk?.createFundingNoteV1 || !sdk?.createTsnFundingDepositPermit || !sdk?.encodeSignedTcapDepositPermit) {
+        throw new Error("The browser SDK is missing detached deposit permit support.");
+      }
       let pending = pendingTinCredit;
       if (!pending?.request) {
         const recipientTin = $("recipientTin").value.trim();
@@ -757,16 +678,15 @@
         if (!/^[a-f0-9]{64}$/i.test(resolvedTin.ownerPubkeyHash ?? "")) throw new Error("SDK did not return a valid recipient owner hash.");
         const amount = String($("tinAmount").value ?? "").trim(), mint = String($("tinMint").value ?? "").trim();
         if (!/^\d+(?:\.\d{1,9})?$/.test(amount) || Number(amount) <= 0 || !mint) throw new Error("Enter a positive amount and registered token mint.");
-        if (typeof activeWallet.signTransaction !== "function") throw new Error("The connected wallet must support transaction signing.");
-        stage = "reading the registered token metadata for review";
+        stage = "preparing the exact reserve deposit accounts";
         const prepared = await api("/api/tsn/sdk/prepare-tin-credit", { method: "POST", body: JSON.stringify({ recipientTin, tokenMintAddress: mint, amount }) });
         const senderWallet = activeWallet.publicKey.toBase58();
-        const fundingNote = sdk.createFundingNoteV1();
         pending = { senderWallet, prepared, amount, paymentId: crypto.randomUUID(), controller: new AbortController() };
         pendingTinCredit = pending;
         const generation = ++tinCreditGeneration;
         renderTinFundingControls();
-        stage = "requesting the sender's canonical intent authorization";
+        const fundingNote = sdk.createFundingNoteV1();
+        stage = "signing the canonical payment authorization";
         const authorization = sdk.createPaymentAuthorization({ senderWallet, senderIdentity: senderWallet, receiverIdentity: `tin:${recipientTin}`,
           recipientDisplayName: resolvedTin.displayName, recipientDisplayNameSource: resolvedTin.displayNameSource,
           recipientVerifiedCredentials: resolvedTin.verifiedCredentials, tokenMintAddress: prepared.tokenMintAddress,
@@ -775,16 +695,39 @@
         if (authorization.amountBaseUnits !== prepared.amountBaseUnits) throw new Error("The SDK amount differs from the registered token amount.");
         const senderAuthorizationSignature = await sign(authorization.message);
         requireCurrentTinFunding(pending, generation);
+        const expiresAt = Math.min(Math.floor(Date.now() / 1000) + 240, Math.floor(new Date(authorization.expiresAt).getTime() / 1000));
+        stage = "building and signing the one-time TCAP deposit permit";
+        const { terms, permit } = sdk.createTsnFundingDepositPermit({ senderWallet, tokenMintAddress: prepared.tokenMintAddress,
+          senderAuthorizationMessage: authorization.message, fundingNote, amountBaseUnits: prepared.amountBaseUnits,
+          depositAccounts: prepared.depositAccounts, expiresAt, tcapProgramId: new sdk.PublicKey(prepared.tcapProgramId) });
+        const ownerSignature = decodeBase64(await signBytes(permit.message));
+        requireCurrentTinFunding(pending, generation);
+        const senderFundingDepositPermit = sdk.encodeSignedTcapDepositPermit(terms, ownerSignature);
+        stage = "checking the exact note-specific SPL allowance";
+        const allowance = await api("/api/tsn/sdk/prepare-tin-credit-allowance", { method: "POST",
+          body: JSON.stringify({ senderAuthorizationMessage: authorization.message, fundingNote, expiresAt }) });
+        requireCurrentTinFunding(pending, generation);
+        if (!allowance.ready) {
+          if (typeof activeWallet.signTransaction !== "function") throw new Error("The connected wallet must support signing the exact SPL allowance transaction.");
+          stage = "signing the exact SPL allowance transaction before sending work to Node";
+          const transaction = sdk.buildTcapDepositAllowanceTransaction(terms, prepared.decimals, allowance.context);
+          const signedAllowance = await activeWallet.signTransaction(transaction);
+          requireCurrentTinFunding(pending, generation);
+          await api("/api/tsn/sdk/submit-tin-credit-allowance", { method: "POST",
+            body: JSON.stringify({ signedAllowanceB64: encodeBase64(signedAllowance.serialize()) }) });
+          requireCurrentTinFunding(pending, generation);
+        }
+        stage = "building the request with both wallet signatures";
         pending.request = sdk.buildPaymentAuthorizationIntentRequest({ paymentId: pending.paymentId,
           recipientHash: resolvedTin.ownerPubkeyHash.toLowerCase(), recipientTin, tokenMintAddress: prepared.tokenMintAddress,
           tokenDecimals: prepared.decimals, senderWallet, senderAuthorizationMessage: authorization.message, senderAuthorizationSignature,
           senderAuthorizationNonce: authorization.nonce, senderAuthorizationIssuedAt: authorization.issuedAt,
           senderAuthorizationExpiresAt: authorization.expiresAt, senderFeeAmount: "0", senderFundingMode: "tcap_funded_note_v1",
-          fundingNote, amount, source: "TSN XP" });
+          fundingNote, senderFundingDepositPermit, amount, source: "TSN XP" });
       }
       const generation = tinCreditGeneration;
       requireCurrentTinFunding(pending, generation);
-      stage = "submitting intent authorization to Receiver";
+      stage = "sending the signed authorization and permit to Node through Receiver";
       const accepted = await api("/api/tsn/sdk/submit-tin-credit", { method: "POST", body: JSON.stringify({ request: pending.request }) });
       requireCurrentTinFunding(pending, generation);
       pending.workId = accepted.id ?? pending.paymentId;
@@ -792,175 +735,67 @@
       let output = $("tinCreditResult");
       if (!output) { output = document.createElement("div"); output.id = "tinCreditResult"; output.className = "notice";
         output.style.marginTop = "12px"; $("tinResolution").after(output); }
-      output.textContent = `Receiver accepted intent ${pending.workId}. TSN Node is checking authorization before funding approval.`;
-      log("TIN INTENT RECEIVER ACCEPTED", `Intent ${pending.workId}; funding has not been approved or submitted.`);
-      void watchTinFundingAuthorization(pending, generation);
+      output.textContent = `Receiver accepted ${pending.workId}. Node is verifying the signed authorization and permit before the Cranker submits one atomic transaction.`;
+      log("ATOMIC TIN CREDIT ACCEPTED", `Work ${pending.workId}; Node will verify the detached permit before one reserve deposit plus private credit transaction.`);
+      void watchTinCredit(pending.workId);
     } catch (error) {
       log("TIN CREDIT BLOCKED", `${stage}: ${error instanceof Error ? error.message : String(error)}`);
     } finally { tinCreditInFlight = false; renderTinFundingControls(); }
   }
 
-  async function watchTinFundingAuthorization(pending, generation) {
-    try {
-      const sdk = window.TsnRecipientCreditSdk;
-      const status = await sdk.waitForTsnFundingReadiness({ workId: pending.workId, signal: pending.controller.signal,
-        getStatus: async () => {
-          const work = await api(`/api/tsn/sdk/tin-credit-status?operationId=${encodeURIComponent(pending.workId)}`);
-          requireCurrentTinFunding(pending, generation);
-          if (["FAILED", "REJECTED"].includes(work.status)) { pending.terminalWork = work; renderTinFundingControls(); }
-          return work;
-        } });
-      requireCurrentTinFunding(pending, generation);
-      const ready = await api("/api/tsn/sdk/prepare-tin-credit-funding", { method: "POST", body: JSON.stringify({ operationId: pending.workId }) });
-      requireCurrentTinFunding(pending, generation);
-      const checked = sdk.assertTsnFundingReadiness(ready, pending.request, pending.workId, new sdk.PublicKey(pending.prepared.tcapProgramId));
-      if (checked.stateVersion !== status.stateVersion || checked.authorizationPayloadCommitment !== status.fundingReadiness.authorizationPayloadCommitment) {
-        throw new Error("Node readiness changed while preparing funding approval.");
-      }
-      pending.readiness = checked;
-      renderTinFundingControls();
-      $("tinCreditResult").textContent = `Intent ${pending.workId} is ready. Approve the funding transaction when you are ready.`;
-      log("TIN FUNDING READY", `Node checked intent ${pending.workId}. Use Ready to approve funding for the wallet transaction.`);
-    } catch (error) {
-      if (pending !== pendingTinCredit || generation !== tinCreditGeneration || pending.controller.signal.aborted
-          || activeWallet?.publicKey?.toBase58() !== pending.senderWallet) return;
-      if (pending.terminalWork) {
-        $("tinCreditResult").textContent = `Intent ${pending.workId} was rejected. Select Check funding outcome to review it before a fresh authorization.`;
-        log("TIN AUTHORIZATION ENDED", error instanceof Error ? error.message : String(error));
-        return;
-      }
-      if (!/AUTHORIZATION_ENDED|DIFFERS_FROM_AUTHORIZATION|OPERATION_MISMATCH/.test(String(error.message))
-          && Date.parse(pending.request.senderAuthorizationExpiresAt) > Date.now()) {
-        if (!pending.watchRetryLogged) log("TIN AUTHORIZATION WAITING", error instanceof Error ? error.message : String(error));
-        pending.watchRetryLogged = true;
-        setTimeout(() => { if (pending === pendingTinCredit && !pending.controller.signal.aborted) void watchTinFundingAuthorization(pending, generation); }, 1000);
-        return;
-      }
-      log("TIN AUTHORIZATION WAITING", error instanceof Error ? error.message : String(error));
-      if ($("tinCreditResult")) $("tinCreditResult").textContent = "Funding approval is unavailable. Check the intent status or cancel this approval.";
-    }
-  }
-
-  async function approveTinFunding() {
-    if (tinCreditInFlight || !pendingTinCredit || pendingTinCredit.attached || pendingTinCredit.terminalWork) return;
-    if (!pendingTinCredit.completion && !hasCurrentTinFundingReadiness(pendingTinCredit)) { renderTinFundingControls(); return; }
-    const pending = pendingTinCredit, generation = tinCreditGeneration;
-    let stage = "checking the ready intent";
-    tinCreditInFlight = true; renderTinFundingControls();
-    try {
-      requireWallet(); requireNetwork(); requireCurrentTinFunding(pending, generation);
-      const sdk = window.TsnRecipientCreditSdk;
-      if (!pending.completion) {
-        const ready = await api("/api/tsn/sdk/prepare-tin-credit-funding", { method: "POST", body: JSON.stringify({ operationId: pending.workId }) });
-        requireCurrentTinFunding(pending, generation);
-        pending.readiness = sdk.assertTsnFundingReadiness(ready, pending.request, pending.workId, new sdk.PublicKey(pending.prepared.tcapProgramId));
-        renderTinFundingControls();
-        stage = "issuing a fresh blockhash for funding approval";
-        const latest = await api("/api/tsn/sdk/refresh-tin-credit-blockhash", { method: "POST", body: JSON.stringify({ operationId: pending.workId,
-          expectedStateVersion: pending.readiness.stateVersion, authorizationPayloadCommitment: pending.readiness.authorizationPayloadCommitment }) });
-        requireCurrentTinFunding(pending, generation);
-        const context = sdk.assertSenderFundingBlockhashContext({ blockhash: latest.recentBlockhash,
-          lastValidBlockHeight: latest.lastValidBlockHeight, contextSlot: latest.contextSlot });
-        const accounts = Object.fromEntries(Object.entries(pending.readiness.depositAccounts).map(([name, value]) => [name, new sdk.PublicKey(value)]));
-        const transaction = sdk.buildTcapGpruWalletDepositTransaction({ accounts, amountBaseUnits: BigInt(pending.readiness.amountBaseUnits),
-          fundingNoteCommitment: pending.request.fundingNote.commitment });
-        transaction.recentBlockhash = context.blockhash;
-        transaction.lastValidBlockHeight = context.lastValidBlockHeight;
-        stage = "requesting the sender's funding transaction approval";
-        const signed = await activeWallet.signTransaction(transaction);
-        requireCurrentTinFunding(pending, generation);
-        pending.completion = sdk.buildCompleteTsnFundingRequest({ request: pending.request, readiness: pending.readiness, workId: pending.workId,
-          senderFundingDepositTxB64: encodeBase64(signed.serialize()), senderFundingBlockhashContext: context,
-          tcapProgramId: new sdk.PublicKey(pending.prepared.tcapProgramId) });
-        clearTinFundingReadinessTimer();
-      }
-      stage = "attaching the approved funding to the same intent";
-      try {
-        await api("/api/tsn/sdk/complete-tin-credit", { method: "POST", body: JSON.stringify({ completion: pending.completion }) });
-      } catch (error) {
-        if (error?.message !== "TIN_CREDIT_FUNDING_APPROVAL_TOO_OLD") throw error;
-        requireCurrentTinFunding(pending, generation);
-        pending.completion = null;
-        const message = hasCurrentTinFundingReadiness(pending)
-          ? "The transaction grew too old before it was attached. Select Ready to approve funding to sign a fresh transaction."
-          : "The funding approval expired. Cancel this approval to start a fresh authorization.";
-        $("tinCreditResult").textContent = message;
-        log("TIN FUNDING APPROVAL TOO OLD", message);
-        return;
-      }
-      requireCurrentTinFunding(pending, generation);
-      pending.attached = true;
-      clearTinFundingReadinessTimer();
-      $("tinCreditResult").textContent = `Funding approval attached to intent ${pending.workId}. Node final validation and Cranker submission are pending.`;
-      log("TIN FUNDING APPROVAL ATTACHED", `Intent ${pending.workId}; the original message and private note are preserved.`);
-      void watchTinCredit(pending.workId);
-    } catch (error) { log("TIN FUNDING APPROVAL BLOCKED", `${stage}: ${error instanceof Error ? error.message : String(error)}`); }
-    finally { tinCreditInFlight = false; renderTinFundingControls(); }
-  }
-
   async function watchTinCredit(operationId) {
     const pending = pendingTinCredit, generation = tinCreditGeneration;
-    const current = () => pending && pending === pendingTinCredit && generation === tinCreditGeneration
-      && pending.workId === operationId && activeWallet?.publicKey?.toBase58() === pending.senderWallet;
-    let lastStatus = "";
-    for (let attempt = 0; attempt < 180; attempt += 1) {
-      await new Promise((resolve) => setTimeout(resolve, 5000));
-      if (!current()) return;
-      try {
+    if (!pending || pending.workId !== operationId || pending.statusWatchInFlight) return;
+    const current = () => pending === pendingTinCredit && generation === tinCreditGeneration
+      && pending.workId === operationId && activeWallet?.publicKey?.toBase58() === pending.senderWallet
+      && !pending.controller.signal.aborted;
+    pending.statusWatchInFlight = true;
+    let lastProgress = "";
+    try {
+      for (let attempt = 0; attempt < 180; attempt += 1) {
+        if (!current()) return;
         const work = await api(`/api/tsn/sdk/tin-credit-status?operationId=${encodeURIComponent(operationId)}`);
         if (!current()) return;
-        const fundingStatus = String(work.status ?? "UNKNOWN").toUpperCase();
-        const creditStatus = String(work.settlement?.status ?? "WAITING_FOR_FUNDING").toUpperCase();
-        const fundingReason = String(work.nodeDecisionReason ?? "").trim();
-        const settlementReason = String(work.settlement?.nodeDecisionReason ?? "").trim();
-        const progress = `${fundingStatus}/${creditStatus}/${fundingReason}/${settlementReason}`;
-        if (progress !== lastStatus) {
-          lastStatus = progress;
-          if (fundingStatus === "REJECTED") {
-            log("TIN CREDIT NODE REJECTED", `TSN Node rejected reserve funding${fundingReason ? `: ${fundingReason}` : "."} Settlement work remains ${creditStatus}.`);
-          } else if (fundingStatus === "FAILED") {
-            log("TIN CREDIT FUNDING FAILED", "Cranker could not complete reserve funding. Check its RPC/submission result and the original transaction signature before retrying. Settlement has not executed.");
-          } else if (creditStatus === "REJECTED") {
-            log("TIN CREDIT SETTLEMENT REJECTED", `TSN Node rejected TIN credit settlement${settlementReason ? `: ${settlementReason}` : "."} Reserve funding is ${fundingStatus}.`);
-          } else if (creditStatus === "FAILED") {
-            log("TIN CREDIT SETTLEMENT FAILED", `Receiver reports TIN credit settlement FAILED${settlementReason ? `: ${settlementReason}` : "."} Reserve funding is ${fundingStatus}. Check the saved submission result before retrying.`);
-          } else if (fundingStatus === "NODE_VERIFYING") {
-            log("TIN CREDIT NODE VERIFYING", `Receiver accepted the intent; TSN Node verification is in progress. Settlement work is ${creditStatus}.`);
-          } else if (creditStatus === "CONFIRMED") {
-            log("TIN CREDIT SETTLED", `GPRU credit finalized / Solana ${work.settlement?.result?.signature ?? "confirmed"}`);
-            if (ownerTinIdentity) void refreshTinBalance();
-          } else if (creditStatus === "RECEIVED") {
-            log("TIN CREDIT SETTLEMENT WAITING", `Receiver has settlement work in ${creditStatus}; it has not executed. Reserve funding is ${fundingStatus}.`);
-          } else {
-            log("TIN CREDIT STATUS", `Reserve funding is ${fundingStatus}; settlement work is ${creditStatus}.`);
-          }
+        const status = String(work.status ?? "UNKNOWN").toUpperCase();
+        const reason = String(work.nodeDecisionReason ?? "").trim();
+        const progress = `${status}/${reason}`;
+        if (progress !== lastProgress) {
+          lastProgress = progress;
+          if (status === "NODE_VERIFYING") log("TIN CREDIT NODE VERIFYING", `Node is checking the signed message, permit, accounts, and private credit proof for ${operationId}.`);
+          else if (status === "VERIFIED" || status === "CRANKER_LEASED") log("TIN CREDIT CRANKER READY", `Node verified ${operationId}; Cranker is preparing the combined transaction.`);
+          else if (status === "SUBMITTED") log("TIN CREDIT SUBMITTED", `One combined deposit and private credit transaction is submitted: ${work.result?.signature ?? "signature pending"}.`);
+          else if (status === "CONFIRMED") log("TIN CREDIT CONFIRMED", `Combined deposit and private TIN credit finalized / Solana ${work.result?.signature ?? "confirmed"}.`);
+          else if (status === "REJECTED") log("TIN CREDIT REJECTED", `${reason || "Node rejected the signed payment before Cranker submission."}`);
+          else if (status === "FAILED") log("TIN CREDIT FAILED", `${reason || "Cranker could not confirm the combined transaction."} Preserve the work ID and any transaction signature before retrying.`);
+          else log("TIN CREDIT STATUS", `${operationId}: ${status}`);
         }
-        if (creditStatus === "CONFIRMED" || ["FAILED", "REJECTED"].includes(fundingStatus) || ["FAILED", "REJECTED"].includes(creditStatus)) {
-          const output = $("tinCreditResult");
-          if (output) output.textContent = creditStatus === "CONFIRMED"
-            ? `TIN credit ${operationId} confirmed${work.settlement?.result?.signature ? ` on Solana: ${work.settlement.result.signature}` : ""}.`
-            : fundingStatus === "REJECTED"
-              ? `TSN Node rejected reserve funding for ${operationId}${fundingReason ? `: ${fundingReason}` : "."} Settlement work is ${creditStatus} and has not executed.`
-              : `TIN credit ${operationId} ended with reserve funding ${fundingStatus} and settlement ${creditStatus}${settlementReason ? `: ${settlementReason}` : "."}`;
-          if (creditStatus === "CONFIRMED") {
-            clearTinFundingReadinessTimer();
-            pendingTinCredit.controller.abort();
-            pendingTinCredit = null;
-            tinCreditGeneration++;
-            renderTinFundingControls();
-          } else {
-            pending.terminalWork = work;
-            renderTinFundingControls();
-            if (output) output.textContent += " Select Check funding outcome to review the original attempt before retrying.";
-          }
+        const output = $("tinCreditResult");
+        if (status === "CONFIRMED") {
+          if (output) output.textContent = `TIN credit ${operationId} confirmed in one transaction: ${work.result?.signature ?? "signature recorded"}.`;
+          if (ownerTinIdentity) void refreshTinBalance();
+          pending.controller.abort();
+          pendingTinCredit = null;
+          tinCreditGeneration++;
+          renderTinFundingControls();
           return;
         }
-      } catch (error) {
-        if (!current()) return;
-        if (attempt === 0) log("TIN CREDIT STATUS WAITING", error instanceof Error ? error.message : String(error));
+        if (status === "REJECTED" || status === "FAILED") {
+          pending.terminalWork = work;
+          if (output) output.textContent = status === "REJECTED"
+            ? `Node rejected ${operationId}${reason ? `: ${reason}` : "."} The request did not reach Cranker.`
+            : `Work ${operationId} is marked FAILED${reason ? `: ${reason}` : "."} Preserve its status and signature before starting another payment.`;
+          renderTinFundingControls();
+          return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 3000));
       }
+      if (current()) log("TIN CREDIT PENDING", `Check Receiver work ${operationId} for the latest status and combined transaction signature.`);
+    } catch (error) {
+      if (current()) log("TIN CREDIT STATUS WAITING", error instanceof Error ? error.message : String(error));
+    } finally {
+      pending.statusWatchInFlight = false;
+      renderTinFundingControls();
     }
-    if (current()) log("TIN CREDIT STATUS PENDING", `Check Receiver work ${operationId} for its latest Node and Cranker state.`);
   }
 
   function resetPublicPayoutReview(review) {
@@ -1105,8 +940,6 @@
     if (!pendingTinDebitId) $("tinDebitResolution").hidden = true;
   });
   $("sendTinDebit").onclick = sendTinDebit;
-  $("approveTinFunding").onclick = approveTinFunding;
-  $("cancelTinFunding").onclick = cancelTinFundingApproval;
   $("buildWalletTransfer").onclick = buildWalletTransfer;
   for (const [source, review] of Object.entries(publicPayoutReviews)) {
     const form = $(`${review.prefix}Form`);

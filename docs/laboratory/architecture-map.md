@@ -18,8 +18,8 @@ flowchart LR
   V[Local Node outbound lease and verification] --> R
   V --> TIP[TIP identity and shared route root]
   R --> C[Cranker leased execution]
-  C --> D[TCAP wallet deposit]
-  D --> F[Confirmed funding evidence]
+  C --> D[TCAP deposit permit redemption]
+  D --> F[Finalized deposit and permit receipt]
   F --> R
   V --> W[Root-selected witness and local prover]
   W --> R
@@ -57,19 +57,24 @@ sequenceDiagram
   N->>R: Signed FUNDING_READY decision with private preparation
   A->>R: Owner-authenticated readiness relay request
   N->>R: Attested encrypted reply, Receiver returns it to app
-  A->>A: Explicit funding approval with fresh blockhash and wallet signature
-  A->>R: Complete original intent through durable relay
-  N->>P: Check confirmed height for first attachment
+  A->>A: Sign one-time deposit permit
+  opt Source needs allowance for this note
+    A->>P: Sign and send exact SPL ApproveChecked
+    P-->>A: Confirmed token allowance
+  end
+  A->>R: Attach permit to original work through durable relay
+  N->>N: Verify owner signature, expiry and exact readiness terms
   N->>R: Atomic attachment creates RECEIVED settlement reference
-  N->>N: Reuse verified authorization to validate and simulate exact deposit
+  N->>N: Verify attached permit against original readiness
   N->>R: Signed VERIFIED decision
   C->>R: Claim VERIFIED funding
-  C->>P: Submit unchanged wallet-signed deposit
-  P-->>C: Confirmed reserve deposit
+  C->>C: Prepare fresh payer-signed deposit and checkpoint the attempt
+  C->>P: Redeem permit after Ed25519 verification
+  P-->>C: Finalized deposit and one-time receipt
   C->>R: Report CONFIRMED funding
   R->>R: Make linked settlement eligible for Node verification
   N->>R: Lease settlement
-  N->>P: Read confirmed funding, TIP root, TCAP state/funding roots and matching verifier
+  N->>P: Verify finalized funding and read TIP, state and verifier accounts
   N->>N: Reconstruct witness, encrypt Memo, prove and verify locally
   N->>R: Signed VERIFIED execution projection
   C->>R: Claim VERIFIED settlement
@@ -86,17 +91,17 @@ sequenceDiagram
   A->>P: Verify signature, account state and owner action history
 ```
 
-The sequence is a source description. Receiver creates the settlement reference at signed funding attachment, and its verification requires confirmed funding. Readiness reserves no funds and does not authorize Cranker execution. Node cannot prepare a usable settlement without pinned proving artifacts, root-matching witness snapshots and a matching initialized verifier; funding confirmation alone does not confer settlement authorization.
+The sequence describes source behavior. Receiver creates the settlement reference when the permit attaches. A finalized permit receipt and matching funded deposit gate Node verification of the linked credit. Readiness records preparation only. Settlement also requires pinned proving artifacts, root-matching witness snapshots and a matching initialized verifier.
 
 Node's authorization response binds the exact verified transition to Receiver's current lease ID/version/expiry and includes Cranker's required kind. The earlier incomplete envelope was corrected and tested locally. Node automatically reconstructs missing TIP membership snapshots from confirmed, indexed creation history before proving. Missing TCAP state snapshots or unavailable TIP history still stop preparation. For an admitted rejection after a Node repair, Receiver can requeue an unsubmitted settlement under version and execution-state checks while retaining confirmed funding for fresh verification. The diagram describes the source contract. The November 5 finalized reference receipt verifies one credit, with owner recovery still a separate check. [Operator recovery](../RUN-YOUR-OWN-TSN.md#12-diagnose-failures-without-repeating-uncertain-payments)
 
-Signed funding now uses independent event-driven Node verification and independent Cranker submission, avoiding waits behind ordinary proofs or native authorization. Receiver atomically separates message-only `AUTHORIZATION` and completed `SIGNED_DEPOSIT` claims. The ordinary Node worker and native Cranker loop retain their serialized work and existing shared-root/lease checks; Cranker uses independent session counters and shares the existing thirty-per-minute lease budget. This changes scheduling without changing TCAP instructions, wallet-signed bytes or the twenty-block send guard. The [November 25 record](../references/FUNDING-ISOLATION-20261125.md) separates offline regressions from unverified loaded-service timing.
+Permit verification and submission use independent Node and Cranker funding lanes so they can proceed alongside ordinary proofs and native authorization. Receiver distinguishes message-only `AUTHORIZATION` from attached `SIGNED_DEPOSIT` work. The native lane retains the shared-root and lease checks. [Funding transaction map](cranker-transaction-map.md#1-wallet-reserve-funding)
 
 ## State and public boundaries
 
 Receiver work uses `RECEIVED`, `NODE_VERIFYING`, `VERIFIED`, `REJECTED`, `CRANKER_LEASED`, `SUBMITTED`, `CONFIRMED`, and `FAILED`. Its `stateVersion`, actor checks and leases control coordination. SDK intent statuses are a separate vocabulary (`pending`, `executed`, `settled`, failure variants); an application must not equate the two sets of strings.
 
-TIP maintains commitment-addressed private identity records, owner recovery accounts and an append-only shared route root. TCAP maintains an asset registry, reserve state, accepted assets, a shared state root and a distinct global funded-note root. A successful `tcap_fund_v1` appends a leaf bound to its registered token and observed amount. Hidden-head credit proves that leaf's membership and a deterministic private-secret nullifier before changing the shared state root. GPRU's `GpruHiddenHeadVerifierV2` account stores circuit/key commitments and fourteen IC points for thirteen public inputs; the funding root is appended last.
+TIP maintains commitment-addressed identity records, owner recovery accounts and an append-only route root. TCAP maintains the asset registry, reserves, shared state root and distinct global funded-note root. Successful `tcap_fund_with_permit_v1` appends a leaf bound to the registered token and exact transferred amount. Hidden-head credit proves that leaf's membership and a private-secret nullifier before changing the shared state root. GPRU's `GpruHiddenHeadVerifierV2` account stores circuit and key commitments and fourteen IC points for thirteen public inputs, ending with the funding root.
 
 The [private-credit ABI](credit-abi.md) has one current runtime and separate historical receipt readers. A single confirmed funded note can be credited without pool creation or source-count/release gating. The existing global funding account authenticates current and up to 128 retained root/count pairs; later deposits within that window preserve a proof's funding membership. Retired roots or shared-root/epoch races before signing require fresh verification; signed attempts require exact receipt reconciliation. Signature-only old deposits lack funded membership and require separate handling.
 
@@ -104,7 +109,7 @@ The credit exposes token, blinded amount commitment, roots, nullifier, successor
 
 ## Distinct instruction families
 
-The [Wallet Deposit Intent catalog](../../tsn-protocol/contracts/wallet-deposit-intent-v1.json) treats reserve funding separately from its authorized settlement purpose. Retained `deposit_asset_commitment_v1` binds a destination commitment and `ConfidentialOwner`/`PublicWallet` mode, creates a pending claim and advances a per-asset commitment chain. No current SDK/service caller or claim settlement consumer was identified. Current native TIN-credit funding uses `tcap_fund_v1` and its distinct global funded-note tree; retained `deposit_reserve_asset_v1` adds reserve assets/pending obligations without a leaf or claim. Wallet delivery has a separate settlement contract and does not imply TIN-Credit; current native SDK/Receiver ingress still requires a TIN.
+The [Wallet Deposit Intent catalog](../../tsn-protocol/contracts/wallet-deposit-intent-v1.json) treats reserve funding separately from its authorized settlement purpose. Retained `deposit_asset_commitment_v1` binds a destination commitment and `ConfidentialOwner`/`PublicWallet` mode, creates a pending claim and advances a per-asset commitment chain. The claim path has no current SDK/service caller or settlement consumer. The retained `deposit_reserve_asset_v1` adds reserve assets and pending obligations without a funded leaf or claim. Wallet delivery has a separate settlement contract. Current native SDK/Receiver ingress requires a TIN.
 
 All deposit intents require private destination/action instructions under the selected contract, regardless of funding source or delivery type. Current native protection covers encrypted Receiver storage and staged public funding projections within the trusted Receiver/Node boundary. The retained claim exposes its settlement mode and metadata publicly and needs privacy work before integration; public wallet funding and limited coordination data remain separate observable boundaries.
 

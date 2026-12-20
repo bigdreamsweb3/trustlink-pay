@@ -36,6 +36,7 @@ export function nativeWorkRetryReason(work: {
 }, error: unknown): string | null {
   if ((work.result && Object.keys(work.result).length) || !(error instanceof Error) || !NATIVE_REVERIFY_REASONS.has(error.message)) return null;
   const native = work.kind === "TCAP_EPOCH_ACCOUNTING"
+    || (work.kind === "AUTHORIZED_FUNDING" && work.verification?.verificationType === "TSN_TCAP_GPRU_HIDDEN_HEAD_V1")
     || (work.kind === "TIN_DEBIT" && work.verification?.verificationType === "TSN_TIN_DEBIT_V1")
     || (work.kind === "SETTLEMENT" && work.verification?.verificationType === "TSN_TCAP_GPRU_HIDDEN_HEAD_V1");
   return native ? error.message : null;

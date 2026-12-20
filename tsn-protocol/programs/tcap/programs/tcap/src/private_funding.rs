@@ -26,17 +26,21 @@ pub struct TcapFundingMerkleRootV1 {
     pub history: Vec<FundingRootHistoryEntryV2>,
     pub next_history_index: u16,
     pub history_count: u16,
+    /// True only for the canonical root migrated from a layout without tail leaves.
+    pub legacy_tail: bool,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub struct FundingRootHistoryEntryV2 {
     pub root: [u8; 32],
     pub leaf_count: u64,
+    /// The leaf appended by this history entry; lets the program see the tail.
+    pub leaf: [u8; 32],
 }
 
 impl TcapFundingMerkleRootV1 {
-    pub const VERSION: u16 = 2;
-    pub const SPACE: usize = LEGACY_FUNDING_ROOT_SPACE + 4 + 40 * FUNDING_ROOT_HISTORY_CAPACITY + 4;
+    pub const VERSION: u16 = 3;
+    pub const SPACE: usize = LEGACY_FUNDING_ROOT_SPACE + 4 + 72 * FUNDING_ROOT_HISTORY_CAPACITY + 5;
     pub fn validate(&self) -> Result<()> {
         require!(self.version == Self::VERSION && self.protocol_version == 1
             && self.frontier.len() == FUNDING_TREE_DEPTH && self.leaf_count <= FUNDING_TREE_CAPACITY
@@ -52,7 +56,8 @@ impl TcapFundingMerkleRootV1 {
         let start = if count == FUNDING_ROOT_HISTORY_CAPACITY { next } else { 0 };
         for index in 0..count {
             let entry = &self.history[(start + index) % FUNDING_ROOT_HISTORY_CAPACITY];
-            require!(entry.root != [0;32] && entry.root < BN254_MODULUS
+            // Accounts migrated from a receipt-era layout carry zero tail leaves until the next deposit.
+            require!(entry.root != [0;32] && entry.root < BN254_MODULUS && (entry.leaf != [0;32] || self.legacy_tail) && entry.leaf < BN254_MODULUS
                 && entry.leaf_count == self.leaf_count - count as u64 + index as u64 + 1,
                 TcapError::InvalidFundingRoot);
         }
@@ -67,6 +72,14 @@ impl TcapFundingMerkleRootV1 {
         Ok(())
     }
 
+    /// The most recently funded leaf, or None before the first deposit.
+    pub fn tail_leaf(&self) -> Option<[u8; 32]> {
+        if self.leaf_count == 0 { return None; }
+        if self.legacy_tail { return None; }
+        let start = if usize::from(self.history_count) == FUNDING_ROOT_HISTORY_CAPACITY
+            { usize::from(self.next_history_index) } else { 0 };
+        Some(self.history[(start + usize::from(self.history_count) - 1) % FUNDING_ROOT_HISTORY_CAPACITY].leaf)
+    }
     pub fn accepts_root(&self, selected: &[u8;32]) -> Result<()> {
         self.validate()?;
         require!(self.leaf_count > 0 && *selected != [0;32] && *selected < BN254_MODULUS
@@ -74,9 +87,19 @@ impl TcapFundingMerkleRootV1 {
             TcapError::InvalidFundingRoot);
         Ok(())
     }
+
+    pub fn accepts_root_and_count(&self, root: &[u8; 32], count: u64) -> Result<()> {
+        self.validate()?;
+        require!(
+            self.history.iter().take(usize::from(self.history_count)).any(|entry|
+                entry.root == *root && entry.leaf_count == count),
+            TcapError::InvalidFundingRoot
+        );
+        Ok(())
+    }
 }
 
-/// One-time raw V1 decoding is isolated from the V2 runtime account contract.
+/// One-time migration decoding is isolated from runtime account loading.
 pub fn migrate_legacy_funding_root(data: &[u8], bump: u8) -> Result<TcapFundingMerkleRootV1> {
     use anchor_lang::Discriminator;
     require!(data.len() == LEGACY_FUNDING_ROOT_SPACE && data[..8] == TcapFundingMerkleRootV1::DISCRIMINATOR
@@ -87,11 +110,46 @@ pub fn migrate_legacy_funding_root(data: &[u8], bump: u8) -> Result<TcapFundingM
     let frontier = data[57..LEGACY_FUNDING_ROOT_SPACE].chunks_exact(32).map(|value| value.try_into().unwrap()).collect();
     let mut root = TcapFundingMerkleRootV1 { version: TcapFundingMerkleRootV1::VERSION, protocol_version: 1, bump,
         current_root, leaf_count, frontier, history: vec![FundingRootHistoryEntryV2::default();FUNDING_ROOT_HISTORY_CAPACITY],
-        next_history_index: 0, history_count: 0 };
+        next_history_index: 0, history_count: 0, legacy_tail: true };
     if leaf_count > 0 {
-        root.history[0] = FundingRootHistoryEntryV2 { root: current_root, leaf_count };
+        root.history[0] = FundingRootHistoryEntryV2 { root: current_root, leaf_count, leaf: [0; 32] };
         root.next_history_index = 1; root.history_count = 1;
     }
+    root.validate()?;
+    Ok(root)
+}
+
+/// One-time copy of validated V2 roots. V2 has no tail leaves, so rebuilt entries
+/// are marked as legacy tail until a V3 append records a fresh leaf.
+pub fn migrate_v2_funding_root(data: &[u8], bump: u8) -> Result<TcapFundingMerkleRootV1> {
+    use anchor_lang::Discriminator;
+    require!(data.len() == 6209 && data[..8] == TcapFundingMerkleRootV1::DISCRIMINATOR
+        && data[8..10] == 2u16.to_le_bytes() && data[10..12] == 1u16.to_le_bytes()
+        && data[12] == bump && data[53..57] == 32u32.to_le_bytes()
+        && data[1081..1085] == 128u32.to_le_bytes(), TcapError::InvalidFundingRoot);
+    let current_root: [u8; 32] = data[13..45].try_into().unwrap();
+    let leaf_count = u64::from_le_bytes(data[45..53].try_into().unwrap());
+    let frontier = data[57..1081].chunks_exact(32).map(|v| v.try_into().unwrap()).collect();
+    let next = usize::from(u16::from_le_bytes(data[6205..6207].try_into().unwrap()));
+    let count = usize::from(u16::from_le_bytes(data[6207..6209].try_into().unwrap()));
+    require!(count <= FUNDING_ROOT_HISTORY_CAPACITY && next < FUNDING_ROOT_HISTORY_CAPACITY
+        && (count == FUNDING_ROOT_HISTORY_CAPACITY || next == count)
+        && ((leaf_count == 0 && count == 0) || (leaf_count > 0 && leaf_count <= FUNDING_TREE_CAPACITY && count > 0 && count as u64 <= leaf_count)),
+        TcapError::InvalidFundingRoot);
+    let start = if count == FUNDING_ROOT_HISTORY_CAPACITY { next } else { 0 };
+    let mut history = vec![FundingRootHistoryEntryV2::default(); FUNDING_ROOT_HISTORY_CAPACITY];
+    for index in 0..count {
+        let source = 1085 + 40 * ((start + index) % FUNDING_ROOT_HISTORY_CAPACITY);
+        let entry_root: [u8; 32] = data[source..source + 32].try_into().unwrap();
+        let entry_count = u64::from_le_bytes(data[source + 32..source + 40].try_into().unwrap());
+        require!(entry_root != [0; 32] && entry_root < BN254_MODULUS
+            && entry_count == leaf_count - count as u64 + index as u64 + 1, TcapError::InvalidFundingRoot);
+        if index == count - 1 { require_eq!(entry_root, current_root, TcapError::InvalidFundingRoot); }
+        history[(start + index) % FUNDING_ROOT_HISTORY_CAPACITY] = FundingRootHistoryEntryV2 { root: entry_root, leaf_count: entry_count, leaf: [0; 32] };
+    }
+    require!(data[1085 + 40 * count..6205].iter().all(|byte| *byte == 0), TcapError::InvalidFundingRoot);
+    let root = TcapFundingMerkleRootV1 { version: TcapFundingMerkleRootV1::VERSION, protocol_version: 1, bump,
+        current_root, leaf_count, frontier, history, next_history_index: next as u16, history_count: count as u16, legacy_tail: true };
     root.validate()?;
     Ok(root)
 }
@@ -133,7 +191,7 @@ pub fn append_funded_leaf(root: &mut TcapFundingMerkleRootV1, leaf: [u8;32]) -> 
     root.current_root = node;
     root.frontier = frontier;
     root.leaf_count += 1;
-    root.history[usize::from(root.next_history_index)] = FundingRootHistoryEntryV2 { root: node, leaf_count: root.leaf_count };
+    root.history[usize::from(root.next_history_index)] = FundingRootHistoryEntryV2 { root: node, leaf_count: root.leaf_count, leaf };
     root.next_history_index = ((usize::from(root.next_history_index) + 1) % FUNDING_ROOT_HISTORY_CAPACITY) as u16;
     root.history_count = root.history_count.saturating_add(1).min(FUNDING_ROOT_HISTORY_CAPACITY as u16);
     Ok(index)
@@ -158,12 +216,34 @@ mod tests {
         for zero in zeros.iter().take(32).skip(1) { expected = poseidon2(&expected,zero).unwrap(); }
         assert_eq!(root.current_root,expected);
         let mut bytes = vec![]; root.try_serialize(&mut bytes).unwrap();
-        assert_eq!(bytes.len(),6209); assert_eq!(&bytes[13..45],&root.current_root);
+        assert_eq!(bytes.len(),TcapFundingMerkleRootV1::SPACE); assert_eq!(&bytes[13..45],&root.current_root);
+        assert_eq!(root.tail_leaf(), Some(b));
+        assert_eq!(root.tail_leaf(), Some(b));
         assert_eq!(u64::from_le_bytes(bytes[45..53].try_into().unwrap()),2);
         assert_eq!(u32::from_le_bytes(bytes[53..57].try_into().unwrap()),32);
         assert_eq!(u32::from_le_bytes(bytes[1081..1085].try_into().unwrap()),128);
-        assert_eq!(u16::from_le_bytes(bytes[6205..6207].try_into().unwrap()),2);
-        assert_eq!(u16::from_le_bytes(bytes[6207..6209].try_into().unwrap()),2);
+        let cursor = 1085 + 72 * FUNDING_ROOT_HISTORY_CAPACITY;
+        assert_eq!(u16::from_le_bytes(bytes[cursor..cursor+2].try_into().unwrap()),2);
+        assert_eq!(u16::from_le_bytes(bytes[cursor+2..cursor+4].try_into().unwrap()),2);
+    }
+    #[test]
+    fn v2_migration_preserves_wrapped_history_without_inventing_leaves() {
+        use anchor_lang::Discriminator;
+        let mut old=vec![0u8;6209]; old[..8].copy_from_slice(&TcapFundingMerkleRootV1::DISCRIMINATOR);
+        old[8..10].copy_from_slice(&2u16.to_le_bytes());old[10..12].copy_from_slice(&1u16.to_le_bytes());old[12]=9;
+        old[13]=1;old[44]=129;old[45..53].copy_from_slice(&129u64.to_le_bytes());
+        old[53..57].copy_from_slice(&32u32.to_le_bytes());old[1081..1085].copy_from_slice(&128u32.to_le_bytes());
+        old[6205..6207].copy_from_slice(&1u16.to_le_bytes());old[6207..6209].copy_from_slice(&128u16.to_le_bytes());
+        for index in 0..128 {
+            let offset=1085+40*((index+1)%128);old[offset..offset+32].fill(0);old[offset+31]=(index+2) as u8;
+            old[offset+32..offset+40].copy_from_slice(&((index+2) as u64).to_le_bytes());
+        }
+        let root=migrate_v2_funding_root(&old,9).unwrap();
+        assert_eq!((root.history_count,root.next_history_index,root.leaf_count),(128,1,129));
+        assert_eq!(root.tail_leaf(),None);root.validate().unwrap();
+        assert!(root.accepts_root_and_count(&root.current_root,129).is_ok());
+        let mut bad=old.clone();bad[1085..1117].fill(0);assert!(migrate_v2_funding_root(&bad,9).is_err());
+        let mut bad=old;bad[6133..6141].copy_from_slice(&0u64.to_le_bytes());assert!(migrate_v2_funding_root(&bad,9).is_err());
     }
     #[test]
     fn amount_asset_and_canonical_commitment_are_enforced() {
@@ -191,7 +271,7 @@ mod tests {
     #[test]
     fn full_or_malformed_root_rejects_append_without_mutation() {
         let mut root=empty_root(1); root.leaf_count=FUNDING_TREE_CAPACITY;
-        root.history[0]=FundingRootHistoryEntryV2{root:root.current_root,leaf_count:root.leaf_count};
+        root.history[0]=FundingRootHistoryEntryV2{root:root.current_root,leaf_count:root.leaf_count,leaf:[0;32]};
         root.history_count=1;root.next_history_index=1;
         let before=root.current_root;
         let mut leaf=[0;32];leaf[31]=1;
@@ -200,12 +280,13 @@ mod tests {
     }
 
     fn empty_root(bump:u8) -> TcapFundingMerkleRootV1 {
-        TcapFundingMerkleRootV1 { version:2, protocol_version:1,bump,current_root:funding_zero_hashes().unwrap()[32],
-            leaf_count:0,frontier:vec![[0;32];32],history:vec![FundingRootHistoryEntryV2::default();128],next_history_index:0,history_count:0 }
+        TcapFundingMerkleRootV1 { version:TcapFundingMerkleRootV1::VERSION, protocol_version:1,bump,current_root:funding_zero_hashes().unwrap()[32],
+            leaf_count:0,frontier:vec![[0;32];32],history:vec![FundingRootHistoryEntryV2::default();128],next_history_index:0,history_count:0,legacy_tail:false }
     }
     #[test]
     fn retained_roots_survive_appends_and_oldest_is_evicted_after_wrap() {
         let mut root=empty_root(1);assert!(root.accepts_root(&root.current_root).is_err());
+        assert!(root.accepts_root_and_count(&root.current_root, 0).is_err());
         let mut first=[0;32];let mut second=[0;32];
         for index in 0..129 {
             let mut leaf=[0;32];leaf[30..].copy_from_slice(&((index+1) as u16).to_be_bytes());
@@ -215,6 +296,10 @@ mod tests {
         assert_eq!(root.history_count,128);assert_eq!(root.next_history_index,1);
         assert!(root.accepts_root(&first).is_err());root.accepts_root(&second).unwrap();
         root.accepts_root(&root.current_root).unwrap();
+        assert!(root.accepts_root_and_count(&first, 1).is_err());
+        assert!(root.accepts_root_and_count(&second, 2).is_ok());
+        assert!(root.accepts_root_and_count(&second, root.leaf_count).is_err());
+        assert!(root.accepts_root_and_count(&root.current_root, root.leaf_count).is_ok());
     }
     #[test]
     fn malformed_history_and_legacy_runtime_are_rejected_before_append() {

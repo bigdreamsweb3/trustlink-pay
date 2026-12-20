@@ -157,6 +157,7 @@ TCAP_CRANKER_TRANSITION_FIELDS = {
     "commitmentRoot", "previousTcapRoot", "tcapRootSequence", "tokenId", "amountCommitment", "nullifier", "fundingRootAccount", "accountingEpoch",
     "validAfterSlot", "expiresAtSlot", "authorizationDigest", "proof", "memoPayload", "memoBodyPayload",
     "memoLedgerSlots", "memoDocument", "memoCommitment", "successorBalancePoint", "assetEntry", "tcapConfig", "reserveState",
+    "atomicDeposit", "fundingBaseRoot", "fundingBaseCount",
 }
 
 SOLANA_V1_TRANSACTION_SIZE_LIMIT = 4096

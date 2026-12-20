@@ -9,4 +9,4 @@ async def test_loopback_only(self):
         self.assertEqual(response.json(), {"error": "TSN_NODE_LOCAL_ACCESS_ONLY"})
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://node") as client:
         response = await client.post("/network/funding/complete", json={})
-        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.status_code, 404)

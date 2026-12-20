@@ -29,23 +29,17 @@ new Error("TSN_FUNDING_ACCOUNTS_DIFFERS_FROM_AUTHORIZATION")
 
 ## buildCompleteTsnFundingRequest
 
-Attach one exact wallet-approved deposit to its original ready work; never creates an intent.
+Attach the wallet's detached deposit approval to the original funding work.
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 71](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L71).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 101](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L101).
 
 ```ts
-buildCompleteTsnFundingRequest(params: { request: CreateIntentRequest; readiness: TsnFundingReadiness; workId: string; senderFundingDepositTxB64: string; senderFundingBlockhashContext: SenderFundingBlockhashContext; tcapProgramId?: PublicKey; }): CompleteTsnFundingRequest
-```
-
-Direct failure expressions:
-
-```text
-new Error("TCAP_SIGNED_DEPOSIT_WIRE_INVALID")
+buildCompleteTsnFundingRequest(params: { request: CreateIntentRequest; readiness: TsnFundingReadiness; workId: string; ownerSignature: Uint8Array; tcapProgramId?: PublicKey; }): CompleteTsnFundingRequest
 ```
 
 ## CompleteTsnFundingRequest
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 26](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L26).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 27](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L27).
 
 ```ts
 export type CompleteTsnFundingRequest = {
@@ -54,14 +48,29 @@ export type CompleteTsnFundingRequest = {
   authorizationSignature: string;
   expectedStateVersion: number;
   authorizationPayloadCommitment: string;
-  senderFundingDepositTxB64: string;
-  senderFundingBlockhashContext: SenderFundingBlockhashContext;
+  senderFundingDepositPermit: SignedTcapDepositPermit;
 };
+```
+
+## createTsnFundingDepositPermit
+
+Prepare a native permit from the exact accounts and amount in the original verified funding readiness.
+
+Import from `@trustlink/tsn-sdk`. [Implementation, line 71](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L71).
+
+```ts
+createTsnFundingDepositPermit(params: { request: CreateIntentRequest; readiness: TsnFundingReadiness; workId: string; tcapProgramId?: PublicKey; }): { readiness: TsnFundingReadiness; terms: TcapDepositPermitTerms; permit: { tcapProgramId: PublicKey; delegate: PublicKey; receipt: PublicKey; digest: Buffer<ArrayBuffer>; message: Buffer<ArrayBuffer>; args: Buffer<ArrayBuffer>; }; }
+```
+
+Direct failure expressions:
+
+```text
+new Error("TSN_FUNDING_READINESS_EXPIRED")
 ```
 
 ## TsnFundingReadiness
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 8](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L8).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 9](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L9).
 
 ```ts
 export type TsnFundingReadiness = {
@@ -76,7 +85,7 @@ export type TsnFundingReadiness = {
 
 ## TsnFundingStatus
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 17](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L17).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 18](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L18).
 
 ```ts
 export type TsnFundingStatus = {
@@ -93,7 +102,7 @@ export type TsnFundingStatus = {
 
 Wait for Receiver-verified readiness; aborting never signs or submits funding.
 
-Import from `@trustlink/tsn-sdk`. [Implementation, line 95](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L95).
+Import from `@trustlink/tsn-sdk`. [Implementation, line 116](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/funding-authorization.ts#L116).
 
 ```ts
 waitForTsnFundingReadiness(params: { workId: string; getStatus: () => Promise<TsnFundingStatus>; signal?: AbortSignal; pollIntervalMs?: number; timeoutMs?: number; }): Promise<TsnFundingStatus>

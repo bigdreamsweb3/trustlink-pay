@@ -10,8 +10,8 @@ external integration. Solana provides execution, ordering, consensus and
 finality. The project is still developing its experimental first release,
 **v1**, with a mobile money experience as its goal.
 
-Native wallet-to-TIN credit separates an exact sender-signed reserve deposit
-from a later independently verified hidden-head state transition. Receiver
+Native wallet-to-TIN credit uses an exact owner-signed deposit permit and a
+later independently verified hidden-head state transition. Receiver
 coordinates work and leases, Node verifies funding and prepares the proof,
 Cranker submits permitted transactions, and Mother authority co-signs
 settlement. The diagram describes current source, with configuration and live
@@ -29,7 +29,7 @@ flowchart TB
         direction TB
         A["Review recipient identity<br/>TIN, display name and resolved owner commitment"]
         B["Create private funding note; approve payment<br/>TIN, asset, amount, fee, nonce, expiry and note commitment"]
-        C["After Node readiness: explicitly approve funding<br/>Fresh blockhash and exact TCAP deposit signature"]
+        C["After Node readiness: sign one-time deposit permit<br/>Wallet sends exact SPL approval if needed"]
         A --> B
     end
 
@@ -44,16 +44,16 @@ flowchart TB
     subgraph NODE["3. TSN Node — funding verification"]
         direction TB
         G["Verify signed intent, recipient and asset<br/>Read advisory wallet balance; sign FUNDING_READY"]
-        GD["Check remaining block height and attach signed deposit<br/>Receiver creates settlement; Node verifies unchanged wire"]
+        GD["Check signed permit against original readiness<br/>Receiver attaches permit and creates settlement"]
         H["Return final signed VERIFIED projection<br/>Cranker receives permitted execution fields"]
         G --> C --> GD --> H
     end
 
-    subgraph FUNDING["4. First Solana transaction — reserve funding"]
+    subgraph FUNDING["4. Solana reserve deposit — permit redemption"]
         direction TB
-        I["Cranker checks attestation and leases funding<br/>Submit unchanged owner-signed wire"]
-        J["TCAP verifies exact vault transfer delta<br/>Append funded leaf; increase assets and pending liability atomically"]
-        K["Receiver records funding CONFIRMED<br/>Linked settlement becomes eligible for Node verification"]
+        I["Cranker verifies attestation and leases funding<br/>Select fresh hash; sign and checkpoint deposit"]
+        J["TCAP verifies Ed25519 permit and allowance<br/>Transfer tokens, append funded leaf and record receipt atomically"]
+        K["Receiver records finalized deposit and receipt<br/>Linked settlement becomes eligible for Node verification"]
         I --> J --> K
     end
 
@@ -125,15 +125,14 @@ flowchart TB
     class AC chain;
 ```
 
-The SDK signs a canonical TIN-targeted authorization using resolved display
-identity and owner commitment; credentials are not invented message fields.
-Its reserve-deposit wire binds depositor, config, asset entry, reserve state,
-source, vault, mint, token program, global funding root and note commitment. Node validates the actual message,
-signature, registered decimals, amount/accounts and simulation before a
-Cranker can submit that unchanged wire. Message-only ingress first reaches signed
-Node readiness; explicit funding approval obtains a fresh hash and completes the
-same intent. Receiver creates the linked settlement reference at attachment, and confirmed funding gates Node's settlement
-verification lease.
+The wallet signs a canonical TIN-targeted authorization using the resolved
+identity. After Node readiness, explicit funding approval signs a one-time
+permit binding the source, destination reserve, asset, amount, expiry and
+funding note. The owner signs and pays for a separate SPL allowance when
+needed. Cranker prepares the permitted deposit with a fresh blockhash and
+pays its fee and receipt rent. Receiver links settlement when the permit
+attaches. Node verifies the finalized deposit and receipt before preparing the
+credit. [Funding ABI](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/credit-abi.md#one-time-deposit-permit)
 
 Settlement preparation rechecks confirmed funding, TIP/current private state and a current or retained authenticated funding root in the canonical global TCAP account. Node binds an encrypted owner record and freshly blinded amount commitment, proves locally and returns the attested public execution. Cranker obtains lease-bound Mother signing and submits `tin_credit_v1` followed by Memo. TSNP → TCAP → GPRU advances root/epoch transcript, with readonly reserve and no individual liability reclassification. TCAP owns the separate aggregate accounting; GPRU verifies its complete 2–64-credit proof. No pool capture or two-depositor wait remains. See [ABI](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/credit-abi.md).
 
@@ -152,12 +151,11 @@ The primary privacy target is to hide TIN participation from public observers an
 
 The experimental replacement has pinned witness/prover adapters, isolated real credit/epoch proof tests and native verification. [November 7 evidence](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261107-private-credit-epoch.md) preserves the earlier offline checks and activation gaps. The [November 16 test record](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/experiments/EXP-20261116-private-credit-epoch.md) records two confirmed private credits in one epoch and its successful aggregate accounting. Public-observer unlinkability, owner-history completeness, debit and exit, and provider rewards require separate evidence. November 2–5 receipts belong to older amount-public ABIs.
 
-An expired wallet-signed funding wire requires a rebuilt transaction and fresh
-wallet signature. A stale root/proof or lease requires current-state
-re-verification before settlement submission. A failed settlement transaction
-rolls back its credit changes and cannot undo an earlier confirmed deposit.
-Confirm funding, settlement result/root/liabilities and owner Memo recovery
-separately; an accepted request or a visible signature alone is insufficient.
+Reconcile the permit receipt and exact finalized deposit before replacing an
+uncertain funding attempt. A stale root, proof or lease requires current-state
+verification before settlement submission. A failed settlement rolls back its
+credit changes while the earlier deposit remains in the reserve. Confirm
+funding, settlement state and owner Memo recovery independently.
 
 ## Distinct retained capabilities
 
@@ -169,6 +167,16 @@ not prove live delivery, and native-credit evidence must not be generalized
 to them. [State and route diagrams](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/state-and-route-diagrams.md)
 and [component records](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/docs/laboratory/components.md) explain these
 boundaries. ZK-PRU is retired historical context, not an integration target.
+
+## Private Channel checkpoint pilot
+
+The experimental source adds a separate TCAP vault and funding tree for each
+channel and accepted classic SPL asset. GPRU verifies a two-slot checkpoint
+for funded issuance, private transfers, and up to one atomic public payout.
+TCAP matches the proof's publication digest to the two 128-byte Memo records
+per slot supplied in TCAP instruction data. The upstream Private Channels
+adapter, owner TIP encryption and recovery, and Devnet verification remain
+pending. [Pilot details](tsn-docs/layers/tcap.mdx#private-channel-checkpoint-pilot)
 
 ## Start here
 

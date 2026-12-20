@@ -5,28 +5,19 @@ import { createReadyWork } from "./create-ready-work.mjs";
 import { readWork } from "./read-work.mjs";
 import { responseJson } from "./response-json.mjs";
 
-/** Readiness authorizes later approval while preserving private preflight data and Cranker ineligibility. */
+/** A complete ingress is encrypted for Node and remains ineligible until Node verifies it. */
 export async function readinessPrivacyTest(fixture) {
   const context = createCaseDependencies(fixture);
-  const { work, evidence, leased } = await createReadyWork(context);
-  assert.equal(work.status, "FUNDING_READY");
-  assert.equal(work.fundingPhase, "AUTHORIZATION");
-  assert.equal(work.stateVersion, leased.stateVersion + 1);
-  assert.equal(work.nodeLease, null);
-  assert.deepEqual(context.crankerWakes, []);
-  assert.equal(await context.leaseCranker("synthetic-cranker", ["AUTHORIZED_FUNDING"]), null);
+  const { work } = await createReadyWork(context);
   const stored = await readWork(context, work.id);
-  assert.doesNotMatch(JSON.stringify(stored), /private-1000000|private-route|"authorizationPreflight"/);
-  const node = await context.forNode(work.id);
-  assert.deepEqual(node.authorizationPreflight, evidence.authorizationPreflight);
-  assert.deepEqual(node.fundingReadinessReceiverLease, evidence.receiverLease);
+  assert.equal(stored.status, "RECEIVED");
+  assert.equal(stored.fundingPhase, "SIGNED_PERMIT");
+  assert.doesNotMatch(JSON.stringify(stored), /private-1000000|private-route|senderWallet|fundingNote|senderFundingDepositPermit/);
   const response = await context.getPublicStatus({ NextResponse: { json: responseJson }, createHash,
-    getWork: readWork.bind(null, context), ...context.dependencies }, {}, { params: Promise.resolve({ id: work.id }) });
+    getWork: readWork.bind(null, context) }, {}, { params: Promise.resolve({ id: work.id }) });
   assert.equal(response.status, 200);
-  assert.equal(response.data.fundingPhase, "AUTHORIZATION");
-  assert.equal(response.data.fundingReady, true);
-  assert.equal(response.data.authorizationPayloadCommitment, work.authorizationPayloadCommitment);
-  assert.deepEqual(response.data.fundingReadiness, evidence.fundingReadiness);
-  assert.equal(response.data.settlement, null);
-  assert.doesNotMatch(JSON.stringify(response.data), /private-1000000|private-route|nodeEncryptedPayload|authorizationPreflight|senderWallet/);
+  assert.equal(response.data.status, "pending");
+  assert.deepEqual(response.data.result, null);
+  assert.doesNotMatch(JSON.stringify(response.data), /private-1000000|private-route|nodeEncryptedPayload|senderWallet|senderFundingDepositPermit/);
+  assert.equal(await context.leaseCranker("synthetic-cranker", ["AUTHORIZED_FUNDING"]), null);
 }

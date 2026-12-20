@@ -48,32 +48,22 @@ TinseNnU588NkmRZBe4ADJbxqrqQma92678UFP6VuwT
 
 ## Deploy Toolchain
 
-Use the devnet-compatible Solana/SBF toolchain:
+Devnet enables sBPF v3 and disables new deployments and upgrades of v0–v2.
+Build TIP in the shell where the v3-capable `cargo-build-sbf` is installed
+and select `--arch v3` explicitly. On a Windows setup with the builder in
+WSL, the root npm task forwards the build to Ubuntu. TIP pins `solana-program`
+to `1.18.26`.
 
-```bash
-solana --version            # solana-cli 1.18.x
-cargo build-sbf --version   # solana-cargo-build-sbf 1.18.x
-anchor --version            # anchor-cli 0.30.1
-```
-
-Program crates are pinned to `1.18.26`, but the deploy toolchain can be any compatible Solana/SBF `1.18.x` release.
-
-`Anchor.toml` intentionally does not set `solana_version`. The repository verifies the active Solana/SBF toolchain with `npm run deploy:doctor` instead, so Anchor does not try to auto-download Solana during deploy.
-
-The lockfile must stay compatible with the Cargo version bundled in Solana/SBF 1.18. In practice:
+`Anchor.toml` leaves `solana_version` unset so Anchor does not select and
+download a Solana toolchain. `deploy:doctor` checks the Agave 4 builder and
+platform-tools v1.54 or newer. The deploy task uses `anchor deploy` with
+the existing TIP program keypair and the selected Agave CLI on `PATH`.
+Keep the lockfile pins for local Anchor and IDL checks.
 
 - keep `Cargo.lock` at format version 3
 - keep `blake3` at `1.5.5`
 - keep `zeroize_derive` at `1.4.3`
 - keep `proc-macro-crate` at `3.3.0`
-
-Run:
-
-```bash
-npm run deploy:lockfiles:stabilize
-npm run deploy:doctor
-npm run tip:deploy
-```
 
 After deployment, initialize the global registry state before issuing a
 private TIN:
@@ -90,16 +80,12 @@ This is an idempotent Devnet operation. It creates the global-state PDA once;
 it does not issue a TIN. A fresh private TIN must subsequently be created
 through the SDK, Node, and generic Cranker flow.
 
-Do not deploy with Solana/SBF 3.x or standalone `cargo-build-sbf 4.x` until the target cluster supports that sBPF bytecode.
-
 ## Failed Deploy Buffers
 
-If deploy fails after creating a buffer, close the buffer before retrying:
-
-```bash
-solana program show --buffers --url devnet
-solana program close <BUFFER_ADDRESS> --buffer-authority ~/.config/solana/id.json --url devnet
-```
+After an interrupted upgrade, compare the retained buffer and deployed
+ProgramData with the intended artifact before retrying. Preserve the buffer
+signer to resume the same artifact. For a v3 replacement of a failed v0
+upload, use a different buffer so the existing one can be reconciled separately.
 
 ## Related Docs
 

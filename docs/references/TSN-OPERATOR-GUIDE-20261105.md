@@ -314,3 +314,141 @@ Rust passed 26 Windows checks and 27 WSL checks. Focused checks covered the exis
 The proof test used the retained Circom WASM calculator to generate WTNS from a Rust-prepared, SDK-shaped signed partial exit. Rapidsnark v0.0.8 generated a proof with the new exit-specific key. The existing JavaScript Node verifier accepted the serialized proof using its verification-only configuration. It rejected swapped public roots and separate changes to the public payout amount and destination commitment. The test used synthetic signed data and the development key set. [Proof test](../../tsn-protocol/services/tsn-gpru-prover/src/preparation/application.rs)
 
 Live settlement needs an authenticated Node executor that resolves current chain context and independently approves the public statement; Receiver ingress with encrypted requests, shared-root leases, signed checkpoints and finalized receipt reconciliation; Cranker execution and Mother inspection of the exact `tin_exit_v1` instruction and following Memo; and SDK finalized exit receipt and owner-Memo recovery. It also needs a reviewed key set and verifier enrollment plus compatible native hardware, reconciled backing, governance enablement, and a canonical destination account. These preparations do not establish an on-chain payout. [Operating steps](../RUN-YOUR-OWN-TSN.md#tin-to-public-wallet-exit-development)
+
+## Devnet sBPF v3 upgrade recovery (2026-12-08)
+
+At finalized context slot 530799987, Devnet had activated sBPF v3 and prohibited new v0–v2 deployments and upgrades. The retained TSNP buffer matched the complete 1,120,232-byte v0 build. ProgramData still held the earlier image at deployment slot 527287106. Unsigned upgrade simulation on the configured provider and public Devnet returned `Detected sbpf_version required by the executable which are not enabled`.
+
+The Windows npm tasks now enter Ubuntu before invoking the SBF builder. The deploy doctor and both wrappers select the installed Agave toolchain and explicitly target v3. The build stages the ELF and validates its machine and version fields before publishing it. TSNP, TCAP and GPRU choose their default buffer signer by program and artifact SHA-256. TIP's first Rust build also exposed a stray prefix in its error module import, which was corrected. [Devnet commands](../DEVNET-BUILD-DEPLOY.md#current-devnet-upgrades) · [TIP import](../../tsn-protocol/programs/tip/src/error.rs)
+
+`npm run deploy:doctor` and `npm run tip:build` completed from Windows. The TSNP, TCAP and GPRU build-only npm commands completed in WSL. Agave 3.1.12 with platform-tools v1.52 built the v3 standard library from bundled source under the locked project builds. The verified v3 ELF sizes were 167,672 bytes for TIP, 865,376 for TSNP, 1,401,256 for TCAP and 557,248 for GPRU. Each fit its observed ProgramData capacity.
+
+A local `solana-sbpf` 0.13.1 verifier accepted all four ELF files with v3 enabled and Agave 3.1.12's syscall names registered. The two offline deploy suites passed 47 tests on Windows, covering the WSL handoff, wrong-version ELF rejection, buffer isolation, provider fallback and upload retries. Devnet checks used read-only RPC and unsigned simulation. Live upgrades with the replacement binaries remain unverified.
+
+## WSL DNS deployment preflight (2026-12-08)
+
+Agave 3.1.12 reproduced `Error: error sending request for url` for both Helius and public Devnet on Ubuntu WSL. Both hostnames resolved in Windows, and HTTPS from Ubuntu succeeded when given the Windows-resolved addresses. Ubuntu's static nameserver timed out. Replacing it with the active Windows resolver briefly restored DNS, then that server also stopped answering from Ubuntu. Direct DNS queries to Google Public DNS and Quad9 both succeeded for the two Devnet hostnames. Ubuntu was configured to use those resolvers and the original resolver settings were backed up. WSL needed no restart.
+
+Across three read-only checks over one minute, Ubuntu resolved both hostnames and confirmed public Devnet's genesis hash. The same Agave CLI verified the genesis hash and read ProgramData capacity through each workspace's configured Helius RPC. The v3 artifacts for TSNP, TCAP and GPRU each fit their respective capacities. No transactions were signed or submitted.
+
+A regression test reproduced the wrapper aborting on the bare Agave error. With the fix, it retries that read, verifies the backup before selecting it and redacts RPC credentials. `node --test scripts/tests/devnet-program-deploy.test.mjs scripts/tests/tip-program-deploy.test.mjs` passed 48 offline tests on Windows. [WSL DNS recovery](../DEVNET-BUILD-DEPLOY.md#repair-wsl-dns-before-retrying)
+
+## Agave upload CLI and the active v3 feature (2026-12-08)
+
+The TIP and TSNP v3 artifacts reached Agave 3.1.12's local ELF check and were rejected before upload. Agave 3.1.12 looks for the v3 feature account `BUwGLeF3Lxyfv1J1wY8biFHBB2hrk2QhbNftQf3VV3cC`, which was absent from finalized Helius and public Devnet reads. Agave 4.2.2 recognizes the active v3 account `5cC3foj77CWun58pC51ebHFUWavHWKarWyR5UUik7dnC`, activated at slot 461808000. Both endpoints also showed the v0–v2 deployment restriction active from slot 528768000. The TSNP v3 buffer signer from the failed attempt had no corresponding Devnet account at the time of the check.
+
+The official Agave 4.2.2 Linux archive matched its published SHA-256. Its CLI was installed alongside the existing WSL compiler and selected by both wrappers. The `cargo-build-sbf` and platform-tools selection stayed on 3.1.12 and v1.52. Agave 4 uses QUIC by default, so both wrappers use `--use-rpc` only for RPC transport and leave feature verification enabled. The PowerShell `npm run deploy:doctor` selected the expected versions. [Upload procedure](../DEVNET-BUILD-DEPLOY.md#upgrade-from-the-v3-artifacts)
+
+The 4.2.2 CLI confirmed Devnet and both active feature IDs through Helius and public Devnet. Finalized ProgramData reads confirmed that all four local artifacts fit. The local sBPF verifier revalidated all four v3 ELFs, and both offline deploy suites passed 51 tests. The live uploads and post-upgrade byte comparisons remain pending.
+
+## Current-format sBPF v3 artifacts and Anchor upload (2026-12-08)
+
+Agave 4.2.2 rejected the earlier v1.52 artifacts with `invalid file header`. The exact `solana-sbpf` 0.21.1 parser reproduced the failure for all four programs. The older linker emitted machine ID `263` and the previous segment layout. The current v3 loader expects `EM_BPF` (`247`), with read-only data and bytecode at the current virtual addresses. The previous local verifier used `solana-sbpf` 0.13.1 and established compatibility only with that parser.
+
+The verified Agave 4.2.2 bundle supplies `cargo-build-sbf` 4.1.0. The official platform-tools v1.54 archive matched its published SHA-256 and was installed in the WSL cache. The npm wrappers build the current v3 format and call `anchor deploy` with the resolved Agave CLI first on its process `PATH`. They pass the exact program keypair and verified provider settings. GPRU uses its dedicated keypair because its default `target/deploy` keypair resolves to another address. [Build and deploy procedure](../DEVNET-BUILD-DEPLOY.md#build-the-v3-artifacts)
+
+The 55 offline wrapper tests passed on Windows. An installed Anchor 0.30.1 fixture resolved all four artifact and keypair paths and forwarded the expected arguments to a stub Solana CLI. No live signing or program submission occurred in these checks.
+
+The first v1.54 build reported 4,224- and 4,736-byte frames for `RegisterTsnAuthorizationV1` and `MigrateAssetEntryCustodyGraphV2` against the 4,096-byte sBPF frame. Both validators now allocate the large decoded accounts on the heap using Anchor's `Box<Account<…>>`. The account constraints and serialized instructions retain their existing ABI. Rebuilding TCAP and TSNP cleared both stack diagnostics. Disassembly of the corrected TCAP ELF confirmed the direct local stack accesses in both validators fit inside their frames. [Registration context](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/legacy.rs) · [Migration context](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/migrate_asset_entry_custody_graph_v2.rs)
+
+`npm run tip:build` and `node scripts/devnet-program-deploy.mjs build all` completed, followed by build-only reruns of TCAP and TSNP after the stack correction. The `solana-sbpf` 0.21.1 ELF parser and bytecode verifier accepted all four current artifacts as sBPF v3. The PowerShell deploy doctor selected the new WSL toolchain, and the configured Helius endpoint and public Devnet both returned the expected genesis hash from WSL.
+
+Finalized public Devnet at context slot 530,877,753 returned ProgramData payload capacities of 376,792 bytes for TIP, 1,574,144 for TSNP, 1,856,512 for TCAP and 667,648 for GPRU. Each current binary fits its allocation. The live upgrade and program execution remain pending.
+
+```text
+158984  4aa4106989168007cb7bb5fe36faa36d1478d68ba2d7608e85bb61d48ae37495  tins_program.so
+745016  b7830eec9a030fe36fd8788f654405a28a4f7b53a3f42acd7f0398d024fc6096  trustlink_escrow.so
+1172408 9a4e41f3f0ae6fc5b8c194f6db9b1a72968da8474c44ca909ff4409e8e40c5cc  tcap.so
+483160  ef4b8ad2c78b27030b34c761a2778aadc6f2a7b437ab5f401f8965eab8037e88  tsn_gpru_proof_contract.so
+```
+
+## TCAP Private Channel checkpoint, December 9, 2026
+
+This baseline used a classic SPL vault, independent funding root/history and backing per channel and asset. Genesis in that circuit derived from two empty 32-level binary trees. TCAP tracked the exact route-local predecessor and sequence and invoked the pinned GPRU verifier for a two-slot, eleven-input checkpoint. Publication validated four fixed 128-byte Memo records from instruction data. One proven burn could pay the bound token account and decrease backing in the same checkpoint transaction. [TCAP source](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/private_channel_checkpoint.rs) · [GPRU source](../../tsn-protocol/programs/gpru/src/channel_checkpoint.rs)
+
+`npm run tcap:program:build:devnet` and `npm run gpru:program:build:devnet` passed with the selected Agave 4.2.2 CLI, `cargo-build-sbf` 4.1.0 and platform-tools v1.54. An offline locked TCAP host test run with the `cpi` feature passed 54 tests with one explicit skip. The earlier unfiltered run failed `funding::tests::canonical_commitment_test_vector_is_stable` in the existing, unedited funding code. The GPRU native suite passed 19 tests with four gated tests skipped.
+
+`node --test scripts/private-channels-lab/transactions.test.mjs` passed all three unsigned transaction tests, covering route and funding isolation, exact publication/checkpoint data and Solana packet size, and verifier enrollment. The checkpoint fixture compiled with 127,643 nonlinear constraints and eleven public inputs. It accepted five witnesses, rejected 15 invalid witnesses, verified separate deposit, transfer and payout development proofs, and rejected four alterations of their public statement. [Full fixture scope](../laboratory/experiments/EXP-20261209-private-channel-validity-batch.md#integrated-checkpoint-verification)
+
+A separate GPRU host run set `TSN_GPRU_CHANNEL_PROOF_FIXTURE` to the ignored `build/flex-checkpoint-dev/rust-fixture.bin` under the research package. The Rust verifier accepted the withdrawal proof in Solana encoding and rejected an independent alteration to each of its eleven public fields.
+
+The [operator sequence](../RUN-YOUR-OWN-TSN.md#private-channel-checkpoint-development) describes the distinct verifier and route setup. Both edited MDX pages compiled, and 27 scoped links and heading fragments resolved across seven pages. Upstream Private Channels execution and adapter evidence, owner TIP key enrollment and recovery, and finalized Devnet execution remain pending.
+
+## TCAP four-way private checkpoint, December 9, 2026
+
+The pilot now derives the private genesis from two empty 16-level Poseidon4 trees. The circuit uses 32-bit balance positions and spent-note indexes, and TCAP funding remains a separate 32-level binary tree. The occupied predecessor authenticates its key and old ranges, with key validation on first insertion and range checks on successor balances and nonces. The eleven public fields and two-slot checkpoint retain their existing encoding. Route setup requires a fresh channel ID and the enabled verifier generated for the four-way circuit. [Current pilot procedure](../RUN-YOUR-OWN-TSN.md#private-channel-checkpoint-development)
+
+The locked, offline TCAP host test `channel_genesis_matches_independent_poseidon_vector` passed against independent vectors for the private empty tree, binary funding tree and composite genesis. In WSL, the build-only command `node scripts/devnet-program-deploy.mjs build tcap` passed with `TRUSTLINK_AGAVE_BIN` pointing to the installed Agave 4.2.2 release. The inspected build output contained no stack diagnostics.
+
+The checkpoint compiled with 92,241 nonlinear constraints and eleven public inputs. Six valid witnesses passed the R1CS check and 21 invalid witnesses were rejected. The R1CS SHA-256 is `b91dfdcadbd1706f419d4e8d8bcf969dd476c25a5a8caf1dce21e11819d87aa5`. [Four-way proof experiment](../laboratory/experiments/EXP-20261209-private-channel-validity-batch.md#four-way-checkpoint)
+
+The checkpoint fixture runner completed its `--ptau` and `--keep` run using the local prepared file. Fresh deposit, transfer, and withdrawal proofs verified. The verifier rejected altered Memo and slot-order digests, destination, and payout amount. The single matched transfer benchmark verified both proofs and recorded 35.12 seconds for the binary witness plus proof and 27.82 seconds for the four-way equivalent. The timings and key-size tradeoff are in the experiment. Raw sample timings are retained locally in the research package's ignored `build/checkpoint-transfer-benchmark-V0PBGM/samples.json`.
+
+The GPRU host verifier accepted the optimized withdrawal proof in Solana wire encoding and rejected an independent alteration to each of its eleven public fields. The locked offline test `checkpoint_proof_uses_solana_encoding_and_binds_every_public_input` used `TSN_GPRU_CHANNEL_PROOF_FIXTURE` set to the local `build/checkpoint-MqArfY/rust-fixture.bin` in the research package.
+
+Seven offline receipt and wire tests passed. Four mocked-RPC tests covered reported order, exact wire matches, rejection of failed or duplicate matches, and predecessor continuity. Three unsigned transaction tests covered route and funding isolation, publication and checkpoint encoding, Solana packet size, and verifier enrollment. Upstream adapter authorization and finalized Devnet execution remain pending.
+
+## Private Channel SDK and Devnet readiness, December 9, 2026
+
+The SDK now owns channel PDA derivation, unsigned instruction construction, finalized route reads, deposit preparation and channel funding-note commitment derivation. The lab uses the SDK's builders. The browser façade exposes the channel read and deposit helpers, while XP's sender still calls the native credit services. Node, Receiver and Cranker need a channel work contract, a live checkpoint witness and prover dispatcher, authenticated TIP channel-key enrollment and owner recovery before XP can complete a channel payment. [SDK contract](../../tsn-protocol/sdks/tsn-sdk/README.md#private-channel-pilot)
+
+`npm run tsn:sdk:build` and `npm run tsn:sdk:browser:build` passed. All fourteen focused channel tests passed, including the lab receipt and wire checks, the pinned finalized route and unsigned deposit checks, and independent checkpoint funding-note parity. The full SDK suite passed 143 of 148 tests and reproduced the five TIN seed-envelope and creation fixture failures previously documented here. The SDK build also resolves the existing TCAP SDK at its current package location.
+
+Eight SDK examples typechecked and thirteen offline example scenarios passed. Both WSL Bash examples passed syntax validation. Five changed SDK MDX pages compiled and 73 SDK reference links resolved. The full documentation syntax tool stopped at a missing JSDOM file in the temporary parser installation.
+
+At finalized Devnet slot `531247481`, the TIP and TSNP program bytes matched their local SBF artifacts. GPRU and TCAP were executable with older artifacts, and their ProgramData accounts need room for the new builds. The existing WSL wrapper selects Agave 4.2.2 and uploads through Anchor. [Exact update and byte comparison](../RUN-YOUR-OWN-TSN.md#private-channel-checkpoint-development)
+
+At finalized slot `531246509`, TCAP was unpaused and Circle Devnet USDC was an active, approved, deposit-enabled classic SPL asset with token ID `1`. The retained four-way verifier PDA `6Um5QTPkidLXepGV246JxVVMfAsw8osRK8RXbBtFGcak` was absent. The USDC asset entry's `withdrawals_enabled` flag was false, and current governance source has no instruction that enables that flag. The checkpoint's payout reads this flag independently of the public exit policy. A funded round-trip pilot requires a governed payout path. [Payout guard](../../tsn-protocol/programs/tcap/programs/tcap/src/instructions/private_channel_checkpoint.rs) · [Asset governance source](../../tsn-protocol/programs/tcap/programs/tcap/src/asset_governance.rs)
+
+The Windows and Ubuntu readiness probes found no local service listeners. The hosted Receiver and gateway timed out from this workstation, while public Solana RPC returned the expected Devnet genesis hash. The [reference service startup](../RUN-YOUR-OWN-TSN.md#hosted-receiverrpc-with-a-local-node) uses hosted Receiver and RPC with local Node, Cranker and XP. Program upgrades, pilot activation, service startup and finalized channel payment were unverified in this check.
+
+## Devnet upload progress, December 10, 2026
+
+The shared Anchor wrapper reads each attempt's staging buffer at confirmed commitment and compares it with the local ELF. The terminal shows matching nonzero bytes and an exact-match message when the full buffer agrees, including zero padding. The watcher stops when Anchor exits and records read failures independently of the upload result. TIP uses an artifact-specific temporary signer so an interrupted attempt can resume against the same buffer. The existing all-program deploy command reaches the same wrapper for all four programs. [Deployment and retry procedure](../DEVNET-BUILD-DEPLOY.md#upgrade-from-the-v3-artifacts)
+
+The offline test command was `node --test scripts/tests/devnet-upload-progress.test.mjs scripts/tests/devnet-program-deploy.test.mjs scripts/tests/tip-program-deploy.test.mjs`. Windows passed all 59 tests. Ubuntu passed 58 with the Windows-only forwarding test skipped. The fixtures covered partial and exact staging, RPC and account errors, cancellation, retained-buffer recovery across transports, and TIP signer reuse and cleanup. Scoped documentation link and whitespace checks passed. A live deployment using this watcher remains unverified.
+
+## TCAP one-time deposit permit, December 10, 2026
+
+The native staged flow now attaches a detached owner permit after `FUNDING_READY`. Cranker payer-signs with a fresh confirmed blockhash, checkpoints its attempt and sends the deposit. TCAP creates a permanent receipt with the exact transfer and funded-note append. Only a finalized matching receipt and deposit let Node prepare the linked credit. The isolated Private Channel instruction uses the same permit scheme with its own vault and funding root. [ABI](../laboratory/credit-abi.md#one-time-deposit-permit)
+
+Five focused TCAP host tests and the locked offline TCAP CPI check passed. The full host test run had one failure in the unmodified `funding::tests::canonical_commitment_test_vector_is_stable`. An isolated WSL build with `cargo-build-sbf` 4.1.0, platform-tools v1.54 and `--arch v3` produced a 1,363,328-byte ELF64 artifact with machine `0xf7`, flags `3` and SHA-256 `5ad00d33fddcdc275e9da9b716d06bda8eea6d3bf68c34a3f88a6519e2661fe2`.
+
+`npm run sdk:build:all`, `npm run tsn:sdk:browser:build` and the Cranker daemon no-emit typecheck passed. Offline checks passed for 21 SDK permit, readiness and channel cases, five Cranker SDK cases, 25 daemon transport and reporting cases, 75 XP route and recovery cases, 23 staged and wallet-funding Node cases, and 54 Receiver cases. Receiver typecheck passed. The broader HTTP fixture still encounters the pre-existing `maxDuration` export mismatch. The SDK documentation verifier typechecked eight examples and the combined payment-guide code and exercised both SPL allowance paths with fixtures. Eight updated public MDX pages compiled directly. The repository-wide syntax helper stopped at an incomplete cached JSDOM installation.
+
+The operator still needs to upgrade TCAP and load matching Receiver, Node, Cranker and XP source before testing a new native Devnet payment. Check the wallet's approval, the separate Cranker fee payer, the TCAP receipt and funded leaf, then the linked credit and owner recovery. No service restart, program deployment or live deposit was verified. [Operator steps](../RUN-YOUR-OWN-TSN.md#hosted-receiverrpc-with-a-local-node)
+
+### XP allowance wallet compatibility
+
+A synthetic wallet reproduced `TIN_CREDIT_ALLOWANCE_TRANSACTION_INVALID` by recompiling the legacy allowance and adding Compute Budget instructions. The corrected SDK verifies the exact approval, account privileges, issued blockhash and owner signature. An XP fixture verifies that the original signed wire reaches mocked RPC and that the permit attaches once after the allowance confirms. The SDK and XP browser builds passed, along with 58 focused tests and both documented offline allowance paths. The live wallet output and original intent's current Receiver status remain unverified. [XP regression](../../scripts/tests/tin-xp-credit-preparation.test.mjs) · [SDK coverage](../../tsn-protocol/sdks/tsn-sdk/tests/tcap-deposit-permit.test.mjs) · [XP operator steps](../RUN-YOUR-OWN-TSN.md#12-diagnose-failures-without-repeating-uncertain-payments)
+
+## XP network status deadline, December 11, 2026
+
+On Windows, the loopback gateway on port 8787 refused the connection. The configured hosted gateway timed out at XP's 2.5-second deadline and returned `getHealth` result `ok` in 3.4 seconds with a longer deadline. XP now supplies ten seconds per status probe. A read-only replay of the updated route selected the hosted gateway and reported native transaction readiness. [XP status route](../../protocol-tests/ui/server.mjs)
+
+The offline XP regression checks that a hosted gateway response after three seconds can be selected when the local gateway fails. All three SDK gateway selection tests passed. The operator can load the updated XP server and select **Network status → Sync now**. [XP regression](../../scripts/tests/tin-xp-credit-preparation.test.mjs) · [XP troubleshooting](../RUN-YOUR-OWN-TSN.md#12-diagnose-failures-without-repeating-uncertain-payments)
+
+## Version-3 funding-root readers, December 17, 2026
+
+Source review confirmed that TCAP serializes the current `TcapFundingMerkleRootV1` account to 10,306 bytes: version 3, 128 history entries of root/count/leaf, cursor and count at offsets 10301 and 10303, and the legacy-tail marker at 10305. The setup utility, GPRU validator, Node decoder, Cranker validator and Private Channel SDK reader now require that layout. Their fixtures use the same offsets and validate the migration marker and leaf fields. The setup utility retains V1/V2 decoding only for its explicit migration preview; the runbook describes its governance-authorized same-PDA migration and read-only default.
+
+`node --test scripts/tests/hidden-head-setup.test.mjs` passed 7/7. The Cranker funding-root regression passed 3/3, and the SDK package build plus focused channel-context suite passed (5/5). The complete Node-local runner passed 204/208 checks with zero failures/errors and the same four artifact-gated skips as the retained November 16 baseline (137/141); `sourceUnchanged=true`. Its report records 51.516 seconds and synthetic/local scope with real HTTP blocked. The funding fixture's first run exposed an integer-to-bytes serialization error; the corrected fixture serializes each leaf as 32-byte big-endian data, and the final complete rerun passed.
+
+Commands ran in their package directories as follows:
+
+```powershell
+# Workspace root
+node --test scripts/tests/hidden-head-setup.test.mjs
+
+# tsn-protocol/services/tsn-cranker-op-daemon
+node --import tsx --test tests/funding-root.test.ts
+
+# tsn-protocol/sdks/tsn-sdk
+npm run build
+node --test tests/private-channel-context.test.mjs
+
+# tsn-protocol/services/tsn-node
+..\..\..\.venv\Scripts\python.exe -m testing.run_suite --report-dir C:\Users\codepara\AppData\Local\Temp\tsn-node-v3-root-20261217-retry1 --native-library C:\Users\codepara\Desktop\trust-link\tsn-protocol\programs\gpru\target\node-native-funded-note\release\tsn_gpru_proof_contract.dll
+```
+
+Static validation passed `node --check scripts/hidden-head-setup.mjs`, `node --check scripts/tests/hidden-head-setup.test.mjs`, and `node --check tsn-protocol/sdks/tsn-sdk/tests/private-channel-context.test.mjs`. Python AST parsing passed for the updated Node decoder, funding contract, funding fixtures, malformed-history cases and TCAP SBF fixture. Focused TypeScript no-emit checks passed for the Cranker funding-root validator and SDK channel-context reader. `documentation-audit.py inventory` covered 414 documents; `generate-claim-register.py` passed all 36 explicit rules after two stale selectors for earlier permit-flow edits were aligned to their current source descriptions. `documentation-audit.py check` reports 12 existing broken local links, none introduced by this change. The scoped Git whitespace checks passed. The MDX syntax tool could not start because the cached JSDOM package is missing `xhr-sync-worker.js`. No Rust/SBF build, deployment, chain migration, service reload or signing was performed for this correction; compiled-program and live-chain acceptance remain unverified.

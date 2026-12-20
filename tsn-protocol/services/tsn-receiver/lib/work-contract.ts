@@ -1,5 +1,5 @@
 /** Stable Receiver work-contract interface; implementations live in named functional components. */
-export type { WorkKind, WorkStatus, ReceiverWork, PayloadDelta, SignedFundingAttachment } from "./contracts/models";
+export type { WorkKind, WorkStatus, ReceiverWork, PayloadDelta } from "./contracts/models";
 export { isSupportedWorkKind } from "./contracts/kinds/is-supported-work-kind";
 export { nonExecutionContextCommitment } from "./contracts/recovery/non-execution-context-commitment";
 export { hasResolvedNonExecution } from "./contracts/recovery/has-resolved-non-execution";

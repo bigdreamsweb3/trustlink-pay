@@ -27,6 +27,7 @@ import {
   GPRU_PROGRAM_ID,
   GPRU_TCAP_PROGRAM_ID as TCAP_PROGRAM_ID,
 } from "../../../sdks/tsn-sdk/src/tcap-gpru-credit.js";
+import { buildTcapDepositPermitInstructions } from "../../../sdks/tsn-sdk/src/tcap-deposit-permit.js";
 import { resolveSolanaRpcUrls } from "../../../sdks/tsn-sdk/src/rpc.js";
 import { createDbrixSettlementMemoInstruction } from "../src/dbrix/settlement-memo.js";
 import { sendSettlementV1 } from "../src/dbrix/settlement-transport.js";
@@ -38,7 +39,7 @@ import { createCrankerLeaseGate } from "../src/receiver/lease-gate.js";
 import { nativeConflictReason, nativeSigningAvailabilityReason, nativeWorkRetryReason } from "../src/receiver/native-retry.js";
 import { assertFundingRoot } from "../src/dbrix/funding-root.js";
 import { buildPublicTinDebitInstructionsV1 } from "../src/dbrix/tin-debit-transition.js";
-import { createOwnerFundingSubmission, OwnerFundingSubmissionError, readOwnerSignedFunding, sendOwnerSignedFunding } from "../src/dbrix/owner-signed-funding.js";
+import { findTcapDepositPermitRedemption, readSignedTcapDepositPermit } from "../../../sdks/tsn-sdk/src/tcap-deposit-permit.js";
 import {
   getTinsGlobalStatePda,
   getTipRouteMerkleRootV1Pda,
@@ -57,7 +58,7 @@ dotenv.config({ path: resolve(process.cwd(), ".env") });
 
 type Work = {
   id: string;
-  kind: "AUTHORIZED_FUNDING" | "SETTLEMENT" | "TIN_OPERATION" | "TCAP_EPOCH_ACCOUNTING" | "TIN_DEBIT";
+  kind: "AUTHORIZED_FUNDING" | "TIN_OPERATION" | "TCAP_EPOCH_ACCOUNTING" | "TIN_DEBIT";
   stateVersion: number;
   status: string;
   payloadCommitment: string;
@@ -68,6 +69,7 @@ type Work = {
   } | null;
   authorization?: Record<string, unknown> | null;
   result?: Record<string, unknown> | null;
+  fundingPermit?: { digest?: string; commitment?: string } | null;
   crankerLease?: { leaseId?: string; expiresAt?: string; version?: number } | null;
 };
 
@@ -101,6 +103,25 @@ function stableJson(value: unknown): string {
   return JSON.stringify(value) ?? "null";
 }
 
+function auditTcapCreditTransition(value: Record<string, unknown>): Record<string, unknown> {
+  const allowed = new Set([
+    "commitmentRoot", "fundingRootAccount", "previousTcapRoot", "tcapRootSequence", "tokenId", "amountCommitment", "accountingEpoch", "nullifier",
+    "validAfterSlot", "expiresAtSlot", "authorizationDigest", "proof", "memoPayload", "memoBodyPayload", "memoLedgerSlots",
+    "memoDocument", "memoCommitment", "successorBalancePoint", "assetEntry", "tcapConfig", "reserveState",
+    "atomicDeposit", "fundingBaseRoot", "fundingBaseCount",
+  ]);
+  const result = Object.fromEntries(Object.entries(value).filter(([name]) => allowed.has(name)));
+  if (result.proof && typeof result.proof === "object" && !Array.isArray(result.proof)) {
+    const proofFields = new Set(["publicInputs", "proofA", "proofB", "proofC", "actionKind", "tokenId", "amountCommitment", "authorizationCommitment"]);
+    result.proof = Object.fromEntries(Object.entries(result.proof as Record<string, unknown>).filter(([name]) => proofFields.has(name)));
+  }
+  return result;
+}
+
+function sameTcapCreditTransition(left: Record<string, unknown>, right: Record<string, unknown>): boolean {
+  return stableJson(auditTcapCreditTransition(left)) === stableJson(auditTcapCreditTransition(right));
+}
+
 function verifyNodeAttestation(work: Work) {
   const attestation = work.verification?.nodeAttestation;
   const encodedPublicKey = process.env.TSN_NODE_VERIFICATION_PUBLIC_KEY?.trim();
@@ -131,12 +152,7 @@ function verifyNodeAttestation(work: Work) {
   }
   const verifiedPayload = work.verification?.verifiedPayload ?? {};
   const attestedFields: Record<Work["kind"], readonly string[]> = {
-    AUTHORIZED_FUNDING: [
-      "senderSignedFundingTransaction", "senderFundingMode", "senderFundingBlockhashContext", "tcapCreditTransition", "recipientTin",
-      "tokenMintAddress", "amount", "senderWallet",
-      "senderAuthorizationMessage", "senderAuthorizationSignature", "senderAuthorizationNonce",
-    ],
-    SETTLEMENT: ["tcapCreditTransition"],
+    AUTHORIZED_FUNDING: ["senderFundingDepositPermit", "senderFundingMode", "tcapCreditTransition"],
     TIN_DEBIT: ["tcapTinDebitTransition"],
     TCAP_EPOCH_ACCOUNTING: ["tcapEpochAccounting"],
     TIN_OPERATION: [
@@ -152,6 +168,23 @@ function verifyNodeAttestation(work: Work) {
   const executionPayload = Object.fromEntries(
     attestedFields[work.kind].filter((field) => field in verifiedPayload).map((field) => [field, verifiedPayload[field]]),
   );
+  if (executionPayload.tcapCreditTransition && typeof executionPayload.tcapCreditTransition === "object") {
+    const transition = executionPayload.tcapCreditTransition as Record<string, unknown>;
+    const fields = new Set([
+      "commitmentRoot", "fundingRootAccount", "previousTcapRoot", "tcapRootSequence", "tokenId", "amountCommitment", "accountingEpoch", "nullifier",
+      "validAfterSlot", "expiresAtSlot", "authorizationDigest", "proof", "memoPayload", "memoBodyPayload", "memoLedgerSlots",
+      "memoDocument", "memoCommitment", "successorBalancePoint", "assetEntry", "tcapConfig", "reserveState",
+      "atomicDeposit", "fundingBaseRoot", "fundingBaseCount",
+    ]);
+    executionPayload.tcapCreditTransition = Object.fromEntries(Object.entries(transition).filter(([name]) => fields.has(name)));
+    const proof = (executionPayload.tcapCreditTransition as Record<string, unknown>).proof;
+    if (proof && typeof proof === "object" && !Array.isArray(proof)) {
+      const proofFields = new Set(["publicInputs", "proofA", "proofB", "proofC", "actionKind", "tokenId", "amountCommitment", "authorizationCommitment"]);
+      (executionPayload.tcapCreditTransition as Record<string, unknown>).proof = Object.fromEntries(
+        Object.entries(proof as Record<string, unknown>).filter(([name]) => proofFields.has(name)),
+      );
+    }
+  }
   const executionPayloadCommitment = createHash("sha256").update(stableJson(executionPayload)).digest("hex");
   if (attestation.executionPayloadCommitment !== executionPayloadCommitment) {
     throw new Error("Node verification receipt does not match the Cranker execution payload");
@@ -194,13 +227,14 @@ function bs58Encode(bytes: Uint8Array): string {
   return encoded || "1";
 }
 
-async function confirmSignatureViaRpc(connection: Connection, signature: string, label: string, timeoutMs = 90_000) {
+async function confirmSignatureViaRpc(connection: Connection, signature: string, label: string, timeoutMs = 90_000,
+  commitment: "confirmed" | "finalized" = "confirmed") {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const response = await connection.getSignatureStatuses([signature], { searchTransactionHistory: true });
     const status = response.value[0];
     if (status?.err) throw new Error(`${label} transaction failed on chain: ${JSON.stringify(status.err)}`);
-    if (status && ["confirmed", "finalized"].includes(String(status.confirmationStatus))) {
+    if (status?.confirmationStatus === "finalized" || (commitment === "confirmed" && status?.confirmationStatus === "confirmed")) {
       return status;
     }
     await new Promise((resolve) => setTimeout(resolve, 2_000));
@@ -493,46 +527,90 @@ async function processAuthorizedFunding(
   rpcUrl: string,
 ) {
   const payload = work.verification?.verifiedPayload;
-  if (payload?.senderFundingMode !== "tcap_funded_note_v1") throw new Error("TCAP funded-note deposit is required");
-  const funding = readOwnerSignedFunding(payload.senderSignedFundingTransaction, payload.senderFundingBlockhashContext);
-  const submission = createOwnerFundingSubmission(funding);
-  let connection = createSolanaConnection(rpcUrl);
-  const expectedSignature = submission.expectedSignature;
-  const hashFingerprint = submission.blockhashFingerprint;
-  crankerLog(`TCAP deposit submit start workId=${work.id} transactionBytes=${funding.wire.length} ownerSignature=${expectedSignature} blockhashFingerprint=${hashFingerprint} contextSlot=${funding.blockhashContext.contextSlot} lastValidBlockHeight=${funding.blockhashContext.lastValidBlockHeight}`);
-  let signature: string;
-  try {
-    signature = await sendOwnerSignedFunding(connection, funding, submission);
-  } catch (error) {
-    if (error instanceof OwnerFundingSubmissionError && error.reason === "BLOCKHASH_NOT_FOUND") {
-      const fallbackRpcUrl = process.env.TSN_RPC_FALLBACK_URL?.trim() || "https://api.devnet.solana.com";
-      if (fallbackRpcUrl.replace(/\/+$/, "") === rpcUrl.replace(/\/+$/, "")) {
-        throw error;
-      }
-      crankerLog(`TCAP deposit blockhash not recognized by ${displayRpcEndpoint(rpcUrl)}; retrying unchanged signed transaction via ${displayRpcEndpoint(fallbackRpcUrl)}`);
-      connection = createSolanaConnection(fallbackRpcUrl);
-      signature = await sendOwnerSignedFunding(connection, funding, submission, "FALLBACK");
-    } else {
-      throw error;
-    }
+  if (payload?.senderFundingMode !== "tcap_funded_note_v1" || work.verification?.verificationType !== "TSN_TCAP_GPRU_HIDDEN_HEAD_V1") {
+    throw new Error("Node-verified atomic TCAP funding is required");
   }
-  const attempt = submission.attempts.at(-1)!;
-  if (attempt.outcome === "ALREADY_PROCESSED") {
-    crankerLog(`TCAP deposit replay detected workId=${work.id} signature=${expectedSignature}; checking chain status`);
+  const auth = work.authorization;
+  const transition = auth?.transition as Record<string, any> | undefined;
+  const verifiedTransition = payload.tcapCreditTransition as Record<string, any> | undefined;
+  if (auth?.kind !== "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1" || !transition || !verifiedTransition
+      || !sameTcapCreditTransition(transition, verifiedTransition) || transition.atomicDeposit !== true
+      || String(auth.leaseId) !== (work.crankerLease?.leaseId ?? work.id)
+      || Number(auth.leaseVersion) !== Number(work.crankerLease?.version ?? work.stateVersion)
+      || String(auth.leaseExpiresAt) !== work.crankerLease?.expiresAt
+      || Number(auth.expiresAtTs) <= Math.floor(Date.now() / 1000)) {
+    throw new Error("Atomic TCAP authorization does not match the Node attestation and active lease");
   }
-  attempt.phase = "CONFIRM";
-  try {
-    await confirmSignatureViaRpc(connection, signature, "TCAP deposit");
-  } catch {
-    attempt.outcome = "CONFIRMATION_FAILED";
-    throw new OwnerFundingSubmissionError(attempt.outcome, submission);
+  const { terms, ownerSignature, permit } = readSignedTcapDepositPermit(payload.senderFundingDepositPermit, TCAP_PROGRAM_ID);
+  if (terms.route !== "native") throw new Error("Native TCAP funding requires a native deposit permit");
+  const permitDigest = permit.digest.toString("hex");
+  if (work.fundingPermit?.digest && work.fundingPermit.digest !== permitDigest) throw new Error("TCAP permit digest differs from Receiver ingress");
+  if (String(terms.config) !== String(transition.tcapConfig) || String(terms.assetEntry) !== String(transition.assetEntry)
+      || String(terms.target) !== String(transition.reserveState) || String(terms.fundingRoot) !== String(transition.fundingRootAccount)) {
+    throw new Error("Signed deposit permit accounts differ from the Node-attested credit transition");
   }
-  attempt.outcome = "CONFIRMED";
-  crankerLog(`TCAP deposit confirmed workId=${work.id} signature=${signature}`);
-  await report(signer, work, "CONFIRMED", {
-    signature,
-    stage: "TCAP_FUND_V1_CONFIRMED",
+  const mother = await tsnFetchMotherEscrowOnChain(rpcUrl);
+  if (!mother?.valid || !mother.authority) throw new Error("On-chain Mother Escrow authority is unavailable");
+  const authority = new PublicKey(mother.authority);
+  const connection = createSolanaConnection(rpcUrl);
+  const commitmentRoot = new PublicKey(String(transition.commitmentRoot));
+  const fundingRootAccount = new PublicKey(String(transition.fundingRootAccount));
+  const tipProgramId = new PublicKey("TinseNnU588NkmRZBe4ADJbxqrqQma92678UFP6VuwT");
+  const [tipRouteRoot] = PublicKey.findProgramAddressSync([Buffer.from("tip:route-merkle-root:v1")], tipProgramId);
+  const [gpruVerifier] = PublicKey.findProgramAddressSync([Buffer.from("gpru:hidden-head-verifier:v1")], GPRU_PROGRAM_ID);
+  const proof = transition.proof as Record<string, any>;
+  if (!proof || !Array.isArray(proof.publicInputs) || proof.publicInputs.length !== 13) throw new Error("Atomic TCAP transition is missing its GPRU proof");
+  const publicInputs = proof.publicInputs.map((value: unknown) => String(value));
+  const previousTcapRoot = Buffer.from(hex32(transition.previousTcapRoot, "previousTcapRoot"));
+  const rootBefore = await connection.getAccountInfo(commitmentRoot, "confirmed");
+  const rootDisc = hash("account:TcapCommitmentRootStateV1").subarray(0, 8);
+  if (!rootBefore || !rootBefore.owner.equals(TCAP_PROGRAM_ID) || rootBefore.data.length !== 124
+      || !rootBefore.data.subarray(0, 8).equals(rootDisc)
+      || !rootBefore.data.subarray(12, 44).equals(previousTcapRoot)
+      || rootBefore.data.readBigUInt64LE(80) + 1n !== BigInt(String(transition.tcapRootSequence))) {
+    throw new Error("TCAP_SHARED_REPLAY_ROOT_CHANGED_BEFORE_SETTLEMENT");
+  }
+  const baseCount = String(transition.fundingBaseCount ?? "");
+  const fundingRootBefore = await connection.getAccountInfo(fundingRootAccount, "confirmed");
+  assertFundingRoot(fundingRootBefore, fundingRootAccount, String(transition.fundingBaseRoot), baseCount, true);
+  const creditInstruction = buildTsnTinCreditV1Instruction({
+    authority, motherEscrow: new PublicKey(mother.address), config: new PublicKey(String(transition.tcapConfig)),
+    commitmentRoot, assetEntry: new PublicKey(String(transition.assetEntry)), authorizationDigest: String(transition.authorizationDigest),
+    validAfterSlot: String(transition.validAfterSlot), expiresAtSlot: String(transition.expiresAtSlot),
+    previousTcapRoot: String(transition.previousTcapRoot), tcapRootSequence: String(transition.tcapRootSequence),
+    tokenId: Number(transition.tokenId), nullifier: String(transition.nullifier), reserveState: new PublicKey(String(transition.reserveState)),
+    fundingRootAccount, accountingEpoch: new PublicKey(String(transition.accountingEpoch)), tipRouteRoot, gpruVerifier,
+    proof: { publicInputs, proofA: String(proof.proofA), proofB: String(proof.proofB), proofC: String(proof.proofC),
+      actionKind: Number(proof.actionKind), tokenId: Number(proof.tokenId), amountCommitment: String(proof.amountCommitment),
+      authorizationCommitment: String(proof.authorizationCommitment) }, amountCommitment: String(transition.amountCommitment),
   });
+  const memoDocument = transition.memoDocument;
+  if (!memoDocument || typeof memoDocument !== "object" || Array.isArray(memoDocument)) throw new Error("Atomic transition is missing its encrypted DBrix transaction record");
+  const memoInstruction = createDbrixSettlementMemoInstruction({
+    payer: signer.publicKey, document: memoDocument as Record<string, unknown>, expectedSlots: transition.memoLedgerSlots,
+    expectedPayload: transition.memoBodyPayload, expectedMemoPayload: transition.memoPayload, expectedCommitment: transition.memoCommitment,
+    successorPortfolioRoot: publicInputs[6]!, successorBalancePoint: { x: publicInputs[7]!, y: publicInputs[8]! },
+    actionCommitment: publicInputs[3]!, encryptedBlindingDelta: publicInputs[9]!,
+    deltaEphemeralPublicX: publicInputs[10]!, deltaEphemeralPublicY: publicInputs[11]!,
+  });
+  const permitInstructions = buildTcapDepositPermitInstructions(terms, ownerSignature, signer.publicKey);
+  const signature = await sendMotherNodeCoSignedInstruction(rpcUrl, signer, authority, work,
+    [...permitInstructions, creditInstruction, memoInstruction], "TCAP_FUND_AND_TIN_CREDIT_V1", "FUNDING", { permitDigest });
+  const expectedNextRoot = Buffer.from(hex32(publicInputs[1]!, "proof.publicInputs[1]"));
+  const rootAfter = await connection.getAccountInfo(commitmentRoot, "confirmed");
+  if (!rootAfter || !rootAfter.owner.equals(TCAP_PROGRAM_ID) || rootAfter.data.length !== 124
+      || !rootAfter.data.subarray(0, 8).equals(rootDisc)
+      || !rootAfter.data.subarray(44, 76).equals(previousTcapRoot)
+      || !rootAfter.data.subarray(12, 44).equals(expectedNextRoot)
+      || rootAfter.data.readBigUInt64LE(80) !== BigInt(String(transition.tcapRootSequence))) {
+    throw new Error("Atomic TIN credit did not advance TCAP's shared replay root");
+  }
+  assertFundingRoot(await connection.getAccountInfo(fundingRootAccount, "confirmed"), fundingRootAccount,
+    publicInputs[12]!, (BigInt(baseCount) + 1n).toString());
+  const redeemed = await findTcapDepositPermitRedemption(connection, terms, ownerSignature);
+  if (!redeemed || redeemed.signature !== signature) throw new Error("Atomic transaction did not redeem the exact deposit permit");
+  await report(signer, work, "CONFIRMED", { signature, stage: "TCAP_FUND_AND_TIN_CREDIT_V1_CONFIRMED",
+    permitDigest, sequence: String(transition.tcapRootSequence), authorizationDigest: String(transition.authorizationDigest) });
 }
 
 async function processPrivateCoordination(signer: Keypair, work: Work, rpcUrl: string) {
@@ -554,129 +632,6 @@ async function processPrivateCoordination(signer: Keypair, work: Work, rpcUrl: s
   const label = "TCAP_EPOCH_ACCOUNTING_V1";
   const signature = await sendMotherNodeCoSignedInstruction(rpcUrl,signer,authority,work,instruction,label);
   await report(signer,work,"CONFIRMED",{signature,stage:label+"_CONFIRMED"});
-}
-
-async function processSettlement(signer: Keypair, work: Work, rpcUrl: string) {
-  const auth = work.authorization;
-  if (!auth || auth.kind !== "TSN_TCAP_GPRU_CREDIT_AUTHORIZATION_V1")
-    throw new Error("Settlement has no verified TCAP GPRU credit authorization");
-  const transition = auth.transition as Record<string, unknown> | undefined;
-  if (!transition) throw new Error("Node TCAP private credit transition is missing");
-  if (String(auth.leaseId ?? "") !== (work.crankerLease?.leaseId ?? work.id)
-      || Number(auth.leaseVersion) !== Number(work.crankerLease?.version ?? work.stateVersion)
-      || String(auth.leaseExpiresAt ?? "") !== String(work.crankerLease?.expiresAt ?? "")) {
-    throw new Error("Node TCAP authorization does not match the active Receiver lease");
-  }
-  if (Number(auth.expiresAtTs ?? 0) <= Math.floor(Date.now() / 1000)) throw new Error("TCAP credit authorization expired");
-  const mother = await tsnFetchMotherEscrowOnChain(rpcUrl);
-  if (!mother?.valid || !mother.authority) {
-    throw new Error("On-chain Mother Escrow authority is unavailable");
-  }
-  const authority = new PublicKey(mother.authority);
-  const commitmentRoot = new PublicKey(String(transition.commitmentRoot ?? ""));
-  const assetEntry = new PublicKey(String(transition.assetEntry ?? ""));
-  const tcapConfig = new PublicKey(String(transition.tcapConfig ?? ""));
-  const reserveState = new PublicKey(String(transition.reserveState ?? ""));
-  const fundingRootAccount = new PublicKey(String(transition.fundingRootAccount ?? ""));
-  const [canonicalFundingRoot] = PublicKey.findProgramAddressSync([Buffer.from("tcap:funding-root:v1")], TCAP_PROGRAM_ID);
-  if (!fundingRootAccount.equals(canonicalFundingRoot)) throw new Error("TCAP_FUNDING_ROOT_NOT_CANONICAL");
-  const tipProgramId = new PublicKey("TinseNnU588NkmRZBe4ADJbxqrqQma92678UFP6VuwT");
-  const [tipRouteRoot] = PublicKey.findProgramAddressSync([Buffer.from("tip:route-merkle-root:v1")], tipProgramId);
-  const [gpruVerifier] = PublicKey.findProgramAddressSync([Buffer.from("gpru:hidden-head-verifier:v1")], GPRU_PROGRAM_ID);
-  const proof = transition.proof as Record<string, unknown> | undefined;
-  if (!proof || !Array.isArray(proof.publicInputs) || proof.publicInputs.length !== 13) {
-    throw new Error("Node TCAP transition is missing the Groth16 hidden-head proof");
-  }
-  const publicInputs = proof.publicInputs.map((value) => String(value));
-  const successorPortfolioRoot = publicInputs[6]!;
-  const successorBalancePoint = { x: publicInputs[7]!, y: publicInputs[8]! };
-  const actionCommitment = publicInputs[3]!;
-  const connection = createSolanaConnection(rpcUrl);
-  const instruction = buildTsnTinCreditV1Instruction({
-    authority,
-    motherEscrow: new PublicKey(mother.address),
-    config: tcapConfig,
-    commitmentRoot,
-    assetEntry,
-    authorizationDigest: String(transition.authorizationDigest ?? ""),
-    validAfterSlot: String(transition.validAfterSlot ?? ""),
-    expiresAtSlot: String(transition.expiresAtSlot ?? ""),
-    previousTcapRoot: String(transition.previousTcapRoot ?? ""),
-    tcapRootSequence: String(transition.tcapRootSequence ?? ""),
-    tokenId: Number(transition.tokenId),
-    nullifier: String(transition.nullifier ?? ""),
-    reserveState,
-    fundingRootAccount,
-    accountingEpoch: new PublicKey(String(transition.accountingEpoch)),
-    tipRouteRoot,
-    gpruVerifier,
-    proof: {
-      publicInputs,
-      proofA: String(proof.proofA ?? ""),
-      proofB: String(proof.proofB ?? ""),
-      proofC: String(proof.proofC ?? ""),
-      actionKind: Number(proof.actionKind),
-      tokenId: Number(proof.tokenId),
-      amountCommitment: String(proof.amountCommitment ?? ""),
-      authorizationCommitment: String(proof.authorizationCommitment ?? ""),
-    },
-    amountCommitment: String(transition.amountCommitment ?? ""),
-  });
-  const settlementInstructions = [instruction];
-  const memoDocument = transition.memoDocument;
-  if (!memoDocument || typeof memoDocument !== "object" || Array.isArray(memoDocument)) {
-    throw new Error("Node TCAP transition is missing its encrypted DBrix transaction record");
-  }
-  const memoInstruction = createDbrixSettlementMemoInstruction({
-    payer: signer.publicKey,
-    document: memoDocument as Record<string, unknown>,
-    expectedSlots: transition.memoLedgerSlots,
-    expectedPayload: transition.memoBodyPayload,
-    expectedMemoPayload: transition.memoPayload,
-    expectedCommitment: transition.memoCommitment,
-    successorPortfolioRoot,
-    successorBalancePoint,
-    actionCommitment,
-    encryptedBlindingDelta: publicInputs[9]!,
-    deltaEphemeralPublicX: publicInputs[10]!,
-    deltaEphemeralPublicY: publicInputs[11]!,
-  });
-  const rootBefore = await connection.getAccountInfo(commitmentRoot, "confirmed");
-  const rootDisc = hash("account:TcapCommitmentRootStateV1").subarray(0, 8);
-  if (!rootBefore || !rootBefore.owner.equals(TCAP_PROGRAM_ID) || rootBefore.data.length !== 124
-      || !rootBefore.data.subarray(0, 8).equals(rootDisc)
-      || !rootBefore.data.subarray(12, 44).equals(Buffer.from(hex32(transition.previousTcapRoot, "previousTcapRoot")))
-      || rootBefore.data.readBigUInt64LE(80) + 1n !== BigInt(String(transition.tcapRootSequence))) {
-    throw new Error("TCAP_SHARED_REPLAY_ROOT_CHANGED_BEFORE_SETTLEMENT");
-  }
-  const expectedNextRoot = Buffer.from(hex32(publicInputs[1]!, "proof.publicInputs[1]"));
-  const fundingRootBefore = await connection.getAccountInfo(fundingRootAccount, "confirmed");
-  assertFundingRoot(fundingRootBefore, fundingRootAccount, publicInputs[12]!);
-  settlementInstructions.push(memoInstruction);
-  const signature = await sendMotherNodeCoSignedInstruction(
-    rpcUrl,
-    signer,
-    authority,
-    work,
-    settlementInstructions,
-    "TCAP_GPRU_MEMO_CREDIT_V1",
-  );
-  const rootAfter = await connection.getAccountInfo(commitmentRoot, "confirmed");
-  const rootData = rootAfter?.data;
-  if (!rootAfter || !rootAfter.owner.equals(TCAP_PROGRAM_ID) || !rootData
-      || rootData.length !== 124 || !rootData.subarray(0, 8).equals(rootDisc)
-      || !rootData.subarray(44, 76).equals(Buffer.from(hex32(transition.previousTcapRoot, "previousTcapRoot")))
-      || !rootData.subarray(12, 44).equals(expectedNextRoot)
-      || rootData.readBigUInt64LE(80) !== BigInt(String(transition.tcapRootSequence))) {
-    throw new Error("Confirmed settlement did not advance TCAP's shared replay root atomically");
-  }
-  crankerLog(`TCAP GPRU credit confirmed workId=${work.id} signature=${signature} rootSequence=${String(transition.tcapRootSequence)} tokenId=${String(transition.tokenId)}`);
-  await report(signer, work, "CONFIRMED", {
-    signature,
-    stage: "TCAP_GPRU_MEMO_CREDIT_V1_CONFIRMED",
-    sequence: String(transition.tcapRootSequence),
-    authorizationDigest: String(transition.authorizationDigest),
-  });
 }
 
 async function processTinDebit(signer: Keypair, work: Work, rpcUrl: string) {
@@ -787,6 +742,8 @@ async function sendMotherNodeCoSignedInstruction(
   work: Work,
   instructions: TransactionInstruction | TransactionInstruction[],
   label: string,
+  lane: "FUNDING" | "NATIVE" = "NATIVE",
+  checkpointExtras: Record<string, unknown> = {},
 ) {
   const payerSigner = await createKeyPairTransactionSigner(signer.secretKey);
   if (work.result && Object.keys(work.result).length) throw new Error("TCAP_SETTLEMENT_EXECUTION_CHECKPOINT_PRESENT");
@@ -804,10 +761,10 @@ async function sendMotherNodeCoSignedInstruction(
     { payerSigner, additionalSigners: [mother.signer], rpcUrl, signedBlockhashContextSlot: mother.getBlockhashContextSlot,
       onSigned: async submission => {
         // Retain identity in memory even if Receiver's acknowledgement is lost.
-        work.result = { ...submission, stage: `${label}_SIGNED` };
+        work.result = { ...submission, ...checkpointExtras, stage: `${label}_SIGNED` };
         await receiverRequest(signer, "PUT", {
           id: work.id, expectedVersion: work.stateVersion, evidence: work.result,
-        });
+        }, "/api/cranker/work", undefined, lane);
         crankerLog(`tx signed and recorded step=${label} signature=${submission.signature} bytes=${submission.wireBytes}/4096 transport=HTTP`);
       } },
   );
@@ -1167,7 +1124,6 @@ async function processLeasedWork(signer: Keypair, work: Work, rpcUrl: string, cl
     else if (work.kind === "TIN_OPERATION")
       await processTinOperation(signer, work, rpcUrl);
     else if (work.kind === "TCAP_EPOCH_ACCOUNTING") await processPrivateCoordination(signer, work, rpcUrl);
-    else if (work.kind === "SETTLEMENT") await processSettlement(signer, work, rpcUrl);
     else if (work.kind === "TIN_DEBIT") await processTinDebit(signer, work, rpcUrl);
     else throw new Error("WORK_KIND_UNSUPPORTED");
   } catch (error) {
@@ -1192,7 +1148,6 @@ async function processLeasedWork(signer: Keypair, work: Work, rpcUrl: string, cl
     }
     await report(signer, work, "FAILED", {
       ...(work.result ?? {}),
-      ...(error instanceof OwnerFundingSubmissionError ? error.evidence : {}),
       reason: error instanceof Error ? error.message : String(error),
     }).catch(() => undefined);
     console.error(error);

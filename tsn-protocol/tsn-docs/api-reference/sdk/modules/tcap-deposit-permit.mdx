@@ -1,0 +1,252 @@
+---
+title: "tcap-deposit-permit API"
+description: "Source-derived exports, parameter and result types, public methods and source links."
+---
+
+This reference is generated from the checked-out TypeScript exports. Types and signatures describe the package contract; source presence does not establish deployment or service availability. Error expressions below are direct throws, not an exhaustive list of failures from dependencies.
+
+[Source module](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts). See the [reference index](/sdk/api-reference) for package import boundaries and verification scope.
+
+## assertSignedTcapDepositAllowanceTransaction
+
+Verify the signed SPL approval and any wallet-added Compute Budget settings.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 144](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L144).
+
+```ts
+assertSignedTcapDepositAllowanceTransaction(wire: Uint8Array, terms: TcapDepositPermitTerms, decimals: number, context: SenderFundingBlockhashContext): Transaction
+```
+
+Direct failure expressions:
+
+```text
+new Error("Signed SPL allowance blockhash differs from the issued blockhash")
+new Error("Signed SPL allowance differs from the TCAP deposit permit")
+new Error("Signed SPL allowance contains invalid extra instructions")
+```
+
+## buildTcapDepositAllowance
+
+Build the owner-signed SPL approval for the exact deposit amount.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 129](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L129).
+
+```ts
+buildTcapDepositAllowance(terms: TcapDepositPermitTerms, decimals: number): TransactionInstruction
+```
+
+Direct failure expressions:
+
+```text
+new Error("Invalid token mint decimals")
+```
+
+## buildTcapDepositAllowanceTransaction
+
+The optional SPL approval is submitted immediately by the token owner.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 138](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L138).
+
+```ts
+buildTcapDepositAllowanceTransaction(terms: TcapDepositPermitTerms, decimals: number, context: SenderFundingBlockhashContext): Transaction
+```
+
+## buildTcapDepositPermitInstructions
+
+The two instructions must remain adjacent in the sponsored transaction.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 246](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L246).
+
+```ts
+buildTcapDepositPermitInstructions(terms: TcapDepositPermitTerms, ownerSignature: Uint8Array, feePayer: PublicKey): [TransactionInstruction, TransactionInstruction]
+```
+
+## createTcapDepositPermit
+
+Derive the TCAP delegate, one-time receipt and exact UTF-8 message for wallet approval.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 102](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L102).
+
+```ts
+createTcapDepositPermit(terms: TcapDepositPermitTerms): { tcapProgramId: PublicKey; delegate: PublicKey; receipt: PublicKey; digest: Buffer<ArrayBuffer>; message: Buffer<ArrayBuffer>; args: Buffer<ArrayBuffer>; }
+```
+
+Direct failure expressions:
+
+```text
+new Error("Invalid TCAP deposit permit terms")
+new Error("Unsupported token program for the TCAP deposit permit")
+```
+
+## encodeSignedTcapDepositPermit
+
+Encode the detached wallet approval for a Receiver or application request.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 86](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L86).
+
+```ts
+encodeSignedTcapDepositPermit(terms: TcapDepositPermitTerms, ownerSignature: Uint8Array): SignedTcapDepositPermit
+```
+
+## findTcapDepositPermitRedemption
+
+Find the exact transaction that created a finalized receipt, including a different sponsor's redemption.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 337](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L337).
+
+```ts
+findTcapDepositPermitRedemption(connection: Pick<Connection, "getAccountInfoAndContext" | "getSignaturesForAddress" | "getTransaction">, terms: TcapDepositPermitTerms, ownerSignature: Uint8Array, expectedSignature?: string): Promise<{ signature: string; receipt: PublicKey; redeemedSlot: bigint; matchesPermit: boolean; } | null>
+```
+
+Direct failure expressions:
+
+```text
+new Error("TCAP deposit note was redeemed with different permit terms")
+new Error("Finalized TCAP deposit permit redemption transaction is unavailable")
+```
+
+## prepareTcapDepositAllowance
+
+Get an allowance transaction only if the exact note's delegate still needs approval.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 210](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L210).
+
+```ts
+prepareTcapDepositAllowance(connection: Pick<Connection, "getAccountInfoAndContext" | "getLatestBlockhashAndContext">, terms: TcapDepositPermitTerms): Promise<SenderFundingBlockhashContext | null>
+```
+
+## prepareTcapDepositPermitTransaction
+
+Fetch the payer transaction's recent blockhash only after verifying the detached wallet approval.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 278](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L278).
+
+```ts
+prepareTcapDepositPermitTransaction(connection: Pick<Connection, "getLatestBlockhashAndContext">, terms: TcapDepositPermitTerms, ownerSignature: Uint8Array, feePayer: PublicKey): Promise<{ transaction: Transaction; blockhashContext: SenderFundingBlockhashContext; }>
+```
+
+Direct failure expressions:
+
+```text
+new Error("TCAP deposit permit expired")
+```
+
+## readFinalizedTcapDepositPermitState
+
+Read the receipt and the authoritative expiry clock from the same finalized bank.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 321](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L321).
+
+```ts
+readFinalizedTcapDepositPermitState(connection: Pick<Connection, "getMultipleAccountsInfoAndContext">, terms: TcapDepositPermitTerms): Promise<{ slot: number; expired: boolean; receipt: { receipt: PublicKey; redeemedSlot: bigint; matchesPermit: boolean; } | null; }>
+```
+
+Direct failure expressions:
+
+```text
+new Error("Finalized TCAP deposit permit clock is unavailable")
+new Error("Invalid finalized TCAP deposit permit clock")
+```
+
+## readSignedTcapDepositPermit
+
+Decode a signed permit from application JSON, using the deployment's trusted program ID.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 59](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L59).
+
+```ts
+readSignedTcapDepositPermit(value: unknown, tcapProgramId?: PublicKey): { terms: TcapDepositPermitTerms; ownerSignature: Buffer<ArrayBuffer>; permit: { tcapProgramId: PublicKey; delegate: PublicKey; receipt: PublicKey; digest: Buffer<ArrayBuffer>; message: Buffer<ArrayBuffer>; args: Buffer<ArrayBuffer>; }; }
+```
+
+Direct failure expressions:
+
+```text
+new Error("Invalid signed TCAP deposit permit")
+new Error("Invalid TCAP deposit permit address")
+new Error("Invalid TCAP deposit permit signature encoding")
+```
+
+## readTcapDepositAllowance
+
+Check whether the owned source account has enough balance and delegated authority for this deposit.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 188](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L188).
+
+```ts
+readTcapDepositAllowance(connection: Pick<Connection, "getAccountInfoAndContext">, terms: TcapDepositPermitTerms): Promise<{ slot: number; delegate: PublicKey; currentDelegate: PublicKey | null; balanceBaseUnits: bigint; allowanceBaseUnits: bigint; ready: boolean; }>
+```
+
+Direct failure expressions:
+
+```text
+new Error("Invalid TCAP deposit permit source")
+```
+
+## readTcapDepositPermitReceipt
+
+Check the exact redemption marker at finalized commitment before resolving an uncertain submit.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 297](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L297).
+
+```ts
+readTcapDepositPermitReceipt(connection: Pick<Connection, "getAccountInfoAndContext">, terms: TcapDepositPermitTerms): Promise<{ receipt: PublicKey; redeemedSlot: bigint; matchesPermit: boolean; } | null>
+```
+
+## SignedTcapDepositPermit
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 43](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L43).
+
+```ts
+export type SignedTcapDepositPermit = {
+  terms: Record<typeof PERMIT_ADDRESSES[number], string> & {
+    route: TcapDepositPermitTerms["route"];
+    amountBaseUnits: string;
+    fundingNoteCommitment: string;
+    expiresAt: number;
+  };
+  ownerSignatureB64: string;
+};
+```
+
+## submitTcapDepositAllowance
+
+Relay a wallet-signed ApproveChecked immediately and confirm the expected allowance.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 222](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L222).
+
+```ts
+submitTcapDepositAllowance(connection: Pick<Connection, "getAccountInfoAndContext" | "sendRawTransaction" | "getSignatureStatuses">, wire: Uint8Array, terms: TcapDepositPermitTerms, decimals: number, context: SenderFundingBlockhashContext): Promise<{ signature: string; }>
+```
+
+Direct failure expressions:
+
+```text
+new Error("TCAP deposit allowance was rejected on chain")
+new Error("TCAP deposit allowance confirmation is pending")
+```
+
+## TcapDepositPermitTerms
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/tcap-deposit-permit`. [Implementation, line 21](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/tcap-deposit-permit.ts#L21).
+
+```ts
+export type TcapDepositPermitTerms = {
+  route: "native" | "channel";
+  owner: PublicKey;
+  source: PublicKey;
+  config: PublicKey;
+  assetEntry: PublicKey;
+  mint: PublicKey;
+  tokenProgram: PublicKey;
+  /** Native reserve state or the Private Channel account. */
+  target: PublicKey;
+  vault: PublicKey;
+  fundingRoot: PublicKey;
+  /** Exact token amount, in base units. */
+  amountBaseUnits: bigint;
+  fundingNoteCommitment: string;
+  /** Positive Unix timestamp in seconds. */
+  expiresAt: number;
+  tcapProgramId?: PublicKey;
+};
+```

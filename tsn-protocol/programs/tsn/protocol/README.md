@@ -11,52 +11,27 @@ This is the standalone Anchor workspace for the TSNP on-chain settlement program
 
 ## Build And Deploy
 
-Devnet currently requires a Solana/SBF toolchain that emits supported sBPF
-bytecode. Do not deploy this program with Solana/SBF 3.x or standalone
-`cargo-build-sbf 4.x`; those builders can emit binaries rejected by devnet with:
+Devnet enables sBPF v3 and disables new deployments and upgrades of v0–v2.
+Build Devnet artifacts with an sBPF v3 toolchain and pass `--arch v3` explicitly
+to `cargo-build-sbf`. When the SBF toolchain is installed in WSL, build from
+WSL Bash. The program's Rust dependencies remain pinned to Solana `1.18.26`
+and Anchor `0.30.1`.
 
-```text
-Detected sbpf_version required by the executable which are not enabled
-```
-
-Required deploy toolchain:
-
-```bash
-solana --version            # solana-cli 1.18.x
-cargo build-sbf --version   # solana-cargo-build-sbf 1.18.x
-anchor --version            # anchor-cli 0.30.1
-```
-
-Program crates are pinned to `1.18.26`, but the deploy toolchain can be any compatible Solana/SBF `1.18.x` release.
-
-`Anchor.toml` intentionally does not set `solana_version`. The repository verifies the active Solana/SBF toolchain with `npm run deploy:doctor` instead, so Anchor does not try to auto-download Solana during deploy.
-
-The lockfile must stay compatible with the Cargo version bundled in Solana/SBF 1.18. In practice:
+`Anchor.toml` leaves `solana_version` unset so Anchor does not select and
+download a Solana toolchain. `deploy:doctor` checks the Agave 4 builder and
+platform-tools v1.54 or newer. The deploy task uses `anchor deploy` with
+the existing TSNP program keypair and the selected Agave CLI on `PATH`.
+Keep the lockfile pins for local Anchor and IDL checks.
 
 - keep `Cargo.lock` at format version 3
 - keep `blake3` at `1.5.5`
 - keep `zeroize_derive` at `1.4.3`
 - keep `proc-macro-crate` at `3.3.0`
 
-From the repository root, run the guard before any deploy:
-
-```bash
-npm run deploy:lockfiles:stabilize
-npm run deploy:doctor
-```
-
-```bash
-cd tsn/protocol
-anchor build
-anchor deploy --provider.cluster devnet
-```
-
-If a deploy fails after creating a buffer account, close it before retrying:
-
-```bash
-solana program show --buffers --url devnet
-solana program close <BUFFER_ADDRESS> --buffer-authority ~/.config/solana/id.json --url devnet
-```
+After an interrupted upgrade, compare the retained buffer and deployed
+ProgramData with the intended artifact before retrying. Preserve the buffer
+signer to resume the same artifact. For a v3 replacement of a failed v0
+upload, use a different buffer so the existing one can be reconciled separately.
 
 ## Test
 

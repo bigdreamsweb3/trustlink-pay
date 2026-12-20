@@ -8,7 +8,7 @@ import type { ReceiverWork } from "../models";
  * Verification: existing Receiver contract/coordination/recovery fixtures; individual branch coverage is unmeasured.
  */
 export function publicIntentStatus(work: ReceiverWork): string {
-  if (["RECEIVED", "NODE_VERIFYING", "FUNDING_READY", "VERIFIED", "CRANKER_LEASED"].includes(work.status)) return "pending";
+  if (["RECEIVED", "NODE_VERIFYING", "VERIFIED", "CRANKER_LEASED"].includes(work.status)) return "pending";
   if (work.status === "REJECTED") return "canceled";
   if (work.status === "CONFIRMED") return "executed";
   return work.status.toLowerCase();

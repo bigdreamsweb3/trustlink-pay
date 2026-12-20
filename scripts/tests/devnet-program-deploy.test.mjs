@@ -13,6 +13,7 @@ const preload = path.join(temporary, 'mock-cli.mjs');
 const primary = 'https://primary.invalid/';
 const backup = 'https://backup.invalid/';
 const publicDevnet = 'https://api.devnet.solana.com';
+const mockBufferAddress = '11111111111111111111111111111112';
 let runId = 0;
 
 // Every child command is intercepted before the wrapper imports named builtins.
@@ -21,48 +22,32 @@ let runId = 0;
 fs.writeFileSync(preload, String.raw`
 import cp from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
 import { syncBuiltinESMExports } from 'node:module';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
 
 const originalExists = fs.existsSync;
-fs.existsSync = (filename) => /trustlink-tcap-buffer-signer\.json$/.test(String(filename)) || originalExists(filename);
-globalThis.fetch = () => { throw new Error('Unexpected network access in offline deployment test'); };
-globalThis.setTimeout = (callback, delay, ...args) => {
-  process.nextTick(callback, ...args);
-  return { ref() { return this; }, unref() { return this; } };
+fs.existsSync = (filename) => {
+  const file = String(filename);
+  return file.startsWith(process.env.TRUSTLINK_AGAVE_BIN + path.sep)
+    || file.startsWith(process.env.TRUSTLINK_AGAVE_DEPLOY_BIN + path.sep)
+    || (file.includes(path.sep + 'v999.1' + path.sep) && /(?:rustc|cargo)(?:\.exe)?$|Cargo\.lock$/.test(file))
+    || originalExists(filename);
 };
+fs.symlinkSync = (source, destination) => fs.copyFileSync(source, destination);
+const realSetTimeout = globalThis.setTimeout;
+let uploaderRunning = false;
+globalThis.setTimeout = (callback, delay, ...args) =>
+  realSetTimeout(callback, uploaderRunning ? delay : 0, ...args);
 Atomics.wait = () => 'timed-out';
 
-function shellWords(source) {
-  const words = [];
-  let word = '', quote = null, active = false;
-  for (let index = 0; index < source.length; index += 1) {
-    const char = source[index];
-    if (quote) {
-      if (char === quote) quote = null;
-      else if (char === '\\' && quote === '"') word += source[++index];
-      else word += char;
-      active = true;
-    } else if (char === "'" || char === '"') {
-      quote = char;
-      active = true;
-    } else if (/\s/.test(char)) {
-      if (active) words.push(word);
-      word = ''; active = false;
-    } else if (char === '\\') {
-      word += source[++index]; active = true;
-    } else {
-      word += char; active = true;
-    }
-  }
-  if (quote) throw new Error('Unclosed shell quote in wrapper command');
-  if (active) words.push(word);
-  return words;
-}
 
 const scenario = process.env.DEPLOY_TEST_SCENARIO || 'success';
 const attempts = new Map();
 let uploads = 0;
 const goodGenesis = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
+const bufferAddress = '${mockBufferAddress}';
 const option = (args, name) => args[args.indexOf(name) + 1];
 const ok = (stdout = '') => ({ status: 0, stdout, stderr: '' });
 const fail = (stderr) => ({ status: 1, stdout: '', stderr });
@@ -73,17 +58,40 @@ const transient = (kind, rpc) => ({
   timeout: 'Error: RPC request error: operation timed out while sending request to ' + rpc,
 })[kind];
 
-cp.spawnSync = (rawCommand, rawArgs, options = {}) => {
-  let command = rawCommand, args = rawArgs;
-  if (rawCommand === 'wsl.exe') {
-    const shell = rawArgs[2];
-    const actual = shellWords(shell.slice(shell.lastIndexOf(' && ') + 4));
-    command = actual[0]; args = actual.slice(1);
+globalThis.fetch = async (endpoint, options) => {
+  const { method, params } = JSON.parse(options.body);
+  if (!uploaderRunning || method !== 'getAccountInfo' || params[0] !== bufferAddress) {
+    throw new Error('Unexpected network access in offline deployment test');
   }
+  fs.appendFileSync(process.env.DEPLOY_TEST_RECORD, JSON.stringify({
+    command: 'getAccountInfo', args: params, endpoint, upload: uploads,
+  }) + '\n');
+  const context = { slot: 500 + uploads };
+  if (scenario !== 'recover_upload') return { ok: true, json: async () => ({ result: { context, value: null } }) };
+  const artifact = fs.readFileSync('tsn-protocol/programs/tcap/target/deploy/tcap.so');
+  const buffer = Buffer.alloc(37 + artifact.length);
+  buffer.writeUInt32LE(1);
+  buffer[4] = 1;
+  buffer.fill(1, 5, 37);
+  artifact.copy(buffer, 37, 0, uploads === 1 ? 19 : artifact.length);
+  const value = {
+    owner: 'BPFLoaderUpgradeab1e11111111111111111111111',
+    executable: false,
+    data: [buffer.toString('base64'), 'base64'],
+  };
+  return { ok: true, json: async () => ({ result: { context, value } }) };
+};
+
+cp.spawnSync = (rawCommand, rawArgs, options = {}) => {
+  const command = path.basename(rawCommand).replace(/\.exe$/, '');
+  const args = rawArgs;
   const record = { command, args, rawCommand, rawArgs, cwd: options.cwd, env: {
     ANCHOR_PROVIDER_URL: options.env?.ANCHOR_PROVIDER_URL,
     ANCHOR_WALLET: options.env?.ANCHOR_WALLET,
     SOLANA_WALLET: options.env?.SOLANA_WALLET,
+    RUSTC_BOOTSTRAP: options.env?.RUSTC_BOOTSTRAP,
+    WSLENV: options.env?.WSLENV,
+    PATH: options.env?.PATH,
   } };
   fs.appendFileSync(process.env.DEPLOY_TEST_RECORD, JSON.stringify(record) + '\n');
   const rpc = option(args, '--url');
@@ -92,12 +100,40 @@ cp.spawnSync = (rawCommand, rawArgs, options = {}) => {
   attempts.set(attemptKey, count);
   const onPrimary = rpc === process.env.DEPLOY_TEST_PRIMARY;
 
-  if (command === 'npm' || command === 'anchor' || command === 'solana-keygen' || command === 'chmod' || command === 'rm') return ok();
+  if (['npm', 'solana-keygen', 'chmod', 'rm', 'wsl'].includes(command)) return ok();
+  if (command === 'cargo-build-sbf') {
+    if (args[0] === '--version') return ok('cargo-build-sbf 4.1.0\nplatform-tools v999.1');
+    if (args[0] === '--help') return ok('    --arch <arch> [possible values: v0, v1, v2, v3, v4]');
+    const built = path.join(option(args, '--sbf-out-dir'), 'tcap.so');
+    fs.copyFileSync(path.join(options.cwd, 'target/deploy/tcap.so'), built);
+    const header = Buffer.alloc(64);
+    header.writeUInt32BE(0x7f454c46, 0); header[4] = 2; header[5] = 1;
+    header.writeUInt16LE(scenario === 'old_v3_format' ? 0x107 : 0xf7, 18);
+    header.writeUInt32LE(scenario === 'v0_build' ? 0 : 3, 48);
+    const fd = fs.openSync(built, 'r+');
+    fs.writeSync(fd, header); fs.closeSync(fd);
+    return ok();
+  }
+  if (command === 'anchor' && args[0] === 'deploy') {
+    uploads += 1;
+    if (scenario === 'elf_rejected') return fail('ELF error: Failed to parse ELF file: invalid file header');
+    if (scenario === 'recover_upload' && uploads === 1) return fail('Blockhash expired. Upload failed.');
+    if (scenario === 'uploads_fail') return fail('Blockhash expired. Upload failed.');
+    return ok('Program Id: tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF');
+  }
   if (command !== 'solana') throw new Error('Unexpected CLI command: ' + command);
-  if (args[0] === 'address') return ok(scenario === 'wrong_program' ? 'WrongProgramIdentity' : 'tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF');
+  if (args[0] === '--version') {
+    const stale = rawCommand.startsWith(process.env.TRUSTLINK_AGAVE_DEPLOY_BIN + path.sep) && scenario === 'old_upload_cli';
+    return ok(stale ? 'solana-cli 3.1.12 (client:Agave)' : 'solana-cli 4.2.2 (client:Agave)');
+  }
+  if (args[0] === 'address') {
+    if (path.basename(option(args, '-k')) !== 'tcap-keypair.json') return ok(bufferAddress);
+    return ok(scenario === 'wrong_program' ? 'WrongProgramIdentity' : 'tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF');
+  }
   if (args[0] === 'genesis-hash') {
     if (scenario === 'wrong_genesis' || (scenario === 'backup_wrong_genesis' && !onPrimary)) return ok('MainnetOrOtherClusterGenesis');
     if ((scenario === 'primary_genesis_dns' && onPrimary) || scenario === 'all_genesis_dns') return fail(transient('dns', rpc));
+    if (scenario === 'primary_genesis_transport' && onPrimary) return fail('Error: error sending request for url (' + rpc + ')');
     if (scenario === 'genesis_spawn_timeout' && onPrimary) return { status: null, error: Object.assign(new Error('spawn solana ETIMEDOUT for ' + rpc), { code: 'ETIMEDOUT', spawnargs: args }) };
     if (scenario === 'backup_wrong_genesis' && onPrimary) return fail(transient('dns', rpc));
     if (scenario === 'genesis_auth') return fail('Error: RPC request error: HTTP status client error (401 Unauthorized) for url (' + rpc + ')');
@@ -123,13 +159,25 @@ cp.spawnSync = (rawCommand, rawArgs, options = {}) => {
     return ok('Program Id: tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF\nData Length: ' + length + ' bytes\n');
   }
   if (args[0] === 'program' && args[1] === 'extend') return ok();
-  if (args[0] === 'program' && args[1] === 'deploy') {
-    uploads += 1;
-    if (scenario === 'recover_upload' && uploads === 1) return fail('Blockhash expired. Upload failed.');
-    if (scenario === 'uploads_fail') return fail('Blockhash expired. Upload failed.');
-    return ok('Program Id: tCaP5R8LZFL1ridm3JCAtiqFzNnZCQYj3Hb7kw42YZF');
-  }
   throw new Error('Unexpected Solana command: ' + args.join(' '));
+};
+cp.spawn = (command, args, options) => {
+  const result = cp.spawnSync(command, args, options);
+  const child = new EventEmitter();
+  child.stdout = new PassThrough();
+  child.stderr = new PassThrough();
+  setImmediate(() => {
+    uploaderRunning = true;
+    child.emit('spawn');
+    setImmediate(() => {
+      child.stdout.end(result.stdout ? result.stdout + '\n' : '');
+      child.stderr.end(result.stderr ? result.stderr + '\n' : '');
+      child.emit('exit', result.status);
+      uploaderRunning = false;
+      child.emit('close', result.status);
+    });
+  });
+  return child;
 };
 cp.execFileSync = (command, args, options) => {
   const result = cp.spawnSync(command, args, options);
@@ -150,6 +198,8 @@ function run({ scenario = 'success', env: overrides = {}, configuredRpc = primar
   const buffer = path.join(fixture, 'fixture-buffer.json');
   fs.writeFileSync(wallet, '[0]');
   fs.writeFileSync(buffer, '[0]');
+  const legacyBuffer = path.join(fixture, 'trustlink-tcap-buffer-signer.json');
+  fs.writeFileSync(legacyBuffer, '[0]');
   fs.writeFileSync(path.join(artifactDirectory, 'tcap-keypair.json'), '[0]');
   fs.writeFileSync(path.join(workspace, 'Anchor.toml'), `[provider]\ncluster = "${configuredRpc}"\nwallet = "${wallet.replaceAll('\\', '/')}"\n`);
   fs.writeFileSync(path.join(workspace, 'Cargo.lock'), 'version = 3\n');
@@ -163,6 +213,9 @@ function run({ scenario = 'success', env: overrides = {}, configuredRpc = primar
   }
   Object.assign(env, {
     TSN_NATIVE_SOLANA_TOOLS: wsl ? '0' : '1',
+    TRUSTLINK_AGAVE_BIN: path.join(fixture, 'isolated-agave'),
+    TRUSTLINK_AGAVE_DEPLOY_BIN: path.join(fixture, 'isolated-agave-deploy'),
+    TMPDIR: fixture, TMP: fixture, TEMP: fixture,
     TRUSTLINK_DEPLOY_RPC_READ_ATTEMPTS: '1',
     TRUSTLINK_DEPLOY_RECOVERY_ROUNDS: '1',
     DEPLOY_TEST_RECORD: record,
@@ -178,31 +231,33 @@ function run({ scenario = 'success', env: overrides = {}, configuredRpc = primar
   });
   assert.ifError(result.error);
   const calls = fs.existsSync(record) ? fs.readFileSync(record, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : [];
-  return { ...result, calls, wallet, buffer, fixture, output: `${result.stdout}\n${result.stderr}` };
+  return { ...result, calls, wallet, buffer, legacyBuffer, fixture, output: `${result.stdout}\n${result.stderr}` };
 }
 
 function option(args, name) { return args[args.indexOf(name) + 1]; }
 function solanaCalls(result, first, second) {
   return result.calls.filter(call => call.command === 'solana' && call.args[0] === first && (!second || call.args[1] === second));
 }
-function uploads(result) { return solanaCalls(result, 'program', 'deploy'); }
+function uploads(result) { return result.calls.filter(call => call.command === 'anchor' && call.args[0] === 'deploy'); }
 function writes(result) {
-  return result.calls.filter(call => ['solana-keygen', 'chmod', 'rm'].includes(call.command) || (call.command === 'solana' && call.args[0] === 'program' && ['extend', 'deploy'].includes(call.args[1])));
+  return result.calls.filter(call => ['anchor', 'solana-keygen', 'chmod', 'rm'].includes(call.command) || (call.command === 'solana' && call.args[0] === 'program' && call.args[1] === 'extend'));
 }
 function succeeds(result) { assert.equal(result.status, 0, result.output); }
 function failsWithoutWrites(result) {
   assert.notEqual(result.status, 0, result.output);
   assert.deepEqual(writes(result), []);
 }
-function allRpcCalls(result) { return result.calls.filter(call => call.command === 'solana' && call.args.includes('--url')); }
+function allRpcCalls(result) { return result.calls.filter(call => call.args.includes('--url') || call.args.includes('--provider.cluster')); }
+function rpc(call) { return option(call.args, call.command === 'anchor' ? '--provider.cluster' : '--url'); }
 
 test('workspace RPC remains primary despite generic SDK environment URLs', () => {
   const result = run({ env: { ANCHOR_PROVIDER_URL: 'https://sdk.invalid/', SOLANA_RPC_URL: 'https://other.invalid/' } });
   succeeds(result);
-  assert.ok(allRpcCalls(result).every(call => option(call.args, '--url') === primary));
+  assert.ok(allRpcCalls(result).every(call => rpc(call) === primary));
   assert.equal(solanaCalls(result, 'genesis-hash').length, 1);
   assert.equal(uploads(result).length, 1);
-  assert.equal(option(uploads(result)[0].args, '--program-id'), 'target/deploy/tcap-keypair.json');
+  assert.equal(option(uploads(result)[0].args, '--program-name'), 'tcap');
+  assert.equal(option(uploads(result)[0].args, '--program-keypair'), 'target/deploy/tcap-keypair.json');
   assert.equal(option(uploads(result)[0].args, '--max-len'), '1636352');
   assert.equal(option(uploads(result)[0].args, '--max-sign-attempts'), '20');
   assert.ok(uploads(result)[0].args.includes('--use-rpc'));
@@ -212,8 +267,8 @@ test('dedicated deployment RPC override intentionally supersedes workspace and g
   const explicit = 'https://explicit.invalid/';
   const result = run({ env: { TRUSTLINK_DEPLOY_RPC_URL: explicit, ANCHOR_PROVIDER_URL: 'https://sdk.invalid/' } });
   succeeds(result);
-  assert.ok(allRpcCalls(result).every(call => option(call.args, '--url') === explicit));
-  assert.equal(path.resolve(option(uploads(result)[0].args, '--keypair')), path.resolve(result.wallet));
+  assert.ok(allRpcCalls(result).every(call => rpc(call) === explicit));
+  assert.equal(path.resolve(option(uploads(result)[0].args, '--provider.wallet')), path.resolve(result.wallet));
 });
 
 test('unavailable primary genesis read selects and verifies public Devnet backup', () => {
@@ -222,7 +277,7 @@ test('unavailable primary genesis read selects and verifies public Devnet backup
   const checks = solanaCalls(result, 'genesis-hash');
   assert.deepEqual(checks.map(call => option(call.args, '--url')), [primary, publicDevnet]);
   assert.ok(solanaCalls(result, 'program', 'show').every(call => option(call.args, '--url') === publicDevnet));
-  assert.equal(option(uploads(result)[0].args, '--url'), publicDevnet);
+  assert.equal(rpc(uploads(result)[0]), publicDevnet);
 });
 
 test('three configured read attempts precede provider fallback', () => {
@@ -235,6 +290,15 @@ test('default read budget performs three primary attempts before backup', () => 
   const result = run({ scenario: 'primary_genesis_dns', useDefaultReadAttempts: true });
   succeeds(result);
   assert.deepEqual(solanaCalls(result, 'genesis-hash').map(call => option(call.args, '--url')), [primary, primary, primary, publicDevnet]);
+});
+
+test('bare Agave genesis transport error retries before selecting a verified backup', () => {
+  const rpc = 'https://primary.invalid/?api-key=transport-fixture-secret';
+  const result = run({ scenario: 'primary_genesis_transport', configuredRpc: rpc, useDefaultReadAttempts: true });
+  succeeds(result);
+  assert.deepEqual(solanaCalls(result, 'genesis-hash').map(call => option(call.args, '--url')), [rpc, rpc, rpc, publicDevnet]);
+  assert.equal(option(uploads(result)[0].args, '--provider.cluster'), publicDevnet);
+  assert.ok(!result.output.includes('transport-fixture-secret'));
 });
 
 test('a hostname containing 401 remains eligible for DNS retries and verified backup', () => {
@@ -251,7 +315,7 @@ test('capacity-read DNS failure verifies backup and retains it for extension, up
   const extension = solanaCalls(result, 'program', 'extend');
   assert.equal(extension.length, 1);
   assert.equal(option(extension[0].args, '--url'), backup);
-  assert.equal(option(uploads(result)[0].args, '--url'), backup);
+  assert.equal(rpc(uploads(result)[0]), backup);
   assert.equal(option(solanaCalls(result, 'program', 'show').at(-1).args, '--url'), backup);
   assert.equal(option(uploads(result)[0].args, '--max-len'), '1683456');
 });
@@ -262,7 +326,7 @@ for (const kind of ['dns', 'rate', 'server', 'timeout']) {
     succeeds(result);
     assert.equal(solanaCalls(result, 'genesis-hash').length, 1);
     assert.equal(solanaCalls(result, 'program', 'show').length, 3);
-    assert.ok(allRpcCalls(result).every(call => option(call.args, '--url') === primary));
+    assert.ok(allRpcCalls(result).every(call => rpc(call) === primary));
     assert.equal(uploads(result).length, 1);
   });
 }
@@ -271,7 +335,7 @@ test('explicitly disabled provider fallback aborts unavailable reads before crea
   const result = run({ scenario: 'primary_genesis_dns', automaticBuffer: true, env: { TRUSTLINK_DEPLOY_RPC_FALLBACK_URL: 'none', TRUSTLINK_DEPLOY_RPC_READ_ATTEMPTS: '3' } });
   failsWithoutWrites(result);
   assert.equal(solanaCalls(result, 'genesis-hash').length, 3);
-  assert.ok(allRpcCalls(result).every(call => option(call.args, '--url') === primary));
+  assert.ok(allRpcCalls(result).every(call => rpc(call) === primary));
 });
 
 test('unavailable backup also aborts before any transaction or buffer operation', () => {
@@ -285,7 +349,7 @@ for (const scenario of ['genesis_auth', 'capacity_auth', 'capacity_permanent', '
     const result = run({ scenario, automaticBuffer: true, env: { TRUSTLINK_DEPLOY_RPC_READ_ATTEMPTS: '3' } });
     failsWithoutWrites(result);
     assert.equal(solanaCalls(result, 'genesis-hash').length, 1);
-    assert.ok(allRpcCalls(result).every(call => option(call.args, '--url') === primary));
+    assert.ok(allRpcCalls(result).every(call => rpc(call) === primary));
     assert.equal(solanaCalls(result, 'program', 'show').length, scenario === 'genesis_auth' ? 0 : 1);
   });
 }
@@ -315,7 +379,8 @@ test('malformed existing-account capacity is rejected before extending or upload
 test('genuine missing-account result retains initial deployment and verifies program keypair', () => {
   const result = run({ scenario: 'initial_deploy' });
   succeeds(result);
-  assert.equal(solanaCalls(result, 'address').length, 1);
+  assert.deepEqual(solanaCalls(result, 'address').map(call => option(call.args, '-k')),
+    ['target/deploy/tcap-keypair.json', result.buffer]);
   assert.equal(uploads(result).length, 1);
   assert.equal(option(uploads(result)[0].args, '--max-len'), '1683456');
   assert.equal(solanaCalls(result, 'program', 'extend').length, 0);
@@ -328,9 +393,26 @@ test('transport recovery reuses one signer and provider across RPC and QUIC uplo
   const calls = uploads(result);
   assert.equal(calls.length, 2);
   assert.ok(calls[0].args.includes('--use-rpc'));
-  assert.ok(calls[1].args.includes('--use-quic'));
+  assert.ok(!calls[1].args.includes('--use-quic'));
+  assert.ok(!calls[1].args.includes('--use-rpc'));
   assert.deepEqual(calls.map(call => option(call.args, '--buffer')), [result.buffer, result.buffer]);
-  assert.deepEqual(calls.map(call => option(call.args, '--url')), [primary, primary]);
+  assert.deepEqual(calls.map(rpc), [primary, primary]);
+  assert.ok(calls.every(call => call.args.filter(arg => arg === '--buffer').length === 1));
+  assert.deepEqual(solanaCalls(result, 'address').slice(1).map(call => option(call.args, '-k')),
+    [result.buffer, result.buffer]);
+  const reads = result.calls.filter(call => call.command === 'getAccountInfo');
+  assert.deepEqual(reads.map(call => call.upload), [1, 2]);
+  assert.ok(reads.every(call => call.endpoint === primary && call.args[0] === mockBufferAddress));
+  assert.match(result.output, /87\.5% staged \(7\/8 matching nonzero ELF bytes, confirmed slot 501\)/);
+  assert.match(result.output, /100\.0% staged \(8\/8 matching nonzero ELF bytes, confirmed slot 502\)/);
+});
+
+test('a local ELF rejection stops retries and keeps the buffer signer', () => {
+  const result = run({ scenario: 'elf_rejected', automaticBuffer: true });
+  assert.notEqual(result.status, 0);
+  assert.equal(uploads(result).length, 1);
+  assert.match(result.output, /ELF rejected/);
+  assert.equal(result.calls.filter(call => call.command === 'rm').length, 0);
 });
 
 test('exhausted upload recovery retains signer and reports chain state as unverified', () => {
@@ -443,16 +525,67 @@ test('spawn timeout diagnostics redact RPC credentials and omit raw spawn argume
   assert.ok(!result.output.includes('spawnargs'));
 });
 
-test('WSL forwarding quotes wallet paths and translates Windows drive arguments', { skip: process.platform !== 'win32' }, () => {
-  const credentialRpc = 'https://primary.invalid/?api-key=synthetic-query-credential';
-  const result = run({ wsl: true, configuredRpc: credentialRpc });
+test('Windows forwards the entire command and arguments to WSL once', { skip: process.platform !== 'win32' }, () => {
+  const result = run({ wsl: true, operation: 'build' });
   succeeds(result);
-  assert.ok(result.calls.every(call => call.rawCommand === 'wsl.exe'));
-  const deployment = uploads(result)[0];
-  const asWsl = filename => `/mnt/${filename[0].toLowerCase()}/${filename.slice(3).replaceAll('\\', '/')}`;
-  assert.equal(option(deployment.args, '--keypair'), asWsl(result.wallet));
-  assert.equal(option(deployment.args, '--buffer'), asWsl(result.buffer));
-  assert.equal(option(deployment.args, '--url'), credentialRpc);
-  assert.ok(deployment.rawArgs[2].includes("'\"'\"'"));
-  assert.ok(!result.output.includes('synthetic-query-credential'));
+  assert.equal(result.calls.length, 1);
+  const forwarded = result.calls[0];
+  assert.equal(forwarded.rawCommand, 'wsl.exe');
+  assert.equal(option(forwarded.rawArgs, '--cd'), result.fixture);
+  assert.deepEqual(forwarded.rawArgs.slice(-3), [script, 'build', 'tcap']);
+  assert.ok(forwarded.rawArgs.includes('--exec'));
+  assert.match(forwarded.env.WSLENV, /(?:^|:)TRUSTLINK_AGAVE_BIN\/up(?:$|:)/);
+  assert.match(forwarded.env.WSLENV, /(?:^|:)TRUSTLINK_AGAVE_DEPLOY_BIN\/up(?:$|:)/);
+});
+
+test('Anchor uses the selected upload CLI with feature verification enabled', () => {
+  const result = run();
+  succeeds(result);
+  const build = result.calls.find(call => call.command === 'cargo-build-sbf' && call.args.includes('--manifest-path'));
+  assert.equal(path.basename(path.dirname(build.rawCommand)), 'isolated-agave');
+  for (const call of allRpcCalls(result).filter(call => call.command === 'solana')) {
+    assert.equal(path.basename(path.dirname(call.rawCommand)), 'isolated-agave-deploy');
+  }
+  const [upload] = uploads(result);
+  assert.equal(path.basename(upload.env.PATH.split(path.delimiter)[0]), 'isolated-agave-deploy');
+  assert.ok(upload.args.indexOf('--') < upload.args.indexOf('--max-len'));
+  assert.ok(!upload.args.includes('--skip-feature-verify'));
+});
+
+test('a stale Agave upload CLI is rejected before any RPC or buffer operation', () => {
+  const result = run({ scenario: 'old_upload_cli', automaticBuffer: true });
+  failsWithoutWrites(result);
+  assert.match(result.output, /Devnet uploads require Agave 4\.0 or newer/);
+  assert.deepEqual(allRpcCalls(result), []);
+});
+
+test('build mode targets v3 and uses the bundled standard library when needed', () => {
+  const result = run({ operation: 'build', scenario: 'old_upload_cli' });
+  succeeds(result);
+  const build = result.calls.find(call => call.command === 'cargo-build-sbf' && call.args.includes('--manifest-path'));
+  assert.equal(option(build.args, '--arch'), 'v3');
+  assert.ok(build.args.includes('--no-rustup-override'));
+  assert.ok(build.args.includes('--locked'));
+  assert.ok(build.args.includes('-Zbuild-std=std,panic_abort'));
+  assert.equal(build.env.RUSTC_BOOTSTRAP, '1');
+  assert.deepEqual(allRpcCalls(result), []);
+  assert.ok(result.calls.some(call => call.command === 'npm' && call.args.includes('--build-only')));
+});
+
+for (const scenario of ['v0_build', 'old_v3_format']) {
+  test(scenario + ' is rejected before any RPC or buffer operation', () => {
+    const result = run({ scenario, automaticBuffer: true });
+    failsWithoutWrites(result);
+    assert.match(result.output, /Expected a current-format sBPF v3 ELF/);
+    assert.deepEqual(allRpcCalls(result), []);
+  });
+}
+
+test('a v3 deploy keeps the legacy buffer signer and selects an artifact-specific signer', () => {
+  const result = run({ automaticBuffer: true });
+  succeeds(result);
+  const signer = option(uploads(result)[0].args, '--buffer');
+  assert.notEqual(signer, result.legacyBuffer);
+  assert.match(path.basename(signer), /^trustlink-tcap-[0-9a-f]{64}-buffer-signer\.json$/);
+  assert.ok(fs.existsSync(result.legacyBuffer));
 });

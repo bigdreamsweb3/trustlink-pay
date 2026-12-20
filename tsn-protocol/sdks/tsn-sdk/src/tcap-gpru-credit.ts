@@ -1,4 +1,5 @@
-import { ComputeBudgetProgram, Connection, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { Connection, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { walletComputeBudgetError } from "./lib/wallet-compute-budget.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { sha256 } from "@noble/hashes/sha2";
 import { utf8ToBytes } from "@noble/hashes/utils";
@@ -137,47 +138,31 @@ export function assertSignedTcapGpruWalletDepositTransaction(
   blockhashContext: SenderFundingBlockhashContext,
 ): void {
   const context = assertSenderFundingBlockhashContext(blockhashContext);
-  if (wire.length === 0 || wire.length > 4096) throw new Error("TCAP_SIGNED_DEPOSIT_WIRE_INVALID");
+  if (wire.length === 0 || wire.length > 4096) throw new Error("TCAP_SIGNED_PERMIT_WIRE_INVALID");
   let transaction: Transaction;
   try { transaction = Transaction.from(wire); }
-  catch { throw new Error("TCAP_SIGNED_DEPOSIT_WIRE_INVALID"); }
+  catch { throw new Error("TCAP_SIGNED_PERMIT_WIRE_INVALID"); }
   if (!transaction.feePayer?.equals(fields.accounts.depositor)
       || transaction.signatures.length !== 1
       || !transaction.signatures[0]!.publicKey.equals(fields.accounts.depositor)
       || !transaction.verifySignatures()) {
-    throw new Error("TCAP_SIGNED_DEPOSIT_OWNER_SIGNATURE_INVALID");
+    throw new Error("TCAP_SIGNED_PERMIT_OWNER_SIGNATURE_INVALID");
   }
-  if (!Buffer.from(wire).equals(transaction.serialize())) throw new Error("TCAP_SIGNED_DEPOSIT_WIRE_INVALID");
-  if (transaction.recentBlockhash !== context.blockhash) throw new Error("TCAP_SIGNED_DEPOSIT_BLOCKHASH_DIFFERS_FROM_ISSUANCE");
+  if (!Buffer.from(wire).equals(transaction.serialize())) throw new Error("TCAP_SIGNED_PERMIT_WIRE_INVALID");
+  if (transaction.recentBlockhash !== context.blockhash) throw new Error("TCAP_SIGNED_PERMIT_BLOCKHASH_DIFFERS_FROM_ISSUANCE");
   const expected = buildTcapGpruWalletDepositTransaction(fields).instructions[0]!;
   const deposits = transaction.instructions.filter(ix => ix.programId.equals(expected.programId));
-  if (deposits.length !== 1) throw new Error("TCAP_SIGNED_DEPOSIT_COUNT_INVALID");
+  if (deposits.length !== 1) throw new Error("TCAP_SIGNED_PERMIT_COUNT_INVALID");
   const deposit = deposits[0]!;
   if (!deposit.data.equals(expected.data) || deposit.keys.length !== expected.keys.length
       || deposit.keys.some((key, index) => {
         const required = expected.keys[index]!;
         return !key.pubkey.equals(required.pubkey) || key.isSigner !== required.isSigner || key.isWritable !== required.isWritable;
       })) {
-    throw new Error("TCAP_SIGNED_DEPOSIT_DIFFERS_FROM_APPROVAL");
+    throw new Error("TCAP_SIGNED_PERMIT_DIFFERS_FROM_APPROVAL");
   }
-  const budgetTags = new Set<number>();
-  for (const instruction of transaction.instructions) {
-    if (instruction === deposit) continue;
-    const tag = instruction.data[0];
-    const size = tag === 3 ? 9 : tag === 1 || tag === 2 || tag === 4 ? 5 : 0;
-    if (!instruction.programId.equals(ComputeBudgetProgram.programId) || instruction.keys.length !== 0
-        || size === 0 || instruction.data.length !== size || budgetTags.has(tag!)) {
-      throw new Error("TCAP_SIGNED_DEPOSIT_EXTRA_INSTRUCTION_INVALID");
-    }
-    budgetTags.add(tag!);
-    if (tag !== 3) {
-      const value = instruction.data.readUInt32LE(1);
-      if ((tag === 1 && (value < 32 * 1024 || value > 256 * 1024 || value % 1024 !== 0))
-          || ((tag === 2 || tag === 4) && value === 0)) {
-        throw new Error("TCAP_SIGNED_DEPOSIT_COMPUTE_BUDGET_INVALID");
-      }
-    }
-  }
+  const budgetError = walletComputeBudgetError(transaction.instructions.filter(instruction => instruction !== deposit));
+  if (budgetError) throw new Error(`TCAP_SIGNED_PERMIT_${budgetError}`);
 }
 
 /** Mother-authorized memo credit, fenced by TCAP's shared settlement root. */

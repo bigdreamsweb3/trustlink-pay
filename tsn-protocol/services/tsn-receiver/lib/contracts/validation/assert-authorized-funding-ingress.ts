@@ -1,11 +1,13 @@
 import { assertPaymentAuthorizationPayload } from "./assert-payment-authorization-payload";
-import { assertSenderFundingBlockhashContext } from "./assert-sender-funding-blockhash-context";
+import { readSenderFundingDepositPermit } from "./sender-funding-deposit-permit";
 
-/** Validate completed ingress assembled from the immutable approval and its exact signed deposit. */
-export function assertAuthorizedFundingIngress(payload: Record<string, unknown>): void {
+/** Bind the detached funding approval to the wallet, mint and funded note from the original intent. */
+export function assertAuthorizedFundingIngress(payload: Record<string, unknown>) {
   assertPaymentAuthorizationPayload(payload);
-  if (typeof payload.senderSignedFundingTransaction !== "string" || !payload.senderSignedFundingTransaction.trim()) {
-    throw new Error("OWNER_SIGNED_TCAP_DEPOSIT_REQUIRED");
+  const permit = readSenderFundingDepositPermit(payload.senderFundingDepositPermit);
+  if (permit.terms.owner !== payload.senderWallet || permit.terms.mint !== payload.tokenMintAddress
+      || permit.terms.fundingNoteCommitment !== String((payload.fundingNote as Record<string, unknown>).commitment).toLowerCase()) {
+    throw new Error("FUNDING_PERMIT_AUTHORIZATION_MISMATCH");
   }
-  assertSenderFundingBlockhashContext(payload.senderFundingBlockhashContext);
+  return permit;
 }

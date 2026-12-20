@@ -10,7 +10,6 @@ import os
 from core.schemas.create_intent_request import CreateIntentRequest
 from transactions.native.funding.funding_blockhash_context import _funding_blockhash_context
 from .prepare_receiver_funding import prepare_receiver_funding
-from .verify_completed_funding import verify_completed_funding
 from typing import Any, Callable, Protocol
 
 class Dependencies(Protocol):
@@ -47,30 +46,14 @@ async def _verify_receiver_work(node: Dependencies, work: dict[str, Any]) -> dic
         from settlement.debit.prepare_work import prepare_debit_work
         return await prepare_debit_work(node, work)
     if kind == "AUTHORIZED_FUNDING":
-        if work.get("fundingPhase") == "AUTHORIZATION":
-            return await prepare_receiver_funding(node, work)
-        if work.get("fundingPhase") == "SIGNED_DEPOSIT":
-            return await verify_completed_funding(node, work)
-        raise ValueError("Funding work lacks a staged authorization; inspect its original signature before a new approval")
-    if kind == "SETTLEMENT":
-        funding_id = str(payload.get("intentId") or "").strip()
-        if not funding_id:
-            raise ValueError("Settlement is missing its confirmed funding reference")
-        funding = await node._receiver_work_by_id(funding_id)
-        if funding.get("kind") != "AUTHORIZED_FUNDING" or funding.get("status") != "CONFIRMED":
-            raise ValueError("Funding deposit is not confirmed")
-        funding_payload = funding.get("payload") or {}
-        if funding_payload.get("senderFundingMode") != "tcap_funded_note_v1":
-            raise ValueError("Settlement is not a TCAP reserve deposit")
+        if work.get("fundingPhase") != "SIGNED_PERMIT" or not isinstance(payload.get("senderFundingDepositPermit"), dict):
+            raise ValueError("Funding work must include its detached deposit permit at ingress")
         if remote_url:
             from .verify_remote_prover_work import verify_remote_prover_work
-            transition = await verify_remote_prover_work(node, remote_url, work, funding)
-        else:
-            transition = await node._construct_verified_tcap_transition(funding)
-        return {
-            "verifiedPayload": {"tcapCreditTransition": transition},
-            "verificationType": "TSN_TCAP_GPRU_HIDDEN_HEAD_V1",
-        }
+            return await verify_remote_prover_work(node, remote_url, work)
+        return await prepare_receiver_funding(node, work)
+    if kind == "SETTLEMENT":
+        raise ValueError("SEPARATE_TIN_CREDIT_WORK_RETIRED")
     if kind == "TCAP_EPOCH_ACCOUNTING":
         if remote_url:
             from .verify_remote_prover_work import verify_remote_prover_work

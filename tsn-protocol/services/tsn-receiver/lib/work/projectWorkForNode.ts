@@ -5,8 +5,6 @@ import type { WorkDependencies } from "./dependencies";
 export function projectWorkForNode(dependencies: Pick<WorkDependencies, "decryptPayloadForNode">, work: ReceiverWork | null) {
     if (!work)
         return work;
-    if (work.kind === "SETTLEMENT")
-        return work;
     if (work.kind !== "AUTHORIZED_FUNDING" && work.kind !== "TIN_DEBIT")
         return work;
     const envelope = work.payload.nodeEncryptedPayload;
@@ -18,8 +16,5 @@ export function projectWorkForNode(dependencies: Pick<WorkDependencies, "decrypt
     if (typeof envelope !== "object")
         throw new Error("NODE_PAYLOAD_ENVELOPE_INVALID");
     const projected = { ...work, payload: dependencies.decryptPayloadForNode(envelope as Parameters<typeof dependencies.decryptPayloadForNode>[0]) } as ReceiverWork;
-    if (work.fundingReadiness?.nodeEncryptedPreflight) {
-        projected.authorizationPreflight = dependencies.decryptPayloadForNode(work.fundingReadiness.nodeEncryptedPreflight as Parameters<typeof dependencies.decryptPayloadForNode>[0]);
-    }
     return projected;
 }

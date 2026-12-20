@@ -1,16 +1,11 @@
 import assert from "node:assert/strict";
 import { createCaseDependencies } from "./create-case-dependencies.mjs";
 import { createAuthorization } from "./create-authorization.mjs";
-import { readWork } from "./read-work.mjs";
 
-/** A missing signed deposit is an empty queue, never a claim of message-only authorization. */
+/** An ingress missing the detached permit is refused before it can enter either lease lane. */
 export async function emptySignedFundingLeaseTest(fixture) {
   const context = createCaseDependencies(fixture);
-  await context.receive({ id: "message-only-filter", kind: "AUTHORIZED_FUNDING", payload: createAuthorization("message-only-filter") });
-  const before = await readWork(context, "message-only-filter");
-  assert.equal(await context.leaseNode("fast-node", ["AUTHORIZED_FUNDING"], "SIGNED_DEPOSIT"), null);
-  assert.deepEqual(await readWork(context, before.id), before);
-  const ordinary = await context.leaseNode("ordinary-node", ["AUTHORIZED_FUNDING"]);
-  assert.equal(ordinary.id, before.id);
-  assert.equal(ordinary.fundingPhase, "AUTHORIZATION");
+  await assert.rejects(context.receive({ id: "unsigned-filter", kind: "AUTHORIZED_FUNDING",
+    payload: createAuthorization("unsigned-filter", false) }), /OWNER_SIGNED_TCAP_DEPOSIT_PERMIT_REQUIRED/);
+  assert.equal(await context.dependencies.workCollection.doc("unsigned-filter").get().then(snapshot => snapshot.exists), false);
 }

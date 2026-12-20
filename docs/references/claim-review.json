@@ -5,9 +5,9 @@
     {
       "id": "C-001",
       "path": "docs/laboratory/architecture-map.md",
-      "contains": "Receiver creates the settlement reference at signed funding attachment",
+      "contains": "Receiver creates the settlement reference when the permit attaches",
       "status": "CURRENT",
-      "reason": "Receiver creates the linked settlement at exact signed funding attachment; readiness does not authorize execution and settlement verification separately requires confirmed funding.",
+      "reason": "Receiver creates the linked settlement when the signed permit attaches; readiness does not authorize execution and settlement verification separately requires confirmed funding.",
       "evidence": [
         "tsn-protocol/services/tsn-receiver/lib/work/attach-signed-funding-transaction.ts",
         "docs/references/syntax-check.json"
@@ -232,12 +232,13 @@
     {
       "id": "C-023",
       "path": "docs/laboratory/cranker-transaction-map.md",
-      "contains": "the current SDK sets the depositor as payer",
+      "contains": "Cranker signs and pays the fee and receipt rent",
       "status": "CURRENT",
-      "reason": "Fee payer fixed by current deposit builder and unchanged wire submission.",
+      "reason": "Cranker is payer for sponsored permit redemption; the owner separately signs the permit and any required SPL allowance.",
       "evidence": [
-        "tsn-protocol/sdks/tsn-sdk/src/tcap-gpru-credit.ts",
-        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts"
+        "tsn-protocol/sdks/tsn-cranker-sdk/src/tcapDepositPermit.ts",
+        "tsn-protocol/services/tsn-cranker-op-daemon/scripts/cranker.ts",
+        "tsn-protocol/programs/tcap/programs/tcap/src/instructions/deposit_permit.rs"
       ]
     },
     {

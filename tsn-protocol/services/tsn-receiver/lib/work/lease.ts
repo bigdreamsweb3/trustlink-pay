@@ -6,12 +6,12 @@ import { compareAccountingPriority } from "./compare-accounting-priority";
 import { claimWorkTransaction } from "./claim-work-transaction";
 import { workWithStatus } from "./workWithStatus";
 import { matchesFundingLeasePhase } from "./matches-funding-lease-phase";
-export async function lease(dependencies: Pick<WorkDependencies, "db" | "hasResolvedNonExecution" | "isSupportedWorkKind" | "randomInt" | "workCollection">, status: "RECEIVED" | "VERIFIED", next: "NODE_VERIFYING" | "CRANKER_LEASED", owner: string, supportedKinds?: WorkKind[], fundingPhase?: "AUTHORIZATION" | "SIGNED_DEPOSIT") {
+export async function lease(dependencies: Pick<WorkDependencies, "db" | "hasResolvedNonExecution" | "isSupportedWorkKind" | "randomInt" | "workCollection">, status: "RECEIVED" | "VERIFIED", next: "NODE_VERIFYING" | "CRANKER_LEASED", owner: string, supportedKinds?: WorkKind[], fundingPhase?: "SIGNED_PERMIT") {
     if (fundingPhase !== undefined && next !== "NODE_VERIFYING") throw new Error("INVALID_NODE_FUNDING_FILTER");
     // Read both states together for the owner-signed funding lane. Each paged
     // query can otherwise scan the same D1 records again before claiming.
     const signedFundingLane = supportedKinds?.length === 1 && supportedKinds[0] === "AUTHORIZED_FUNDING"
-        && (next === "CRANKER_LEASED" || fundingPhase === "SIGNED_DEPOSIT");
+        && (next === "CRANKER_LEASED" || fundingPhase === "SIGNED_PERMIT");
     const fundingWork = signedFundingLane
         ? await workWithStatus(dependencies, [status, next], "AUTHORIZED_FUNDING")
         : null;
@@ -54,22 +54,6 @@ export async function lease(dependencies: Pick<WorkDependencies, "db" | "hasReso
             continue;
         if (Date.parse(String(candidate.get("deferredUntil") ?? "")) > Date.now())
             continue;
-        if (next === "CRANKER_LEASED") {
-            const kind = candidate.get("kind") as WorkKind;
-            const payload = candidate.get("payload") as Record<string, unknown>;
-            const paymentId = kind === "SETTLEMENT" ? payload.intentId : null;
-            if (paymentId) {
-                const payment = await dependencies.workCollection.doc(String(paymentId)).get();
-                if (!payment.exists || payment.get("kind") !== "AUTHORIZED_FUNDING" || payment.get("status") !== "CONFIRMED")
-                    continue;
-            }
-        }
-        if (next === "NODE_VERIFYING" && candidate.get("kind") === "SETTLEMENT") {
-            const fundingId = String((candidate.get("payload") as Record<string, unknown>)?.intentId ?? "");
-            const funding = fundingId ? await dependencies.workCollection.doc(fundingId).get() : null;
-            if (!funding?.exists || funding.get("kind") !== "AUTHORIZED_FUNDING" || funding.get("status") !== "CONFIRMED")
-                continue;
-        }
         const leased = await dependencies.db.runTransaction(claimWorkTransaction.bind(null, dependencies, candidate, status, next, owner, fundingPhase));
         if (leased)
             return leased;

@@ -1,4 +1,5 @@
 import { fetchNodeResponse } from "./lib/fetch-node-response.js";
+import { tsnRequestFailure } from "./lib/tsn-request-failure.js";
 export type TsnHttpClientOptions = {
   baseUrl: string;
   fetchImpl?: typeof fetch;
@@ -32,7 +33,7 @@ export class TsnHttpClient {
     });
 
     if (!response.ok) {
-      throw new Error(`TSN request failed (${response.status}): ${await response.text()}`);
+      throw new Error(await tsnRequestFailure(response));
     }
 
     return (await response.json()) as TResponse;
@@ -44,7 +45,7 @@ export class TsnHttpClient {
     });
 
     if (!response.ok) {
-      throw new Error(`TSN request failed (${response.status}): ${await response.text()}`);
+      throw new Error(await tsnRequestFailure(response));
     }
 
     return (await response.json()) as TResponse;
@@ -58,7 +59,7 @@ export class TsnHttpClient {
     });
 
     if (!response.ok) {
-      throw new Error(`TSN request failed (${response.status}): ${await response.text()}`);
+      throw new Error(await tsnRequestFailure(response));
     }
 
     return (await response.json()) as TResponse;

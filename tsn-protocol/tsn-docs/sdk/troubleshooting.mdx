@@ -16,7 +16,9 @@ Read `status` for funding and `settlement.status` for credit once a settlement i
 
 Resolve the TIN again through your trusted backend. Pass the ten-digit TIN as `recipientTin` and its resolved 32-byte hexadecimal owner commitment as `recipientHash`. For an amount error, use an accepted mint and its registered precision. Show the corrected recipient, amount, and fee before asking for a new payment approval. [Recipient lookup](/developers/private-tin-issuance) · [Payment example](/sdk/payment-guide)
 
-If the SDK rejects the signed deposit, check the original status before asking the wallet to sign again. Rebuild it with the approved TCAP deposit and any valid, nonduplicate Compute Budget instructions the wallet needs. Remove extra transfers and invalid compute settings.
+If the SDK rejects the permit, compare its owner, asset, amount, note and expiry against the original readiness. Use the exact message from `createTsnFundingDepositPermit` and the wallet that signed the payment authorization. [SDK payment guide](/sdk/payment-guide)
+
+If the SDK rejects the signed SPL allowance, check the issued blockhash, source wallet and exact note-specific `ApproveChecked` instruction. Wallets can reorder legacy account keys and include valid, nonduplicate Compute Budget instructions. After the allowance confirms, sign the deposit permit message. [Deposit permit SDK](/api-reference/sdk/modules/tcap-deposit-permit)
 
 ## HTTP failures and timeouts
 
@@ -24,13 +26,14 @@ If the response is lost, keep the same payment ID, work ID, and pending request.
 
 For a returned error, use the status and response body from `TsnHttpClient` to select the recovery action. Set a request deadline in your app and keep private request and response fields out of logs. [Service errors](/api-reference/services) · [Client configuration](/sdk/configuration#client-authentication-and-timeout)
 
-## Stale signed funding
+## Funding permit pending or failed
 
-- **HTTP 409 · `FUNDING_BLOCKHASH_TOO_OLD_BEFORE_ATTACHMENT`.** Fetch current readiness for the same intent and request a fresh wallet signature after every previous completion attempt has been confirmed as a pre-attachment refusal. If any earlier response is uncertain, reconcile that attempt first.
-- **HTTP 503 · `FUNDING_BLOCK_HEIGHT_UNAVAILABLE_BEFORE_ATTACHMENT` or a lost completion response.** Check the original work. For a retry, send the exact saved completion with its signed transaction and `senderFundingBlockhashContext`.
-- **Funding `FAILED` with a candidate signature.** Check the signature on the intended Solana cluster before approving a replacement. Preflight refusal and a broadcast with an uncertain result can both report a candidate signature. [Cranker diagnostics](/operators/tsn-cranker).
+- **Funding approval refused with an action sentence.** POST /network/funding/complete returns a readable sentence and an owner status for a Receiver refusal. A sentence about the intent changing means the version advanced after readiness; request a fresh readiness check instead of resending the old version. A sentence about the funding window means the permit deadline passed, because the permit terms reuse that readiness deadline and TCAP rejects redemption at or after it. A retry sentence after a transport failure means the attachment outcome is unknown, so read the original work before resending. The owner approves once: the note-specific SPL delegate and the detached permit let the program redeem with a fresh Cranker blockhash and no owner signature.
+- **Lost completion response.** Read the original work and resend the exact saved request if needed. Its `senderFundingDepositPermit` contains the original terms and detached signature. [Funding completion API](/api-reference/services#owner-funding-readiness-and-completion)
+- **Cranker reports `BlockhashNotFound` or funding `FAILED`.** Check the saved sponsor signature and the TCAP receipt for the original permit on Devnet. Cranker sets its own transaction blockhash at redemption. A submission error can still leave the outcome uncertain. [Cranker diagnostics](/operators/tsn-cranker)
+- **Receipt absent or RPC unavailable.** Keep the original work. XP can release an eligible failed attempt only after a finalized Solana snapshot shows both an expired permit and an absent receipt. An unexpired permit can still be redeemed. A matching finalized receipt belongs to the original payment and can be reconciled even if another sponsor submitted it. [Deposit permit SDK](/api-reference/sdk/modules/tcap-deposit-permit)
 
-Fetch the blockhash when **Approve funding** starts and keep its issued hash, height, and slot together. If you see `BlockhashNotFound`, check the original attempt and RPC cluster before asking for a fresh signature. [Funding completion API](/api-reference/services#owner-funding-readiness-and-completion).
+For historical wallet-signed deposits, reconcile the saved signed transaction and its original blockhash lifetime against finalized chain history before authorizing replacement funding.
 
 ## Funding confirmed, settlement incomplete
 

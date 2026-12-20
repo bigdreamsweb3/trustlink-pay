@@ -118,4 +118,16 @@ pub enum TcapError {
     TipSealRequired,
     #[msg("TIP initialization requires a registered Cranker with valid TSN DNA")]
     InvalidCrankerDna,
+    #[msg("The private channel checkpoint root or sequence is invalid")]
+    InvalidChannelCheckpoint,
+    #[msg("The private channel publication does not match its exact receipt digest")]
+    InvalidChannelPublication,
+    #[msg("The private channel payout destination is invalid")]
+    InvalidChannelDestination,
+    #[msg("The required Ed25519 verification does not match the deposit permit")]
+    InvalidDepositPermitVerification,
+    #[msg("The source token account has no sufficient allowance for the TCAP deposit delegate")]
+    InvalidDepositPermitDelegate,
+    #[msg("This TCAP deposit permit already funded its funding note")]
+    DepositPermitAlreadyRedeemed,
 }

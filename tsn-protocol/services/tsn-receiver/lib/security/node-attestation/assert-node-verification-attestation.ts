@@ -50,7 +50,7 @@ export function assertNodeVerificationAttestation(dependencies: Pick<Dependencie
     || Number(attestation.leaseVersion) !== Number(lease.version ?? params.expectedVersion)
     || attestation.nodeId !== params.owner
     || attestation.keyId !== expectedKeyId
-    || (["VERIFIED", "FUNDING_READY"].includes(params.status) && attestation.verificationType !== String(evidence.verificationType ?? ""))
+    || (params.status === "VERIFIED" && attestation.verificationType !== String(evidence.verificationType ?? ""))
     || !attestation.signedAt
     || !Number.isFinite(dependencies.clock.parse(attestation.signedAt))
   ) {

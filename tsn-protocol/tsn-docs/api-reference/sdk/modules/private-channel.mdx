@@ -1,0 +1,236 @@
+---
+title: "private-channel API"
+description: "Source-derived exports, parameter and result types, public methods and source links."
+---
+
+This reference is generated from the checked-out TypeScript exports. Types and signatures describe the package contract; source presence does not establish deployment or service availability. Error expressions below are direct throws, not an exhaustive list of failures from dependencies.
+
+[Source module](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts). See the [reference index](/sdk/api-reference) for package import boundaries and verification scope.
+
+## buildChannelCheckpoint
+
+Encodes the exact TCAP instruction for a supplied checkpoint proof and publication.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 261](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L261).
+
+```ts
+buildChannelCheckpoint({ route, asset, publisher, keyCommitment, proof }: { route: ChannelAddresses; asset: bigint; publisher: PublicKey; keyCommitment: Uint8Array; proof: ChannelCheckpointProof; }): TransactionInstruction
+```
+
+Direct failure expressions:
+
+```text
+new Error("Expected 11 checkpoint proof public inputs")
+new Error("Checkpoint proof scope or asset does not match the channel")
+new Error("Checkpoint must advance the root")
+new Error("Destination limbs must be 128-bit values")
+new Error("Withdrawal amount and destination do not agree")
+```
+
+## buildChannelDeposit
+
+Builds one unsigned asset deposit with an already committed funding note.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 218](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L218).
+
+```ts
+buildChannelDeposit({ depositor, route, amount, noteCommitment, source }: { depositor: PublicKey; route: ChannelAddresses; amount: bigint; noteCommitment: bigint; source?: PublicKey; }): TransactionInstruction
+```
+
+## buildChannelInitialization
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 204](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L204).
+
+```ts
+buildChannelInitialization({ governance, route, circuitCommitment, keyCommitment }: { governance: PublicKey; route: ChannelAddresses; circuitCommitment: Uint8Array; keyCommitment: Uint8Array; }): TransactionInstruction
+```
+
+## buildChannelMemos
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 236](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L236).
+
+```ts
+buildChannelMemos({ publisher, route, asset, firstSequence, records }: ChannelMemosParams): { digest: bigint; publication: PublicKey; instruction: TransactionInstruction; }
+```
+
+## buildChannelVerifierSetup
+
+Unsigned instructions for Mother-authorized verifier enrollment.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 177](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L177).
+
+```ts
+buildChannelVerifierSetup({ authority, motherEscrow, circuitCommitment, key }: ChannelVerifierSetupParams): { verifier: PublicKey; keyCommitment: Buffer<ArrayBufferLike>; initialize: TransactionInstruction; writes: TransactionInstruction[]; enable: TransactionInstruction; }
+```
+
+Direct failure expressions:
+
+```text
+new Error("Expected 12 Groth16 IC points")
+```
+
+## buildCloseChannelMemos
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 251](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L251).
+
+```ts
+buildCloseChannelMemos({ publisher, route, digest }: { publisher: PublicKey; route: ChannelAddresses; digest: bigint; }): TransactionInstruction
+```
+
+## ChannelAddresses
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 25](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L25).
+
+```ts
+export type ChannelAddresses = {
+  mint: PublicKey;
+  instance: Buffer;
+  config: PublicKey;
+  assetEntry: PublicKey;
+  channel: PublicKey;
+  fundingRoot: PublicKey;
+  vault: PublicKey;
+  scope: Buffer;
+};
+```
+
+## ChannelCheckpointProof
+
+Solana Groth16 wire points and canonical scalar values in checkpoint order.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 37](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L37).
+
+```ts
+export type ChannelCheckpointProof = {
+  a: Uint8Array;
+  b: Uint8Array;
+  c: Uint8Array;
+  publicInputs: readonly bigint[];
+};
+```
+
+## ChannelMemoRecord
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 59](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L59).
+
+```ts
+export type ChannelMemoRecord = {
+  intentCommitment: bigint;
+  memos: readonly [Uint8Array, Uint8Array];
+};
+```
+
+## ChannelMemosParams
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 71](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L71).
+
+```ts
+export type ChannelMemosParams = Omit<ChannelReceiptBatch, "scope"> & {
+  publisher: PublicKey;
+  route: ChannelAddresses;
+};
+```
+
+## ChannelReceiptBatch
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 64](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L64).
+
+```ts
+export type ChannelReceiptBatch = {
+  scope: bigint;
+  asset: bigint;
+  firstSequence: bigint;
+  records: readonly [ChannelMemoRecord, ChannelMemoRecord];
+};
+```
+
+## ChannelVerifierKey
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 44](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L44).
+
+```ts
+export type ChannelVerifierKey = {
+  alpha: Uint8Array;
+  beta: Uint8Array;
+  gamma: Uint8Array;
+  delta: Uint8Array;
+  ic: readonly Uint8Array[];
+};
+```
+
+## ChannelVerifierSetupParams
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 52](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L52).
+
+```ts
+export type ChannelVerifierSetupParams = {
+  authority: PublicKey;
+  motherEscrow: PublicKey;
+  circuitCommitment: Uint8Array;
+  key: ChannelVerifierKey;
+};
+```
+
+## CHECKPOINT_PUBLIC_FIELDS
+
+Ordered public signals of the experimental channel checkpoint circuit.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 12](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L12).
+
+```ts
+readonly ["scope", "asset", "previousRoot", "nextRoot", "firstSequence", "receiptDigest", "fundingRoot", "fundingCount", "withdrawalAmount", "destinationHigh", "destinationLow"]
+```
+
+## deriveChannelAddresses
+
+Canonical TCAP addresses and scope for a single classic SPL asset and channel instance.
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 163](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L163).
+
+```ts
+deriveChannelAddresses(mint: PublicKey, channelId: Uint8Array): ChannelAddresses
+```
+
+## deriveChannelVerifierAddress
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 158](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L158).
+
+```ts
+deriveChannelVerifierAddress(keyCommitment: Uint8Array): PublicKey
+```
+
+## digestCheckpointMemos
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 138](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L138).
+
+```ts
+digestCheckpointMemos(memos: ChannelMemoRecord["memos"]): [bigint, bigint]
+```
+
+Direct failure expressions:
+
+```text
+new Error("Expected two ordered checkpoint Memos")
+```
+
+## digestCheckpointReceipts
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 145](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L145).
+
+```ts
+digestCheckpointReceipts({ scope, asset, firstSequence, records }: ChannelReceiptBatch): bigint
+```
+
+Direct failure expressions:
+
+```text
+new Error("Expected two ordered checkpoint slots")
+```
+
+## SLOT_MEMO_LENGTH
+
+Import from `@trustlink/tsn-sdk` or `@trustlink/tsn-sdk/private-channel`. [Implementation, line 17](https://github.com/bigdreamsweb3/trustlink-pay/blob/main/tsn-protocol/sdks/tsn-sdk/src/private-channel.ts#L17).
+
+```ts
+128
+```

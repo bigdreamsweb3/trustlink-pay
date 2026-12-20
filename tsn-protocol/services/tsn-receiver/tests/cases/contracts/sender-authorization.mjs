@@ -14,14 +14,17 @@ import { validateFundingNoteFixture } from "./validate-funding-note-fixture.mjs"
 import { caseRejectExtraNoteOpeningField } from "./reject-extra-note-opening-field.mjs";
 import { caseAcceptZeroNoteBlinding } from "./accept-zero-note-blinding.mjs";
 import { caseRejectObsoleteFundingField } from "./reject-obsolete-funding-field.mjs";
+import { permitKey, signedPermitFixture } from "./funding-permit-fixture.mjs";
 export function caseSenderAuthorization(base58, fundingNoteFixture, assertAuthorizedFundingIngress) {
     const { publicKey, privateKey } = generateKeyPairSync("ed25519");
     const der = publicKey.export({ format: "der", type: "spki" });
     const wallet = base58(der.subarray(-32));
     const message = "TSN payment authorization";
-    const payload = { paymentId: "p", recipientHash: "h", recipientTin: "1234567890", tokenMintAddress: "m", amount: 1, senderWallet: wallet, senderAuthorizationMessage: message, senderAuthorizationSignature: sign(null, Buffer.from(message), privateKey).toString("base64"), senderAuthorizationNonce: "n", senderFundingMode: "tcap_funded_note_v1", fundingNote: fundingNoteFixture, senderSignedFundingTransaction: "base64-serialized-owner-signed-transaction", senderFundingBlockhashContext: { blockhash: "11111111111111111111111111111112", lastValidBlockHeight: 150, contextSlot: 0 } };
+    const mint = permitKey(5);
+    const permit = signedPermitFixture({ mint, fundingNoteCommitment: fundingNoteFixture.commitment }, privateKey);
+    const payload = { paymentId: "p", recipientHash: "h", recipientTin: "1234567890", tokenMintAddress: mint, amount: 1, senderWallet: wallet, senderAuthorizationMessage: message, senderAuthorizationSignature: sign(null, Buffer.from(message), privateKey).toString("base64"), senderAuthorizationNonce: "n", senderFundingMode: "tcap_funded_note_v1", fundingNote: fundingNoteFixture, senderFundingDepositPermit: permit };
     assert.doesNotThrow(caseValidateSenderAuthorization.bind(null, assertAuthorizedFundingIngress, payload));
-    assert.throws(assertAuthorizedFundingIngress.bind(null, { ...payload, senderFundingBlockhashContext: undefined }), /SENDER_FUNDING_BLOCKHASH_CONTEXT_REQUIRED/);
+    assert.throws(assertAuthorizedFundingIngress.bind(null, { ...payload, senderFundingDepositPermit: undefined }), /OWNER_SIGNED_TCAP_DEPOSIT_PERMIT_REQUIRED/);
     assert.throws(caseRejectInvalidSenderSignature.bind(null, assertAuthorizedFundingIngress, payload), /INVALID_SENDER_SIGNATURE/);
     assert.throws(caseRejectRetiredFundingMode.bind(null, assertAuthorizedFundingIngress, payload), /FUNDED_NOTE_FUNDING_MODE_REQUIRED/);
     for (const note of [undefined, null, [], "private"]) {

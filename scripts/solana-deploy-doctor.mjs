@@ -1,96 +1,15 @@
-import { execFileSync, execSync } from "node:child_process";
+import { devnetWslEnv, resolveDevnetDeployCli, resolveDevnetToolchain } from "./lib/devnet-sbf.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { runInWsl } from "./run-in-wsl.mjs";
 
-runInWsl();
+if (process.env.TSN_NATIVE_SOLANA_TOOLS !== "1") runInWsl({ forwardEnv: devnetWslEnv });
 
 const root = process.cwd();
-const requiredSolanaMajorMinor = "1.18";
 const pinnedProgramCrate = "1.18.26";
 const requiredAnchor = "0.30.1";
-const warnings = [];
 
-function run(command, args) {
-  try {
-    return execFileSync(command, args, {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      timeout: 20000,
-    }).trim();
-  } catch (error) {
-    const stderr = error.stderr?.toString().trim();
-    const stdout = error.stdout?.toString().trim();
-    throw new Error(
-      `${command} ${args.join(" ")} failed${stderr || stdout ? `:\n${stderr || stdout}` : ""}`,
-    );
-  }
-}
-
-function resolveAnchorCommand() {
-  const candidates = [
-    process.env.ANCHOR_BIN,
-    process.env.HOME ? join(process.env.HOME, ".avm", "bin", "anchor-0.30.1") : null,
-    "anchor-0.30.1",
-    "anchor",
-  ].filter(Boolean);
-
-  for (const candidate of candidates) {
-    const command = String(candidate);
-    if ((command.includes("/") || command.includes("\\")) && !existsSync(command)) {
-      continue;
-    }
-
-    try {
-      return {
-        command,
-        version: run(command, ["--version"]),
-      };
-    } catch {
-      continue;
-    }
-  }
-
-  throw new Error(
-    [
-      "anchor --version failed and no pinned anchor-0.30.1 binary was usable.",
-      "If AVM is installed, set ANCHOR_BIN to the real binary:",
-      "  export ANCHOR_BIN=$HOME/.avm/bin/anchor-0.30.1",
-    ].join("\n"),
-  );
-}
-
-function parseVersion(label, output, pattern) {
-  const match = output.match(pattern);
-  const version = match?.slice(1).find(Boolean);
-  if (!version) {
-    throw new Error(`${label} version could not be parsed from: ${output}`);
-  }
-  return version;
-}
-
-function requireExactVersion(label, output, pattern, expected) {
-  const version = parseVersion(label, output, pattern);
-  if (version !== expected) {
-    throw new Error(
-      `${label} must be ${expected} for devnet deploy builds, but found ${version}.\n` +
-      `Output: ${output}`,
-    );
-  }
-}
-
-function requireSolana18Version(label, output, pattern) {
-  const version = parseVersion(label, output, pattern);
-  if (!version.startsWith(`${requiredSolanaMajorMinor}.`)) {
-    throw new Error(
-      `${label} must be Solana/SBF ${requiredSolanaMajorMinor}.x for devnet deploy builds, but found ${version}.\n` +
-      "Solana/SBF 3.x and standalone cargo-build-sbf 4.x can emit unsupported sBPF bytecode.\n" +
-      `Output: ${output}`,
-    );
-  }
-}
 
 function compareVersions(left, right) {
   const leftParts = left.split(".").map(Number);
@@ -103,15 +22,6 @@ function compareVersions(left, right) {
   return 0;
 }
 
-function warnIfHostCargoCanRewriteLockfile(cargoOutput) {
-  const version = parseVersion("cargo", cargoOutput, /cargo\s+(\d+\.\d+\.\d+)/);
-  if (compareVersions(version, "1.78.0") >= 0) {
-    warnings.push(
-      `host cargo is ${version}; avoid regenerating Solana deploy lockfiles with host cargo because it can write Cargo.lock v4. ` +
-      "If a lockfile changes, run npm run deploy:lockfiles:stabilize before deploying.",
-    );
-  }
-}
 
 function getCargoLockVersion(body) {
   const match = body.match(/^version = (\d+)$/m);
@@ -146,31 +56,7 @@ function read(path) {
   return readFileSync(join(root, path), "utf8");
 }
 
-const solanaVersion = run("solana", ["--version"]);
-let sbfVersion;
-try {
-  sbfVersion = execFileSync("cargo-build-sbf", ["--version"], {
-    cwd: root,
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-    timeout: 20000,
-  }).trim();
-} catch {
-  sbfVersion = run("cargo", ["build-sbf", "--version"]);
-}
-const anchor = resolveAnchorCommand();
-const anchorVersion = anchor.version;
-const cargoVersion = run("cargo", ["--version"]);
-const rustcVersion = run("rustc", ["--version"]);
-
-requireSolana18Version("solana-cli", solanaVersion, /solana-cli\s+(\d+\.\d+\.\d+)/);
-requireSolana18Version(
-  "cargo build-sbf",
-  sbfVersion,
-  /(?:solana-)?cargo-build-sbf\s+(\d+\.\d+\.\d+)|cargo-build-sbf\s+(\d+\.\d+\.\d+)/,
-);
-requireExactVersion("anchor-cli", anchorVersion, /anchor-cli\s+(\d+\.\d+\.\d+)/, requiredAnchor);
-warnIfHostCargoCanRewriteLockfile(cargoVersion);
+const tools = resolveDevnetToolchain();
 
 const tsnAnchorPath = "tsn-protocol/programs/tsn/protocol/Anchor.toml";
 const tinsAnchorPath = "tsn-protocol/programs/tip/Anchor.toml";
@@ -220,7 +106,7 @@ for (const [path, body, snippet] of forbiddenSnippets) {
     throw new Error(
       `${path} must not set ${snippet}.\n` +
       "Anchor can try to auto-install Solana through solana-install when this is set. " +
-      "TrustLink Pay uses deploy:doctor to verify the active Solana/SBF toolchain instead.",
+"TrustLink Pay selects the Devnet sBPF v3 builder explicitly.",
     );
   }
 }
@@ -317,16 +203,9 @@ for (const [path, body] of lockfiles) {
   }
 }
 
-console.log("Solana deploy doctor passed.");
-console.log(`- ${solanaVersion}`);
-console.log(`- ${sbfVersion.split("\n")[0]}`);
-console.log(`- ${anchorVersion} (${anchor.command})`);
-console.log(`- ${cargoVersion}`);
-console.log(`- ${rustcVersion}`);
-
-if (warnings.length > 0) {
-  console.log("\nWarnings:");
-  for (const warning of warnings) {
-    console.log(`- ${warning}`);
-  }
-}
+const deployCli = process.argv.includes("--build-only") ? undefined : resolveDevnetDeployCli();
+console.log(deployCli ? "Solana deploy doctor passed for sBPF v3." : "Solana build checks passed for sBPF v3.");
+console.log(`- build toolchain: ${tools.solanaVersion}`);
+console.log(`- ${tools.sbfVersion.split("\n")[0]} (${tools.builder})`);
+console.log(`- platform-tools ${tools.platform}${tools.buildStd ? " with a source build of the v3 standard library" : ""}`);
+if (deployCli) console.log(`- upload CLI: ${deployCli.solanaVersion} (${deployCli.solana})`);

@@ -16,7 +16,7 @@ export function createCaseDependencies(fixture) {
     assertNodeVerificationAttestation: fixture.assertNodeVerificationAttestation.bind(null, { environment, clock: Date }),
     wakeTsnNode: captureWake.bind(null, nodeWakes), publishCrankerWake: captureWake.bind(null, crankerWakes) };
   return { ...fixture, dependencies, nodeKeys, nodePublic, nodeWakes, crankerWakes,
-    receive: fixture.receive.bind(null, dependencies), attach: fixture.attachSignedFunding.bind(null, dependencies),
+    receive: fixture.receive.bind(null, dependencies),
     forNode: fixture.getWorkForNode.bind(null, dependencies), leaseNode: fixture.leaseForNode.bind(null, dependencies),
     leaseCranker: fixture.leaseForCranker.bind(null, dependencies), transition: fixture.transition.bind(null, dependencies),
     executeState: fixture.executeStateOperation.bind(null, { database: db, root: db.collection("tsn_node_state") }) };

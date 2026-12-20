@@ -6,7 +6,7 @@ from .f008_verify import verify
 
 
 async def test_fresh_signed_deposit_uses_claim(self):
-    self.work.update(kind="AUTHORIZED_FUNDING", fundingPhase="SIGNED_DEPOSIT")
+    self.work.update(kind="AUTHORIZED_FUNDING", fundingPhase="SIGNED_PERMIT")
     self.work["nodeLease"]["leaseId"] = self.work["id"]
     verify_work = AsyncMock(side_effect=partial(verify, self))
     request = AsyncMock(side_effect=self.request)

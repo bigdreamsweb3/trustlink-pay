@@ -443,12 +443,12 @@ pub struct RegisterTsnAuthorizationV1<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
     #[account(seeds = [TCAP_GLOBAL_CONFIG_SEED], bump = config.bump, constraint = !config.paused @ TcapError::ProtocolPaused)]
-    pub config: Account<'info, TcapGlobalConfigV1>,
-    pub asset_entry: Account<'info, TcapAssetEntryV1>,
+    pub config: Box<Account<'info, TcapGlobalConfigV1>>,
+    pub asset_entry: Box<Account<'info, TcapAssetEntryV1>>,
     #[account(constraint = reserve_state.asset_entry == asset_entry.key() @ TcapError::InvalidReserve)]
-    pub reserve_state: Account<'info, TcapReserveStateV1>,
+    pub reserve_state: Box<Account<'info, TcapReserveStateV1>>,
     #[account(seeds = [TCAP_COMMITMENT_ROOT_SEED], bump = commitment_root.bump)]
-    pub commitment_root: Account<'info, TcapCommitmentRootStateV1>,
+    pub commitment_root: Box<Account<'info, TcapCommitmentRootStateV1>>,
     /// CHECK: Executable identity must equal the governance-bound approved TSN program.
     #[account(executable, address = config.approved_tsn_program @ TcapError::InvalidTsnProgram)]
     pub tsn_program: UncheckedAccount<'info>,

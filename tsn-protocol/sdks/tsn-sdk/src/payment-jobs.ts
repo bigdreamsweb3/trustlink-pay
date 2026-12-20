@@ -124,7 +124,7 @@ export function prepareTsnPaymentMempoolJobRequests(params: {
   recipientAmount?: number;
   source?: string;
 }) {
-  if ("senderSignedFundingTransaction" in params || "senderFundingDepositTxB64" in params || "senderFundingBlockhashContext" in params) {
+  if ("senderFundingDepositPermit" in params || "senderSignedFundingTransaction" in params || "senderFundingDepositTxB64" in params || "senderFundingBlockhashContext" in params) {
     throw new Error("TSN_INITIAL_INTENT_REQUIRES_MESSAGE_AUTHORIZATION_ONLY");
   }
   const intentRequest = {

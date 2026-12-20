@@ -1,6 +1,6 @@
 /** Each lane leases and completes one item at a time; funding and native work use disjoint kinds. */
 export const FUNDING_WORK_KINDS = ["AUTHORIZED_FUNDING"] as const;
-export const NATIVE_WORK_KINDS = ["SETTLEMENT", "TIN_OPERATION", "TCAP_EPOCH_ACCOUNTING", "TIN_DEBIT"] as const;
+export const NATIVE_WORK_KINDS = ["TIN_OPERATION", "TCAP_EPOCH_ACCOUNTING", "TIN_DEBIT"] as const;
 export type CrankerWorkKind = typeof FUNDING_WORK_KINDS[number] | typeof NATIVE_WORK_KINDS[number];
 
 export async function runCrankerWorkLoop<T extends { kind: CrankerWorkKind }>(ports: {

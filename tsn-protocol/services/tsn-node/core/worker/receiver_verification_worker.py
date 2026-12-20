@@ -44,16 +44,13 @@ async def receiver_verification_worker(node: Dependencies, *, signed_funding_onl
             consecutive_failures = 0
             while True:
                 try:
-                    # The signed lane never waits for ordinary proving/accounting.
-                    # The other lane prepares message-only approvals, then retains
-                    # the serialized shared-root queue and accounting ordering.
-                    priority_processed = await claim_receiver_work(node, client, headers,
-                        funding_phase="SIGNED_DEPOSIT" if signed_funding_only else "AUTHORIZATION")
-                    normal_processed = False
-                    if not signed_funding_only:
+                    # The signed funding lane claims only permit-bearing funding; ordinary claims the rest.
+                    if signed_funding_only:
+                        processed = await claim_receiver_work(node, client, headers, funding_phase="SIGNED_PERMIT")
+                    else:
                         await node._coordinate_private_credit_work(client, headers)
-                        normal_processed = await claim_receiver_work(node, client, headers)
-                    if not priority_processed and not normal_processed:
+                        processed = await claim_receiver_work(node, client, headers)
+                    if not processed:
                         # Queue drained. Return to the event wait; no polling.
                         node.logger.info("TSN Receiver verifier drained queue; sleeping lane=%s", lane)
                         break

@@ -52,7 +52,10 @@ async def sign_settlement_transaction(node: Dependencies, body: dict[str, Any]) 
         raise HTTPException(422, "Node settlement authorization has no verified TCAP transition")
     signing_key = node._mother_authority_signing_key()
     authority = await node._assert_mother_authority_key_matches_chain(signing_key)
-    verify_message = (partial(sign_settlement_transaction_key, current_kind, node, operator, authority, transition))
+    verified_payload = node._receiver_verified_payload(initial_work) or {}
+    deposit_permit = verified_payload.get("senderFundingDepositPermit") if current_kind == "AUTHORIZED_FUNDING" else None
+    verify_message = (partial(sign_settlement_transaction_key, current_kind, node, operator, authority, transition,
+        deposit_permit=deposit_permit))
     verify_message(message)
     current_work = await node._receiver_work_by_id(settlement_id)
     node._assert_current_settlement_lease(current_work, operator)

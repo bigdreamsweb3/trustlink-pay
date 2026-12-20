@@ -43,24 +43,26 @@ async def create_settlement_authorization(node: Dependencies, body: dict[str, An
         return await authorize_debit(node, work, operator)
     if work["kind"] == "TCAP_EPOCH_ACCOUNTING":
         return await node._authorize_private_coordination(work, operator)
+    if work.get("kind") != "AUTHORIZED_FUNDING":
+        raise HTTPException(410, "SEPARATE_TIN_CREDIT_WORK_RETIRED")
     if (work.get("verification") or {}).get("verificationType") != "TSN_TCAP_GPRU_HIDDEN_HEAD_V1":
-        raise HTTPException(403, "Settlement has no Node-verified hidden-head transition")
+        raise HTTPException(403, "Funding work has no Node-verified atomic hidden-head transition")
     verified = node._receiver_verified_payload(work) or {}
     transition = verified.get("tcapCreditTransition")
     if not isinstance(transition, dict):
-        raise HTTPException(422, "Settlement has no stored TCAP transition")
+        raise HTTPException(422, "Funding work has no stored TCAP transition")
     node._assert_stored_settlement_attestation(work, transition)
     node._assert_tcap_credit_transport_capacity(str(transition.get("memoPayload") or ""))
-    funding_id = str((work.get("payload") or {}).get("intentId") or "")
-    funding = await node._receiver_work_by_id(funding_id)
-    _, asset, context = await node._settlement_funding_context(funding)
+    request, asset, context = await node._settlement_funding_context(work)
+    if transition.get("atomicDeposit") is not True:
+        raise HTTPException(403, "TCAP credit is not bound to an atomic deposit")
     opening = node.read_opening(Path(node.clean_env(os.environ.get("GPRU_HIDDEN_HEAD_WITNESS_DIR"))), transition["amountCommitment"])
     if (transition.get("nullifier") != context["nullifier"] or opening["amount"] != context["depositAmountBaseUnits"] or opening["nullifier"] != context["nullifier"]
             or transition.get("tokenId") != asset["tokenId"] or transition.get("assetEntry") != asset["assetEntry"]
             or transition.get("reserveState") != context["depositAccounts"]["reserveState"] or transition.get("tcapConfig") != context["depositAccounts"]["config"]):
-        raise HTTPException(403, "Settlement transition differs from its confirmed funding")
+        raise HTTPException(403, "Atomic transition differs from the signed funding request")
     node._validate_tcap_credit_digest(transition)
-    await node._assert_authorized_credit_preconditions(transition)
+    await node._assert_authorized_credit_preconditions(transition, context)
     tip_root, verifier_data, verifier_bump = await node._read_gpru_proof_accounts()
     proof = transition["proof"]
     if proof["publicInputs"][5] != tip_root:
@@ -70,12 +72,12 @@ async def create_settlement_authorization(node: Dependencies, body: dict[str, An
     checked = await node.prove_hidden_head_credit(witness, verifier_data, verifier_bump, existing_proof=proof)
     if checked != proof:
         raise HTTPException(403, "Stored TCAP proof differs from the locally verified proof")
-    await node._assert_authorized_credit_preconditions(transition)
+    await node._assert_authorized_credit_preconditions(transition, context)
     current = await node._receiver_work_by_id(work_id)
     node._assert_current_settlement_lease(current, operator)
     if (current.get("stateVersion") != work.get("stateVersion")
             or current.get("crankerLease") != work.get("crankerLease")):
-        raise HTTPException(409, "Settlement lease changed during proof verification")
+        raise HTTPException(409, "Funding lease changed during proof verification")
     lease = current["crankerLease"]
     expires_at_ts = int(datetime.fromisoformat(lease["expiresAt"].replace("Z", "+00:00")).timestamp())
     if expires_at_ts <= int(datetime.now(timezone.utc).timestamp()):

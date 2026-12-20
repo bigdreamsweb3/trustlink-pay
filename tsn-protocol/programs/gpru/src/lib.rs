@@ -2,6 +2,21 @@
 
 use anchor_lang::prelude::*;
 
+pub mod channel_checkpoint;
+pub use channel_checkpoint::{
+    ChannelCheckpointProofV1, ConfigureChannelVerifierV1, GpruChannelVerifierV1,
+    InitializeChannelVerifierArgsV1, InitializeChannelVerifierV1, VerifyChannelCheckpointV1,
+    WriteChannelVerifierIcArgsV1,
+};
+pub(crate) use channel_checkpoint::{
+    __client_accounts_configure_channel_verifier_v1, __client_accounts_initialize_channel_verifier_v1,
+    __client_accounts_verify_channel_checkpoint_v1,
+};
+#[cfg(feature = "cpi")]
+pub(crate) use channel_checkpoint::{
+    __cpi_client_accounts_configure_channel_verifier_v1, __cpi_client_accounts_initialize_channel_verifier_v1,
+    __cpi_client_accounts_verify_channel_checkpoint_v1,
+};
 pub mod hidden_head;
 pub mod tin_debit;
 pub use tin_debit::*;
@@ -109,6 +124,32 @@ pub struct MigrateHiddenHeadVerifierV2<'info> {
 #[program]
 pub mod tsn_gpru_proof_contract {
     use super::*;
+
+    pub fn initialize_channel_verifier_v1(
+        ctx: Context<InitializeChannelVerifierV1>,
+        args: InitializeChannelVerifierArgsV1,
+    ) -> Result<()> {
+        channel_checkpoint::initialize(ctx, args)
+    }
+
+    pub fn write_channel_verifier_ic_v1(
+        ctx: Context<ConfigureChannelVerifierV1>,
+        args: WriteChannelVerifierIcArgsV1,
+    ) -> Result<()> {
+        channel_checkpoint::write_ic(ctx, args)
+    }
+
+    pub fn enable_channel_verifier_v1(ctx: Context<ConfigureChannelVerifierV1>) -> Result<()> {
+        channel_checkpoint::enable(ctx)
+    }
+
+    /// Verify the exact public statement. TCAP binds it to custody accounts and payout.
+    pub fn verify_channel_checkpoint_v1(
+        ctx: Context<VerifyChannelCheckpointV1>,
+        args: ChannelCheckpointProofV1,
+    ) -> Result<()> {
+        channel_checkpoint::verify(ctx, args)
+    }
 
     pub fn verify_dna_key_proof_v1(
         ctx: Context<VerifyDnaKeyProof>,

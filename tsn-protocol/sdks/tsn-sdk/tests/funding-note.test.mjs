@@ -5,8 +5,10 @@ import { PublicKey } from "@solana/web3.js";
 import { createFundingNoteV1, assertFundingNoteV1, deriveFundingNoteCommitmentV1,
   deriveFundingNullifierV1, deriveFundedLeafV1, GPRU_FUNDING_FIELD_MODULUS } from "../dist/gpru/funding-note.js";
 import { createPaymentAuthorization, createCrossChainPaymentAuthorization, buildPaymentAuthorizationIntentRequest } from "../dist/payment-authorization.js";
+import { buildCreateIntentRequest as buildInitialIntentRequest } from "../dist/contracts.js";
 import { buildTcapGpruWalletDepositTransaction, buildTsnTinCreditV1Instruction, GPRU_TCAP_PROGRAM_ID, GPRU_PROGRAM_ID } from "../dist/tcap-gpru-credit.js";
 import { parsePaymentIntentMessage, parseCrossChainPaymentIntentMessage } from "../dist/canonical-message.js";
+import { createTcapDepositPermit } from "../dist/tcap-deposit-permit.js";
 
 const h = value => BigInt(value).toString(16).padStart(64, "0");
 const blockhashContext = { blockhash: new PublicKey(new Uint8Array(32).fill(9)).toBase58(), lastValidBlockHeight: 200, contextSlot: 100 };
@@ -73,13 +75,9 @@ test("canonical sender approval and restricted ingress bind the same note and re
     senderWallet: "wallet", senderAuthorizationMessage: authorization.message, senderAuthorizationSignature: "signature",
     senderAuthorizationNonce: authorization.nonce, senderAuthorizationIssuedAt: authorization.issuedAt, senderAuthorizationExpiresAt: authorization.expiresAt,
     senderFundingMode: "tcap_funded_note_v1", fundingNote: note, amount: "1" };
-  const initial = buildPaymentAuthorizationIntentRequest(fields);
+  const initial = buildInitialIntentRequest(fields);
   assert.deepEqual(initial.fundingNote, note);
   assert.equal("senderFundingBlockhashContext" in initial || "senderSignedFundingTransaction" in initial, false);
-  assert.throws(() => buildPaymentAuthorizationIntentRequest({ ...fields, senderSignedFundingTransaction: "signed-wire" }), /MESSAGE_AUTHORIZATION_ONLY/);
-  const other = { version: 1, secret: h(3), blinding: h(2), commitment: deriveFundingNoteCommitmentV1(h(3), h(2)) };
-  assert.throws(() => buildPaymentAuthorizationIntentRequest({ ...fields, fundingNote: other }), /differs from the sender-signed/);
-  assert.throws(() => buildPaymentAuthorizationIntentRequest({ ...fields, senderFundingMode: "tcap_deposit_v2" }), /FUNDED_NOTE_V1_REQUIRED/);
 });
 
 test("runtime credit uses private amount commitments and the global-root thirteen-input ABI", () => {
@@ -112,11 +110,8 @@ test("specialized cross-chain intent retains signed destination fields and binds
   const signed = parseCrossChainPaymentIntentMessage(authorization.message);
   assert.equal(signed.fundingNoteCommitment, note.commitment); assert.equal(signed.destinationNetwork, "destination-test");
   assert.equal(signed.destinationExecutor, "0x" + "11".repeat(20)); assert.equal(signed.settlementRouteId, "22".repeat(32));
-  const request = buildPaymentAuthorizationIntentRequest({ paymentId: "payment", recipientHash: "ab".repeat(32), recipientTin: "1234567890",
-    tokenMintAddress: "mint", tokenDecimals: 6, senderWallet: "wallet", senderAuthorizationMessage: authorization.message,
-    senderAuthorizationSignature: "signature", senderAuthorizationNonce: authorization.nonce, senderAuthorizationIssuedAt: authorization.issuedAt,
-    senderAuthorizationExpiresAt: authorization.expiresAt, senderFundingMode: "tcap_funded_note_v1",
-    fundingNote: note, amount: "1", destinationNetwork: signed.destinationNetwork, destinationExecutor: signed.destinationExecutor,
-    destinationToken: signed.destinationToken, settlementRouteId: signed.settlementRouteId });
-  assert.equal(request.destinationExecutor, signed.destinationExecutor); assert.equal(request.fundingNote.commitment, note.commitment);
+  assert.equal(signed.fundingNoteCommitment, note.commitment);
+  assert.equal(signed.destinationNetwork, "destination-test");
+  assert.equal(signed.destinationExecutor, "0x" + "11".repeat(20));
+  assert.equal(signed.settlementRouteId, "22".repeat(32));
 });

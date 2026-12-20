@@ -22,10 +22,10 @@ class Dependencies(Protocol):
 
 async def claim_receiver_work(node: Dependencies, client: httpx.AsyncClient,
                               headers: dict[str, str], *, funding_phase: str | None = None) -> bool:
-    if funding_phase not in (None, "AUTHORIZATION", "SIGNED_DEPOSIT"):
+    if funding_phase not in (None, "SIGNED_PERMIT"):
         raise ValueError("INVALID_NODE_FUNDING_FILTER")
     body = {"nodeId": node.TSN_NODE_ID, "supportedKinds": ["AUTHORIZED_FUNDING"] if funding_phase else
-            ["TIN_OPERATION", "SETTLEMENT", "TIN_DEBIT", "TCAP_EPOCH_ACCOUNTING"]}
+            ["TIN_OPERATION", "TIN_DEBIT", "TCAP_EPOCH_ACCOUNTING"]}
     if funding_phase:
         body["fundingPhase"] = funding_phase
     started = asyncio.get_running_loop().time()

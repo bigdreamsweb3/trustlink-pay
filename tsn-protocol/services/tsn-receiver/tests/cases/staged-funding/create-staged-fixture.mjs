@@ -8,13 +8,13 @@ import { loadReceiverFixtureModule } from "../shared/load-receiver-fixture-modul
 export async function createStagedFixture() {
   const directory = await mkdtemp(path.join(tmpdir(), "tsn-receiver-staged-funding-"));
   await compileReceiverFixture(directory, [
-    "work-contract.ts", "work/receive.ts", "work/attach-signed-funding.ts",
+    "work-contract.ts", "work/receive.ts",
     "work/getWorkForNode.ts", "work/leaseForNode.ts", "work/leaseForCranker.ts", "work/transition.ts",
-    "work/attach-cranker-authorization-transaction.ts", "http/api/cranker/work/POST.ts",
+    "work/attach-cranker-authorization-transaction.ts", "work/recordSettlementSubmission.ts", "http/api/cranker/work/POST.ts",
     "storage/local/local-db.ts", "storage/local/create-store-context.ts",
     "security/node-envelope/encrypt-payload-for-node.ts", "security/node-envelope/decrypt-payload-for-node.ts",
     "security/node-attestation/assert-node-verification-attestation.ts", "state/node-key-value/execute-state-operation.ts",
-    "http/api/work-status/by-id/GET.ts", "http/api/internal/node/work/funding/POST.ts",
+    "http/api/work-status/by-id/GET.ts",
     "http/api/internal/node/work/POST.ts", "http/api/work/POST.ts",
   ]);
   const load = loadReceiverFixtureModule.bind(null, directory);
@@ -27,14 +27,13 @@ export async function createStagedFixture() {
   const { nodeCommitment } = await load("security/node-attestation/node-commitment");
   const { attestationMessage } = await load("security/node-attestation/attestation-message");
   const { receive } = await load("work/receive");
-  const { attachSignedFunding } = await load("work/attach-signed-funding");
   const { getWorkForNode } = await load("work/getWorkForNode");
   const { leaseForNode } = await load("work/leaseForNode");
   const { leaseForCranker } = await load("work/leaseForCranker");
   const { transition } = await load("work/transition");
+  const { recordSettlementSubmission } = await load("work/recordSettlementSubmission");
   const { executeStateOperation } = await load("state/node-key-value/execute-state-operation");
   const { GET: getPublicStatus } = await load("http/api/work-status/by-id/GET");
-  const { POST: postSignedFunding } = await load("http/api/internal/node/work/funding/POST");
   const { POST: postWork } = await load("http/api/work/POST");
   const { POST: postNodeWork } = await load("http/api/internal/node/work/POST");
   const { POST: postCrankerWork } = await load("http/api/cranker/work/POST");
@@ -42,7 +41,7 @@ export async function createStagedFixture() {
   const { claimWorkTransaction } = await load("work/claim-work-transaction");
   const { reclaimExpiredWorkLease } = await load("work/reclaim-expired-work-lease");
   return { directory, contract, LocalDb, createStoreContext, encryptPayloadForNode, decryptPayloadForNode,
-    assertNodeVerificationAttestation, nodeCommitment, attestationMessage, receive, attachSignedFunding,
-    getWorkForNode, leaseForNode, leaseForCranker, transition, executeStateOperation, getPublicStatus, postSignedFunding,
+    assertNodeVerificationAttestation, nodeCommitment, attestationMessage, receive,
+    getWorkForNode, leaseForNode, leaseForCranker, transition, recordSettlementSubmission, executeStateOperation, getPublicStatus,
     postNodeWork, postWork, postCrankerWork, attachCrankerAuthorizationTransaction, claimWorkTransaction, reclaimExpiredWorkLease };
 }

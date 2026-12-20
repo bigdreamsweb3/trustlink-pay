@@ -16,7 +16,7 @@ async def test_funding_during_slow_work(self):
         self.assertFalse(node.release_expensive.is_set())
         self.assertEqual([w["id"] for w in node.processed], ["expensive", "funding-during-proof"])
         self.assertEqual(node.events.count("coordinate"), 1)
-        funding_requests = [r for r in node.requests if r.get("fundingPhase") == "SIGNED_DEPOSIT"]
+        funding_requests = [r for r in node.requests if r.get("fundingPhase") == "SIGNED_PERMIT"]
         self.assertTrue(funding_requests)
         self.assertTrue(all(r["supportedKinds"] == ["AUTHORIZED_FUNDING"] for r in funding_requests))
         ordinary_requests = [r for r in node.requests if "fundingPhase" not in r]

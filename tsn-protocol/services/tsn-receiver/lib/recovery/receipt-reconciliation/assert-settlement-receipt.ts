@@ -3,8 +3,7 @@ import { createPublicKey } from "node:crypto";
 import { verify } from "node:crypto";
 import { PublicKey } from "@solana/web3.js";
 import type { ReceiverWork } from "../../work-contract";
-import { TIN_CREDIT_CONFIRMED_STAGE } from "../../contracts/constants";
-import { hasHistoricalTinCreditCheckpoint } from "../../contracts/recovery/has-historical-tin-credit-checkpoint";
+import { FUNDING_PERMIT_CONFIRMED_STAGE, TIN_CREDIT_CONFIRMED_STAGE } from "../../contracts/constants";
 import { receiptPublicKey } from "./receipt-public-key";
 import { parseReceiptInstructions } from "./parse-receipt-instructions";
 import { hash } from "./hash";
@@ -16,12 +15,14 @@ import { assertPermissions } from "./assert-permissions";
 import { matchesExpectedAccount } from "./matches-expected-account";
 import { isMotherAuthority } from "./is-mother-authority";
 import { assertTinDebitReceipt } from "./assert-tin-debit-receipt";
+import { assertAtomicFundingInstructions } from "./assert-atomic-funding-instructions";
 import { TSNP, TCAP, TIP, GPRU } from "./configuration";
 
 /** assertSettlementReceipt component. Inputs and results retain the original settlement-reconciliation contract; declared dependencies identify replaceable ports. Errors propagate in their original order. */
 export function assertSettlementReceipt(work: ReceiverWork, signature: string, receipt: any, mother: any, root: any, reportOwner?: string) {
   const t = work.authorization?.transition as Record<string, any>;
   const coordination = work.kind === "TCAP_EPOCH_ACCOUNTING";
+  const atomic = work.kind === "AUTHORIZED_FUNDING";
   if (!t || (!coordination && !t.proof) || receipt?.meta?.err !== null || receipt.version !== 1 || !Number.isSafeInteger(receipt.slot)
       || !Array.isArray(receipt.transaction) || receipt.transaction[1] !== "base64") throw new Error("SETTLEMENT_RECEIPT_NOT_SUCCESSFUL_V1");
   if (work.result?.signature && work.result.signature !== signature) throw new Error("SETTLEMENT_SUBMISSION_SIGNATURE_MISMATCH");
@@ -29,7 +30,8 @@ export function assertSettlementReceipt(work: ReceiverWork, signature: string, r
   if (wire.length > 4096 || wire[0] !== 0x81 || wire[1] !== 2 || wire.length < 170) throw new Error("SETTLEMENT_RECEIPT_INVALID_WIRE");
   const message = wire.subarray(0, -128);
   const mask = message.readUInt32LE(4), count = message[41];
-  if (message[40] !== (coordination ? 1 : work.kind === "TIN_DEBIT" ? 3 : 2) || mask !== 12 || count < 2 || count > 96) throw new Error("SETTLEMENT_RECEIPT_INVALID_WIRE");
+  const instructionCount = atomic ? 4 : coordination ? 1 : work.kind === "TIN_DEBIT" ? 3 : 2;
+  if (message[40] !== instructionCount || mask !== 12 || count < 2 || count > 96) throw new Error("SETTLEMENT_RECEIPT_INVALID_WIRE");
   const keys = Array.from({ length: count }, receiptPublicKey.bind(null, { message }));
   if ((reportOwner && keys[0].toBase58() !== reportOwner)
       || (work.result?.signature && (
@@ -41,7 +43,7 @@ export function assertSettlementReceipt(work: ReceiverWork, signature: string, r
   let cursor = 42 + count * 32;
   if (message.readUInt32LE(cursor) !== 1_400_000 || message.readUInt32LE(cursor + 4) !== 64 * 1024 * 1024) throw new Error("SETTLEMENT_RECEIPT_INVALID_WIRE");
   cursor += 8;
-  const parsed = parseReceiptInstructions(message, cursor, count, coordination ? 1 : work.kind === "TIN_DEBIT" ? 3 : 2, keys);
+  const parsed = parseReceiptInstructions(message, cursor, count, instructionCount, keys);
   const instructions = parsed.instructions;
   cursor = parsed.cursor;
   if (cursor !== message.length) throw new Error("SETTLEMENT_RECEIPT_INVALID_WIRE");
@@ -88,27 +90,30 @@ export function assertSettlementReceipt(work: ReceiverWork, signature: string, r
       || expectedKeys[13].toBase58() !== t.fundingRootAccount) throw new Error("SETTLEMENT_RECEIPT_ACCOUNTS_MISMATCH");
   const proof = t.proof;
   if (!Array.isArray(proof.publicInputs) || proof.publicInputs.length !== 13) throw new Error("SETTLEMENT_RECONCILIATION_INVALID_TRANSITION");
-  // A pre-cutover receipt may use the former selector only if its exact signed
-  // wire matched the durable signature, hash, size and blockhash above.
-  const selector = hasHistoricalTinCreditCheckpoint(work) ? "global:tsn_register_tcap_credit_authorization_v3" : "global:tin_credit_v1";
+  const selector = "global:tin_credit_v1";
   const expected = Buffer.concat([hash(selector).subarray(0, 8), bytes(t.authorizationDigest, 32),
     integer(t.validAfterSlot, 8), integer(t.expiresAtSlot, 8), bytes(t.previousTcapRoot, 32), integer(t.tcapRootSequence, 8),
     integer(t.tokenId, 4), bytes(t.amountCommitment, 32), bytes(t.nullifier, 32), ...proof.publicInputs.map(proofInputBytes),
     bytes(proof.proofA, 64), bytes(proof.proofB, 128), bytes(proof.proofC, 64), integer(proof.actionKind, 1), integer(proof.tokenId, 4),
     bytes(proof.amountCommitment, 32), bytes(proof.authorizationCommitment, 32)]);
-  assertPermissions(keys, message, authority, expectedKeys, [expectedKeys[6],expectedKeys[14]], TSNP,
+  const funding = atomic ? assertAtomicFundingInstructions(work, keys[0], t, instructions) : null;
+  const writable = [...new Map([expectedKeys[6], expectedKeys[14], ...(funding?.writable ?? [])]
+    .map(key => [key.toBase58(), key])).values()];
+  assertPermissions(keys, message, authority, [...expectedKeys, ...(funding?.accounts ?? [])], writable, TSNP,
     new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"));
-  if (!instructions[0].program.equals(TSNP) || !instructions[0].data.equals(expected)
-      || instructions[0].keys.length !== expectedKeys.length || !instructions[0].keys.every(matchesExpectedAccount.bind(null, { expectedKeys }))
+  const credit = instructions[atomic ? 2 : 0], memo = instructions[atomic ? 3 : 1];
+  if (!credit.program.equals(TSNP) || !credit.data.equals(expected)
+      || credit.keys.length !== expectedKeys.length || !credit.keys.every(matchesExpectedAccount.bind(null, { expectedKeys }))
       || !keys.slice(0, 2).some(isMotherAuthority.bind(null, { authority }))) throw new Error("SETTLEMENT_RECEIPT_AUTHORIZATION_MISMATCH");
-  if (!instructions[1].program.equals(new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"))
-      || instructions[1].keys.length !== 1 || !instructions[1].keys[0].equals(keys[0])
-      || !instructions[1].data.equals(Buffer.from(String(t.memoPayload), "utf8"))) throw new Error("SETTLEMENT_RECEIPT_MEMO_MISMATCH");
+  if (!memo.program.equals(new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"))
+      || memo.keys.length !== 1 || !memo.keys[0].equals(keys[0])
+      || !memo.data.equals(Buffer.from(String(t.memoPayload), "utf8"))) throw new Error("SETTLEMENT_RECEIPT_MEMO_MISMATCH");
   const rootData = Buffer.from(root?.data?.[0] ?? "", "base64");
   if (root?.owner !== TCAP.toBase58() || rootData.length !== 124 || !rootData.subarray(0, 8).equals(hash("account:TcapCommitmentRootStateV1").subarray(0, 8))
       || rootData.readBigUInt64LE(80) < BigInt(t.tcapRootSequence)) throw new Error("SETTLEMENT_RECEIPT_ROOT_MISMATCH");
   if (rootData.readBigUInt64LE(80) === BigInt(t.tcapRootSequence)
       && (!rootData.subarray(12, 44).equals(bytes(proof.publicInputs[1], 32)) || !rootData.subarray(44, 76).equals(bytes(t.previousTcapRoot, 32)))) throw new Error("SETTLEMENT_RECEIPT_ROOT_MISMATCH");
-  return { signature, stage: TIN_CREDIT_CONFIRMED_STAGE, sequence: String(t.tcapRootSequence),
+  return { signature, stage: atomic ? FUNDING_PERMIT_CONFIRMED_STAGE : TIN_CREDIT_CONFIRMED_STAGE,
+    ...(funding ? { permitDigest: funding.permitDigest } : {}), sequence: String(t.tcapRootSequence),
     authorizationDigest: String(t.authorizationDigest), slot: receipt.slot, confirmationStatus: "finalized" };
 }

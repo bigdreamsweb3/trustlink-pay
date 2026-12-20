@@ -6,6 +6,7 @@ import { address, getTransactionEncoder, getTransactionSizeLimit, type Transacti
 import { createRemoteTransactionSigner, sendInstructionsV1 } from "@dbrix/solana";
 import { PublicKey } from "@solana/web3.js";
 import { buildTsnTinCreditV1Instruction } from "../../../sdks/tsn-sdk/src/tcap-gpru-credit.js";
+import { readSignedTcapDepositPermit, buildTcapDepositPermitInstructions } from "../../../sdks/tsn-sdk/src/tcap-deposit-permit.js";
 import { createDbrixSettlementMemoInstruction } from "../src/dbrix/settlement-memo.js";
 
 const fixture = JSON.parse(readFileSync(0, "utf8"));
@@ -24,6 +25,10 @@ const instruction = buildTsnTinCreditV1Instruction({
   tipRouteRoot: new PublicKey(fixture.tipRouteRoot),
   gpruVerifier: new PublicKey(fixture.gpruVerifier),
 });
+const signedPermit = readSignedTcapDepositPermit(fixture.depositPermit);
+const permitInstructions = buildTcapDepositPermitInstructions(
+  signedPermit.terms, signedPermit.ownerSignature, new PublicKey(fixture.operator),
+);
 const memo = createDbrixSettlementMemoInstruction({
   payer: new PublicKey(fixture.operator),
   document: transition.memoDocument,
@@ -67,7 +72,7 @@ globalThis.fetch = async (_input, init) => {
 };
 
 try {
-  await sendInstructionsV1([instruction, memo], {
+  await sendInstructionsV1([...permitInstructions, instruction, memo], {
     payerSigner, additionalSigners: [motherSigner], rpcUrl: "https://offline.invalid",
   });
   assert.fail("Offline fixture must stop before signing");
@@ -90,4 +95,5 @@ process.stdout.write(JSON.stringify({
   memoBytes: memo.data.length,
   signerCount: Object.keys(captured.signatures).length,
   accountCount: captured.messageBytes[41],
+  instructionCount: captured.messageBytes[40],
 }));

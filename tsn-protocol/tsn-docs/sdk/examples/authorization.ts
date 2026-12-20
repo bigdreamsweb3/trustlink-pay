@@ -1,5 +1,5 @@
 import { createPaymentAuthorization, buildPaymentAuthorizationIntentRequest } from "@trustlink/tsn-sdk/payment-authorization";
-import { assertFundingNoteV1, buildCompleteTsnFundingRequest, type CreateIntentRequest, type TsnFundingReadiness, type FundingNoteV1, type SenderFundingBlockhashContext } from "@trustlink/tsn-sdk";
+import { assertFundingNoteV1, buildCompleteTsnFundingRequest, createTsnFundingDepositPermit, type FundingNoteV1 } from "@trustlink/tsn-sdk";
 
 // Pure preparation: no RPC, signing, submission, service start, or secret lookup.
 export function prepareIntent(input: {
@@ -36,7 +36,7 @@ export function prepareIntent(input: {
   });
   return {
     authorization,
-    // First submit the signed message; funding has no wire or blockhash yet.
+    // Submit the signed intent and retain the original note for funding approval.
     withWalletApproval(signatureBase64: string) {
       return buildPaymentAuthorizationIntentRequest({
         paymentId: input.paymentId,
@@ -60,15 +60,12 @@ export function prepareIntent(input: {
   };
 }
 
-// Call after Receiver FUNDING_READY and owner-authenticated Node preparation.
-// The caller presents an explicit funding-approval action and fetches a fresh
-// blockhash immediately before requesting the wallet transaction signature.
-export function prepareFundingCompletion(input: {
-  request: CreateIntentRequest;
-  readiness: TsnFundingReadiness;
-  workId: string;
-  senderFundingDepositTxB64: string;
-  senderFundingBlockhashContext: SenderFundingBlockhashContext;
-}) {
+// Derive the exact permit message after owner-authenticated FUNDING_READY.
+export function prepareFundingPermit(input: Parameters<typeof createTsnFundingDepositPermit>[0]) {
+  return createTsnFundingDepositPermit(input);
+}
+
+// Attach the detached owner signature to the original funding work.
+export function prepareFundingCompletion(input: Parameters<typeof buildCompleteTsnFundingRequest>[0]) {
   return buildCompleteTsnFundingRequest(input);
 }

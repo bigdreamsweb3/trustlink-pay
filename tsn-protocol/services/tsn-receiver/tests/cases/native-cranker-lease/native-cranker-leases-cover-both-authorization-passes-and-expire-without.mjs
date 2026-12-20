@@ -36,7 +36,8 @@ export async function caseNativeCrankerLeasesCoverBothAuthorizationPassesAndExpi
             ["SETTLEMENT", "TSN_TCAP_GPRU_HIDDEN_HEAD_V1", 180000],
             ["SETTLEMENT", "TSN_UNSUPPORTED_EXTERNAL", 60000], ["AUTHORIZED_FUNDING", "funding", 60000], ["TIN_OPERATION", "tin", 60000]
         ]) {
-            const work = { ...createReceivedWork({ id: kind + type, kind, payload: kind === "SETTLEMENT" ? { intentId: funding.id } : {} }), status: "VERIFIED", verification: { verificationType: type } };
+            const work = { ...createReceivedWork({ id: kind + type, kind, payload: kind === "SETTLEMENT" ? { intentId: funding.id } : {} }), status: "VERIFIED", verification: { verificationType: type },
+                ...(kind === "AUTHORIZED_FUNDING" ? { fundingPermit: { digest: "ab".repeat(32), receipt: "1".repeat(31) + "2", commitment: "cd".repeat(32) } } : {}) };
             await workCollection.doc(work.id).create(work);
             const leased = await leaseForCranker("operator", [kind]);
             assert.equal(leased.id, work.id);

@@ -29,11 +29,8 @@ def _sign_node_verification(node: Dependencies,
     verified_payload = evidence.get("verifiedPayload")
     if status == "VERIFIED" and isinstance(verified_payload, dict):
         allowed = {
-            # Keep this projection in sync with Receiver's crankerExecutionPayload:
-            # funding execution only needs the immutable owner-signed deposit
-            # and its funding mode and validated RPC routing context. Other payment fields
-            # are evidence, not Cranker execution inputs.
-            "AUTHORIZED_FUNDING": {"senderSignedFundingTransaction", "senderFundingMode", "senderFundingBlockhashContext"},
+            # Match Receiver's privacy-minimized permit execution projection.
+            "AUTHORIZED_FUNDING": {"senderFundingDepositPermit", "senderFundingMode", "tcapCreditTransition"},
             "SETTLEMENT": {"tcapCreditTransition"},
             "TIN_DEBIT": {"tcapTinDebitTransition"},
             "TCAP_EPOCH_ACCOUNTING": {"tcapEpochAccounting"},
@@ -48,7 +45,7 @@ def _sign_node_verification(node: Dependencies,
             },
         }.get(str(work.get("kind") or ""), set())
         execution_payload = {name: verified_payload[name] for name in allowed if name in verified_payload}
-        if work.get("kind") == "SETTLEMENT" and isinstance(execution_payload.get("tcapCreditTransition"), dict):
+        if work.get("kind") in ("AUTHORIZED_FUNDING", "SETTLEMENT") and isinstance(execution_payload.get("tcapCreditTransition"), dict):
             execution_payload["tcapCreditTransition"] = node._public_tcap_transition(execution_payload["tcapCreditTransition"])
         if work.get("kind") == "TIN_DEBIT":
             from settlement.debit.public_transition import public_debit_transition

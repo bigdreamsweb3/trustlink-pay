@@ -10,6 +10,8 @@ def signed_wire(instructions, signing_key):
     for program, accounts, data in instructions:
         if program == server.TCAP_PROGRAM_ID and len(accounts) == 9:
             writable.extend((account for account in (accounts[3], accounts[4], accounts[5], accounts[8]) if account not in writable))
+        if program == server.TCAP_PROGRAM_ID and len(accounts) == 13:
+            writable.extend((accounts[index] for index in (3, 4, 5, 8, 10) if accounts[index] not in writable))
     keys = writable.copy()
     for program, accounts, data in instructions:
         for key in [*accounts, program]:

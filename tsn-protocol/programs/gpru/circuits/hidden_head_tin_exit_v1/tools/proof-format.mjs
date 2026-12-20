@@ -31,6 +31,8 @@ function g2(point) {
   return Buffer.concat([field(point[0][1]), field(point[0][0]), field(point[1][1]), field(point[1][0])]);
 }
 
+export { g1 as encodeGroth16G1, g2 as encodeGroth16G2 };
+
 export function encodeExitVerifyingKey(key) {
   if (key?.protocol !== "groth16" || key.curve !== "bn128" || key.nPublic !== EXIT_PUBLIC_INPUTS
       || !Array.isArray(key.IC) || key.IC.length !== EXIT_PUBLIC_INPUTS + 1) throw new Error("EXIT_VERIFIER_ABI_MISMATCH");

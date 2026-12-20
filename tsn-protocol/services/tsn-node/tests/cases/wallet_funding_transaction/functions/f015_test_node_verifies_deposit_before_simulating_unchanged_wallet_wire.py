@@ -1,14 +1,17 @@
 from unittest.mock import AsyncMock
 from unittest.mock import patch
 from server import runtime as server
+from cases.staged_funding.functions.signed_permit_attachment import signed_permit_attachment
 
-async def test_node_verifies_deposit_before_simulating_unchanged_wallet_wire(self):
-    accounts = self.context['depositAccounts']
-    fields = {'tokenDecimals': 6, 'tcapAssetEntry': accounts['assetEntry'], 'tokenProgram': accounts['tokenProgram']}
-    simulation = AsyncMock(return_value={'programSimulation': 'PASSED'})
-    with patch.object(server, '_verify_payment_authorization_from_signed_message', AsyncMock(return_value=fields)) as authorization, patch.object(server, '_simulate_owner_signed_tcap_deposit', simulation), patch.object(server, '_node_verification_signing_key', return_value=self.key):
-        result = await server._verify_receiver_work({**self.work, 'status': 'NODE_VERIFYING'})
+async def test_node_verifies_permit_without_simulating_an_owner_wire(self):
+    permit = signed_permit_attachment(self).model_dump()
+    payload = {**self.payload, 'senderFundingDepositPermit': permit}
+    del payload['senderSignedFundingTransaction'], payload['senderFundingBlockhashContext']
+    with patch.object(server, '_verify_payment_authorization_from_signed_message', AsyncMock()) as authorization, \
+            patch.object(server, '_simulate_owner_signed_tcap_deposit', AsyncMock()) as simulation, \
+            patch.object(server, '_node_verification_signing_key', return_value=self.key):
+        result = await server._verify_receiver_work({**self.work, 'status': 'NODE_VERIFYING', 'payload': payload})
         authorization.assert_not_awaited()
-    self.assertEqual(result['verifiedPayload']['senderSignedFundingTransaction'], self.wire)
+        simulation.assert_not_awaited()
+    self.assertEqual(result['verifiedPayload']['senderFundingDepositPermit'], permit)
     self.assertEqual(result['verificationType'], 'TSN_TCAP_GPRU_CREDIT_INTENT_V1')
-    simulation.assert_awaited_once_with(self.wire, self.payload['senderFundingBlockhashContext'])

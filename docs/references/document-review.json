@@ -1,4 +1,26 @@
 {
+  "docs/laboratory/experiments/EXP-20261209-private-channel-validity-batch.md": {
+    "status": "EXPERIMENTAL",
+    "reason": "TCAP and GPRU channel custody source, optimized checkpoint proof evidence and mocked operator receipt reads. Live channel execution, TIP recovery and Devnet acceptance remain integration work.",
+    "evidence": [
+      "tsn-protocol/programs/gpru/research/private_channel_batch_v1/transfers.circom",
+      "tsn-protocol/programs/gpru/research/private_channel_batch_v1/custody.circom",
+      "tsn-protocol/programs/gpru/research/private_channel_batch_v1/checkpoint.circom",
+      "tsn-protocol/programs/gpru/src/channel_checkpoint.rs",
+      "tsn-protocol/programs/tcap/programs/tcap/src/instructions/private_channel_checkpoint.rs",
+      "scripts/private-channels-lab/channel-receipts.mjs"
+    ]
+  },
+  "tsn-protocol/programs/gpru/research/private_channel_batch_v1/README.md": {
+    "status": "EXPERIMENTAL",
+    "reason": "Documents the earlier synthetic statements, current two-slot four-way checkpoint circuit and proof, key and verifier requirements.",
+    "evidence": [
+      "tsn-protocol/programs/gpru/research/private_channel_batch_v1/main.circom",
+      "tsn-protocol/programs/gpru/research/private_channel_batch_v1/custody.circom",
+      "tsn-protocol/programs/gpru/research/private_channel_batch_v1/checkpoint.circom",
+      "tsn-protocol/programs/gpru/research/private_channel_batch_v1/tools/check-checkpoint.mjs"
+    ]
+  },
   "tsn-protocol/programs/gpru/research/hidden_head_transfer_v1/README.md": {
     "status": "EXPERIMENTAL",
     "reason": "Current sender-only offline-recipient transfer contract; existing deposit credit is unchanged and no live runtime or audited-lineage guarantee is claimed.",

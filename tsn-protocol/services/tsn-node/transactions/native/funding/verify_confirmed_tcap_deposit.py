@@ -8,8 +8,12 @@ from typing import Any
 import base64
 import hmac
 from typing import Any, Callable, Protocol
+from core.schemas.tcap_deposit_permit import TcapDepositPermit
+from integration.verify_finalized_tcap_deposit_permit import verify_atomic_permit_transaction
+from .verify_finalized_tcap_deposit_permit import verify_finalized_tcap_deposit_permit
 
 class Dependencies(Protocol):
+    TCAP_PROGRAM_ID: str
     _read_solana_shortvec: Callable[..., Any]
     _verify_signed_tcap_deposit_contract: Callable[..., Any]
     decode_base58: Callable[..., Any]
@@ -20,6 +24,16 @@ async def _verify_confirmed_tcap_deposit(node: Dependencies,
     *, funding_work: dict[str, Any], transition: dict[str, Any], wallet: str, token_mint: str,
 ) -> dict[str, Any]:
     result = funding_work.get("result") or {}
+    funding_payload = funding_work.get("payload") or {}
+    if "senderFundingDepositPermit" in funding_payload:
+        permit = TcapDepositPermit.model_validate(funding_payload["senderFundingDepositPermit"])
+        if str(result.get("stage") or "").startswith("TCAP_FUND_AND_TIN_CREDIT_V1_"):
+            return await verify_atomic_permit_transaction(
+                node, permit=permit, result=result, transition=transition, wallet=wallet, token_mint=token_mint,
+            )
+        return await verify_finalized_tcap_deposit_permit(
+            node, permit=permit, result=result, transition=transition, wallet=wallet, token_mint=token_mint,
+        )
     signature = str(result.get("signature") or "")
     if not signature:
         raise ValueError("Cranker funding receipt is missing the transaction signature")
@@ -33,7 +47,6 @@ async def _verify_confirmed_tcap_deposit(node: Dependencies,
     accounts = transition.get("depositAccounts")
     if not isinstance(accounts, dict):
         raise ValueError("TCAP deposit account contract is missing")
-    funding_payload = funding_work.get("payload") or {}
     signed_wire = str(funding_payload.get("senderSignedFundingTransaction") or "")
     if accounts.get("depositor") != wallet or accounts.get("mint") != token_mint:
         raise ValueError("TCAP deposit owner or mint differs from the signed request")

@@ -57,7 +57,8 @@ test("a ready Cranker funding claim scans D1 work records once", async () => {
  await compileReceiverFixture(fixture.directory, ["work/lease.ts"]);
  const { lease } = await import(pathToFileURL(path.join(fixture.directory, "work/lease.mjs")).href);
  const workCollection = db.collection("funding-claim");
- const funding = { id: "funding", kind: "AUTHORIZED_FUNDING", status: "VERIFIED", stateVersion: 6, payload: {} };
+ const funding = { id: "funding", kind: "AUTHORIZED_FUNDING", status: "VERIFIED", stateVersion: 6, payload: {},
+  fundingPermit: { digest: "ab".repeat(32), receipt: "1".repeat(31) + "2", commitment: "cd".repeat(32) } };
  const native = { id: "native", kind: "TIN_DEBIT", status: "CONFIRMED", stateVersion: 8, payload: {} };
  await workCollection.doc(funding.id).create(funding);
  await workCollection.doc(native.id).create(native);

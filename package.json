@@ -55,7 +55,7 @@
     "// === Mempool Stack ===": "TSN work queue, epoch coordinator, and mempool explorer.",
     "tsn:node:dev": "cd tsn-protocol/services/tsn-node && ..\\..\\..\\.venv\\Scripts\\python.exe -u server.py",
     "tsn:node:keys": "node scripts/tsn-node-key-setup.mjs",
-    "tsn:receiver:dev": "npm --prefix tsn-protocol/services/tsn-receiver run dev",
+    "tsn:receiver:dev": "npm --prefix tsn-protocol/services/tsn-receinnnver run dev",
     "tsn:receiver:test": "npm --prefix tsn-protocol/services/tsn-receiver test",
     "tsn:receiver:build": "npm --prefix tsn-protocol/services/tsn-receiver run build",
     "tsn:mempool-ui:dev": "cd tsn-protocol/services/tsn-mempool-ui && node ../../../frontend/node_modules/next/dist/bin/next dev -p 3002",

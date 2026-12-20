@@ -31,6 +31,17 @@ def _assert_stored_settlement_attestation(node: Dependencies, work: dict[str, An
     if work["kind"] == "TIN_DEBIT":
         from settlement.debit.public_transition import public_debit_transition
         execution = {field: public_debit_transition(transition)}
+    elif work["kind"] == "AUTHORIZED_FUNDING":
+        verified_payload = (work.get("verification") or {}).get("verifiedPayload")
+        if not isinstance(verified_payload, dict):
+            raise HTTPException(403, "Settlement verified payload is missing")
+        execution = {
+            name: verified_payload[name]
+            for name in ("senderFundingDepositPermit", "senderFundingMode", "tcapCreditTransition")
+            if name in verified_payload
+        }
+        if isinstance(execution.get("tcapCreditTransition"), dict):
+            execution["tcapCreditTransition"] = node._public_tcap_transition(execution["tcapCreditTransition"])
     else:
         execution = {field: node._public_tcap_transition(transition) if work["kind"] in ("AUTHORIZED_FUNDING", "SETTLEMENT") else node._public_coordination(work["kind"], transition)}
     commitment = hashlib.sha256(node._stable_verification_json(execution).encode("utf-8")).hexdigest()

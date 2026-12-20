@@ -144,7 +144,7 @@ pub fn migrate_v2_funding_root(data: &[u8], bump: u8) -> Result<TcapFundingMerkl
         let entry_count = u64::from_le_bytes(data[source + 32..source + 40].try_into().unwrap());
         require!(entry_root != [0; 32] && entry_root < BN254_MODULUS
             && entry_count == leaf_count - count as u64 + index as u64 + 1, TcapError::InvalidFundingRoot);
-        if index == count - 1 { require_eq!(entry_root, current_root, TcapError::InvalidFundingRoot); }
+        if index == count - 1 { require!(entry_root == current_root, TcapError::InvalidFundingRoot); }
         history[(start + index) % FUNDING_ROOT_HISTORY_CAPACITY] = FundingRootHistoryEntryV2 { root: entry_root, leaf_count: entry_count, leaf: [0; 32] };
     }
     require!(data[1085 + 40 * count..6205].iter().all(|byte| *byte == 0), TcapError::InvalidFundingRoot);

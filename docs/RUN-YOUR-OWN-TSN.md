@@ -173,12 +173,18 @@ First inspect the actual state:
 
 ```bash
 node scripts/hidden-head-setup.mjs status --rpc https://api.devnet.solana.com
+
+
+# node --dns-result-order=ipv4first --no-network-family-autoselection scripts/hidden-head-setup.mjs status --rpc https://api.devnet.solana.com
 ```
 
 TCAP governance initializes the new global funded-note root once. Existing 1,081-byte V1 and 6,209-byte V2 roots require the one-time same-PDA migration to the 10,306-byte V3 layout after a compatible TCAP program is deployed. The migration preserves root/count/frontier and authenticated V2 root history, fills the rent shortfall, and marks unavailable historical leaves with `legacy_tail`; a V1 account seeds only its current root. Inspect the migration plan first; it defaults to read-only and reports the source layout, target size and rent shortfall:
 
 ```bash
 node scripts/hidden-head-setup.mjs migrate-funding-root --rpc https://api.devnet.solana.com --wallet /path/to/governance.json
+
+
+# node --dns-result-order=ipv4first --no-network-family-autoselection scripts/hidden-head-setup.mjs migrate-funding-root --rpc https://api.devnet.solana.com --wallet ~/.config/solana/id.json --send
 ```
 
 Only append `--send` after governance reviews that plan and confirms the compatible program is active. Do not use initialization to replace an existing root. Mother authority initializes a missing V2 verifier or explicitly migrates an existing V1 verifier. Review the verifier plan without `--send` first; append `--send` only when executing that reviewed operation:

@@ -76,7 +76,7 @@ async def _assert_tcap_gpru_credit_program_preconditions(
             int(funding_context["depositAmountBaseUnits"]),
         )
         proof_root = node._tcap_credit_bytes32(transition["proof"]["publicInputs"][12], "proof.publicInputs[12]")
-        if proof_root != bytes.fromhex(membership["fundingRoot"]):
+        if proof_root != bytes.fromhex(node.hex_field(membership["fundingRoot"])):
             raise ValueError("Atomic deposit proof does not use the post-deposit funding root")
     else:
         if funding_state["count"] == 0:
